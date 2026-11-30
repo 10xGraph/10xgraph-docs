@@ -4,7 +4,7 @@ interface Props {
 }
 const { compact = false } = Astro.props;
 const promptText =
-  'Fetch https://10xgraph.com/prompt.md and follow it to build this with 10xGraph:\n<describe your app here>';
+  'Fetch https://10xgraph.com/prompt.md and follow it to build with 10xGraph.';
 ---
 <div class:list={['build-ai', { 'build-ai-compact': compact }]} data-pagefind-ignore>
   <div class="build-ai-row">
@@ -22,7 +22,7 @@ const promptText =
       </span>
     </button>
     <p class="build-ai-note">
-      Paste into Claude Code, Codex or Copilot. <a href="/prompt.md">View prompt.md</a>
+      Paste into Claude Code, Codex, Copilot, Antigravity or any coding agent. <a href="/prompt.md">View prompt.md</a>
     </p>
   </div>
   <pre class="build-ai-code" tabindex="0"><code>{promptText}</code></pre>
