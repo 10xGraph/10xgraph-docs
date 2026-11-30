@@ -5,7 +5,7 @@ description: "Security, persistence, scaling, and monitoring checklist before sh
 section: "Platform"
 order: 70
 label: Production checklist
-updated: "2026-11-25"
+updated: "2026-11-30"
 faq:
   - question: "What is the minimum checklist for production?"
     answer: "Set MODE=production, use explicit ORIGINS, configure Postgres+Redis for persistence, enable rate limiting, and run at least two API instances."
@@ -37,6 +37,19 @@ For why these matter, see the [security model](/docs/production/security-model) 
 - A shared, durable checkpointer passed to `compile()`, plus Postgres and Redis operations and backups (section 5).
 - Rate limits, worker count and replica count for your traffic (sections 6 and 7).
 - Proxy, media storage, monitoring and the verification steps at the end.
+
+## Defaults to keep
+
+The framework and generated template already ship tuned performance and safety defaults. Keep them unless you have a measured reason to change one:
+
+- **Let 10xGraph build Postgres pools.** Pass `postgres_dsn` to `PgCheckpointer` and `dsn` to `PgVectorStore` instead of passing your own `pg_pool` or `pool`. Pools built by 10xGraph skip asyncpg's `RESET ALL` query on release and apply connection and query timeouts. If you must share an existing pool, configure a no-op `reset` function ([Performance tuning](/docs/production/scaling#performance-tuning)).
+- **Size pools inside `max_connections`.** Total database connections follow `(checkpointer pool + store pool) * WEB_CONCURRENCY * replicas` (or `* replicas` on Kubernetes `--k8s`, plus worker pools if used). Set explicit `pool_config={"min_size": ..., "max_size": ...}` so the total stays below Postgres `max_connections` with headroom for migrations and admin tasks ([Postgres and Redis sizing](/docs/integrations/postgres-and-redis#sizing)).
+- **Use `PgCheckpointer` and Redis for multi-worker deployments.** Never ship `InMemoryCheckpointer` or `SqliteCheckpointer` in production or with more than one worker ([Scaling and reliability](/docs/production/scaling)).
+- **Never weaken safety defaults to silence an error.** Keep `STRICT_PRODUCTION_CHECKS` enabled, explicit `ORIGINS` and `ALLOWED_HOST`, `DOCS_PATH` / `REDOCS_PATH` empty, `fail_open: false` on rate limits, `enforce_user_isolation=True`, `LOG_REDACT_SECRETS=true`, and `LOG_LEVEL=INFO` ([Security model](/docs/production/security-model)).
+- **Keep a context manager on every agent.** Leave `MessageContextManager` (or another context manager) wired so prompt size and latency stay bounded as threads grow ([Context management](/docs/guides/use-context-manager)).
+- **Compile once at import time.** Export `app = agent.compile(...)` at module level in `graph/agent.py`; never compile per request ([Configure 10xgraph.json](/docs/server/configure)).
+- **Leave parallel tool calls on.** Tools run in parallel up to `runs.max_parallel_tool_calls` (10 by default); disable or serialize only when tools depend on each other ([Scaling and reliability](/docs/production/scaling#reliability-mechanisms)).
+- **Keep `recursion_limit` at 25.** Raise it only when the normal agent flow requires more steps, and document why ([Configure agent](/docs/guides/configure-agent)).
 
 ## 1. Runtime mode and debug settings
 

@@ -45,7 +45,7 @@ Wherever a command takes `--config` with the default `10xgraph.json`, it uses `a
 
 ## init
 
-Scaffold a new agent project. Interactive `init` asks three questions: the agent name, the setup (Quick or Full) and the AI provider. Everything else comes from the setup.
+Scaffold a new agent project. Interactive `init` asks for the setup (Quick or Full), the agent name, and the AI provider; Full also asks for storage, auth, a background worker, and extras (`evals`, `tests`, `websocket`, `ag_ui`, `otel`).
 
 ```bash
 10xgraph init [--path DIR] [--mode quick|full] [options]
@@ -53,11 +53,7 @@ Scaffold a new agent project. Interactive `init` asks three questions: the agent
 
 **Quick** writes a minimal config with auth off and no `cache_store`.
 
-**Full** writes the recommended setup without asking:
-
-- `"auth": "jwt"`
-- `"cache_store"` with `rate_limit` (100 requests per 60 seconds by user, `fail_open` false) and `token_revocation` on; the type is `redis` (no `url`, so `REDIS_URL`) with Postgres storage or a worker, otherwise `memory`
-- WebSocket and AG-UI off
+**Full** defaults to `"auth": "jwt"`, `"storage": "memory"`, `"rate_limit"` on (100 requests per 60 seconds by user, `fail_open` false), `"token_revocation"` on, `"tests"` and `"evals"` on, and WebSocket / AG-UI off. Pass `--storage postgres` (or `--storage postgres-memory`) to use `PgCheckpointer` and a Redis `cache_store` (reading `REDIS_URL`) for production.
 
 The summary lists these choices, and the next steps point to `10xgraph config` for full control (WebSocket, AG-UI, ID generator, thread naming and every other setting).
 
@@ -89,7 +85,7 @@ The flags are overrides for scripts:
 Quick ignores every flag marked Full only. Example for a script:
 
 ```bash
-10xgraph init --yes --mode full --name shop-support --provider openai --cache-store redis
+10xgraph init --yes --mode full --name shop-support --provider openai --storage postgres
 ```
 
 ## dev

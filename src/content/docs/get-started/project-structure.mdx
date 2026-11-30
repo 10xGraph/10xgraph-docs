@@ -23,8 +23,10 @@ Run init with the Full setup. The interactive command asks only the agent name, 
 
 ```bash
 # Scaffold a production project in the current directory without prompts
-10xgraph init --mode full --name MyAgent --yes
+10xgraph init --mode full --name MyAgent --storage postgres --yes
 ```
+
+Pass `--storage memory` instead of `--storage postgres` if you want to try the Full layout locally without Postgres or Redis.
 
 Without `--yes` or `--non-interactive`, init asks the three questions interactively. The setup choice defaults to Quick, and `--yes` without `--mode` also gives you Quick.
 

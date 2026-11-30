@@ -46,7 +46,7 @@ The rows below start with what differs most between the two. The shared basics (
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Resume replays from a checkpoint. The docs advise wrapping side effects in tasks and making them idempotent ([functional API docs](https://docs.langchain.com/oss/python/langgraph/functional-api)) |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | Not documented |
 | Node and tool timeouts | `node_timeout` and `tool_timeout`, off until you set them | `TimeoutPolicy` per node, async nodes only, plus `RetryPolicy` ([fault tolerance docs](https://docs.langchain.com/oss/python/langgraph/fault-tolerance)) |
-| Docker Compose and Kubernetes manifests | `10xgraph build --docker-compose --k8s` writes `Dockerfile`, `docker-compose.yml`, `k8s.yaml` | `langgraph build` builds an image ([CLI docs](https://docs.langchain.com/langsmith/cli)). Standalone self-hosting documents Helm and a Docker Compose example, and needs a license key ([standalone docs](https://docs.langchain.com/langsmith/deploy-standalone-server)) |
+| Docker Compose and Kubernetes manifests | `10xgraph build --docker-compose` or `--k8s` writes `Dockerfile`, `docker-compose.yml`, or `k8s.yaml` | `langgraph build` builds an image ([CLI docs](https://docs.langchain.com/langsmith/cli)). Standalone self-hosting documents Helm and a Docker Compose example, and needs a license key ([standalone docs](https://docs.langchain.com/langsmith/deploy-standalone-server)) |
 | License | MIT, including API/CLI and client | MIT for the library. LangSmith plans are commercial ([pricing](https://www.langchain.com/pricing)) |
 | TypeScript client | Typed `10xgraph-client` for the 10xGraph API | `@langchain/langgraph-sdk`, MIT ([npm](https://www.npmjs.com/package/@langchain/langgraph-sdk)) |
 | Visual tooling | Browser playground (`10xgraph dev`) | LangSmith Studio, free with a LangSmith account ([Studio docs](https://docs.langchain.com/oss/python/langgraph/studio)) |
@@ -94,9 +94,9 @@ Then scaffold, serve and package it:
 
 ```bash
 pip install "10xgraph[google-genai,pg_checkpoint]" 10xgraph-api
-10xgraph init --yes --mode full --auth jwt
+10xgraph init --yes --mode full --auth jwt --storage postgres
 10xgraph dev --host 0.0.0.0 --port 8000 --no-open
-10xgraph build --docker-compose --k8s
+10xgraph build --docker-compose  # or --k8s separately
 ```
 
 The Full setup writes an `10xgraph.json` with `"auth": "jwt"` and a Redis rate limit. If the process is killed after `refund_order` returns but before the run is saved, the resumed run reads the tool ledger and does not refund twice. See [replay-safe tools](/docs/concepts/replay-safe-tools).
@@ -144,7 +144,7 @@ For multi-agent handoffs, see [the handoff how-to](/docs/guides/handoff-between-
 ## Weak spots of 10xGraph
 
 - Smaller community and fewer integrations than LangGraph.
-- Renamed from Agentflow, so the 10xGraph name has little search history yet.
+- Renamed from Agentflow, so the 10xGraph name has limited search history.
 - No Studio-equivalent visual tool.
 - Code-first only, and Python 3.12 or newer.
 

@@ -325,6 +325,25 @@ kbd { font: 500 0.72rem var(--f-mono); padding: 2px 6px; border: 1px solid var(-
 .search-page { max-width: 48rem; margin-top: 24px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); }
 .search-page .sr-list { max-height: none; }
 
+/* Build with AI prompt starter (components/BuildWithAi.astro) */
+.build-ai { margin: 20px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.build-ai-compact { max-width: 36em; margin-top: 16px; padding: 12px 14px; }
+.build-ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.build-ai-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px 0 14px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 600 0.9rem var(--f-body); cursor: pointer; transition: border-color .18s, background-color .18s; }
+.build-ai-compact .build-ai-btn { min-height: 38px; padding: 0 10px 0 12px; font-size: 0.88rem; }
+.build-ai-btn:hover { border-color: var(--accent-line); background: var(--bg); }
+.build-ai-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 8px; border-radius: 5px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font: 500 0.74rem var(--f-mono); transition: color .18s, border-color .18s; }
+.build-ai-btn:hover .build-ai-badge { color: var(--text); border-color: var(--line-2); }
+.build-ai-icon { display: block; flex-shrink: 0; }
+.build-ai-icon-check { display: none; }
+.build-ai-btn[data-copied='true'] .build-ai-badge { color: var(--tip); border-color: var(--tip); }
+.build-ai-btn[data-copied='true'] .build-ai-icon-copy { display: none; }
+.build-ai-btn[data-copied='true'] .build-ai-icon-check { display: block; }
+.build-ai-note { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.build-ai-note a { color: var(--text); text-decoration-color: var(--accent); }
+.build-ai-code { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--sub); font: 400 0.8rem/1.55 var(--f-mono); overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.build-ai-compact .build-ai-code { margin-top: 8px; padding: 8px 10px; font-size: 0.76rem; line-height: 1.45; }
+
 /* footer */
 .site-footer { border-top: 1px solid var(--line); padding-block: 48px 56px; color: var(--muted); font-size: 0.94rem; }
 .footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 32px; }

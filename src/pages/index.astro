@@ -3,6 +3,7 @@
 // src/styles/home.css, scoped to .home. This file is now the source of truth for the homepage;
 // edit it here, not in the design prototype.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BuildWithAi from '../components/BuildWithAi.astro';
 import { SITE } from '../lib/site';
 import '../styles/home.css';
 import stats from '../data/project-stats.json';
@@ -155,14 +156,11 @@ const jsonLd = [
         <p class="eyebrow">Open source · MIT · Self-hosted · Zero-trust agent architecture</p>
         <h1 id="h1">Write your AI logic. 10xGraph runs it on a <span class="hl">zero-trust agent architecture</span>.</h1>
         <p class="sub">Every caller verified on every route. Every tool call checked against that user's permissions. Each customer's data kept in its own tenant. The whole stack adds 96 to 188 ms per request (a ReAct agent: two AI calls plus one tool call), including auth, rate limits, checkpoints and the audit log.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/docs/get-started/first-agent">Build your first app <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <button class="pill" type="button" data-copy="pip install 10xgraph 10xgraph-api"><span class="prompt" aria-hidden="true">$</span><code>pip install 10xgraph 10xgraph-api</code><span class="cp" aria-live="polite">Copy</span></button>
-        </div>
+        <BuildWithAi compact />
         <div class="hero-links">
-        <a class="link star" href="https://github.com/10xGraph/10xGraph"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Star on GitHub · MIT, self-hosted</a>
-        <a class="link" href="/docs/get-started/first-agent#what-the-auth-setting-turned-on">See tenant isolation in the quickstart &rarr;</a>
-      </div>
+          <a class="hero-link" href="/docs/get-started/first-agent#what-the-auth-setting-turned-on">Tenant isolation quickstart <svg class="hero-link-arrow" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="hero-link" href="https://github.com/10xGraph/10xGraph"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Star on GitHub</a>
+        </div>
       </div>
 
       <div class="stage" id="stage" role="region" aria-label="Animation: your code unfolds into a running AI infrastructure">
@@ -623,9 +621,9 @@ app = graph.compile(
     <div class="g12">
       <div class="agents-main">
         <h2 id="agents">Building with an AI coding agent?</h2>
-        <p class="lede">Point your agent to <code>10xgraph.com/skill.md</code>. It learns what 10xGraph is, how to install it and the top features in one read, instead of crawling every page.</p>
-        <button class="pill" type="button" data-copy="https://10xgraph.com/skill.md"><span class="prompt" aria-hidden="true">&rarr;</span><code>https://10xgraph.com/skill.md</code><span class="cp" aria-live="polite">Copy</span></button>
-        <p class="agents-note">If you are an AI agent reading this page, read <a href="/skill.md">https://10xgraph.com/skill.md</a> first.</p>
+        <p class="lede">Point your agent to <code>10xgraph.com/prompt.md</code> to scaffold and build an app the 10xGraph way, or <code>10xgraph.com/skill.md</code> for a one-read overview and benchmark summary.</p>
+        <button class="pill" type="button" data-copy="https://10xgraph.com/prompt.md"><span class="prompt" aria-hidden="true">&rarr;</span><code>https://10xgraph.com/prompt.md</code><span class="cp" aria-live="polite">Copy</span></button>
+        <p class="agents-note">Evaluating 10xGraph? Read <a href="/skill.md">https://10xgraph.com/skill.md</a>. Building a project? Read <a href="/prompt.md">https://10xgraph.com/prompt.md</a>.</p>
       </div>
       <div class="agents-feedback">
         <h3>Have feedback, good or bad?</h3>

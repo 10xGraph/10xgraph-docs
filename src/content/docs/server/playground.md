@@ -135,7 +135,7 @@ Build a realtime agent with [Use realtime audio](/docs/guides/use-realtime-audio
 
 **Tools & MCP** lists every tool the graph exposes, grouped by source: Python functions, MCP tools, or client-registered remote tools. You can also author a client-side tool here and register it against the backend to test the remote-tool loop without building a full app.
 
-**Files** is a placeholder marked "Soon" in the rail; file upload is not wired up in the playground yet. Upload files over the API endpoint `POST /v1/files/upload` or with the TypeScript client (see [Files and multimodal](/docs/client/files-and-multimodal)).
+**Files** is a placeholder in the playground rail; file upload is not wired in the playground UI. Upload files over the API endpoint `POST /v1/files/upload` or with the TypeScript client (see [Files and multimodal](/docs/client/files-and-multimodal)).
 
 ## Stopping the playground
 

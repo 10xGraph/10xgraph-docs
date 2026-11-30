@@ -27,8 +27,10 @@ The image and manifests implement the behavior described in [scaling and reliabi
    Run it in the project root, next to `10xgraph.json`.
 
    ```bash
-   10xgraph build --docker-compose --k8s
+   10xgraph build --docker-compose
    ```
+
+   For Kubernetes instead, run `10xgraph build --k8s` separately (combining `--docker-compose` and `--k8s` is refused because the Compose Dockerfile omits `CMD`).
 
 2. **Pin your dependencies**
 

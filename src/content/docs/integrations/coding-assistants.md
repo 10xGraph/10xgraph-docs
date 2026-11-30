@@ -5,7 +5,7 @@ description: Install the bundled 10xGraph skill for Codex, Claude, or GitHub Cop
 section: Integrations
 group: "Coding assistants"
 order: 80
-updated: "2026-10-26"
+updated: "2026-11-30"
 faq:
   - question: "Do I need to install the skill?"
     answer: "No. The skill is optional. If your coding assistant already knows 10xGraph, you do not need it. Install the skill when you want better suggestions and fewer mistakes in generated 10xGraph code."
@@ -16,6 +16,8 @@ faq:
 ---
 
 The 10xGraph CLI ships with bundled coding-assistant skills that teach your coding assistant (Claude Code, Codex, GitHub Copilot) how to build with 10xGraph. A skill is a folder of instructions and reference documentation following the [Agent Skills specification](https://agentskills.io/specification). When you install a 10xGraph skill, your assistant gains knowledge of the framework's graph model, tool patterns, API routes, CLI commands, and production best practices without explaining them every session.
+
+If you are starting a brand new application with an AI coding assistant, point it to [https://10xgraph.com/prompt.md](/prompt.md) first. That starter prompt tells the assistant to ask your requirements, run `10xgraph init --mode full` with flags, install the coding skill with `10xgraph skills`, and follow the project layout and tuned defaults. Inside an existing project, `10xgraph init` writes a starter `AGENTS.md`, and `10xgraph skills` installs the full skill bundle and session block.
 
 ## Why install a coding-assistant skill
 
