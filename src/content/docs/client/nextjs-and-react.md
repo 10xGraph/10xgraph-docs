@@ -71,7 +71,9 @@ export async function POST(req: NextRequest) {
       // Omit thread_id to start a new thread. Do not make one up: the server
       // refuses ids it did not create.
       config: threadId ? { thread_id: threadId } : undefined,
-      signal: req.signal, // the browser closing the request also cancels the upstream stream
+      // Cancels the upstream stream when the browser disconnects, if your Next.js
+      // version aborts req.signal on disconnect. Check that it does.
+      signal: req.signal,
     }
   );
 
@@ -112,6 +114,8 @@ export async function POST(req: NextRequest) {
   });
 }
 ```
+
+Not every Next.js version aborts `req.signal` when the browser disconnects, so test yours. If it does not, the run keeps going on the server. Stop it yourself with `client.stopGraph(threadId)` when you know the user left (the `thread_id` is on every chunk).
 
 The `thread_id` keeps conversation history on one thread. The first request leaves it out, and every chunk then carries the id the server picked, so the browser can send it back. Store the id next to your user record and check that it belongs to the signed-in user before you pass it on. The default `response_granularity` for `stream()` is `'low'`: `message` and `error` chunks plus pause updates. Pass `'full'` for every `updates` chunk.
 

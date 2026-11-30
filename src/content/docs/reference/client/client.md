@@ -183,7 +183,7 @@ See [Run background tasks with a worker](/docs/server/background-tasks) for defi
 
 | Method | Returns | Description |
 |---|---|---|
-| `registerToolHandler(name, handler)` | `void` | Register only the client-side handler for a tool whose schema is declared in the server config. |
+| `registerToolHandler(name, handler, options?)` | `void` | Register only the client-side handler for a tool whose schema is declared in the server config. `options` takes `validate` and `maxArgsBytes`, as in `registerTool()`. |
 | `registerTool(registration)` | `void` | Register a handler with optional `node`, `description` and `parameters` metadata, which stay local. |
 
 See [Remote tools](/docs/client/remote-tools) for the how-to guide.

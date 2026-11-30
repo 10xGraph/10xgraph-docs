@@ -278,7 +278,9 @@ for await (const chunk of stream) {
 
 ## fixGraph()
 
-Repairs a thread's saved state via `POST /v1/graph/fix` when a run stopped after the model asked for tools but before the results were saved. This is a recovery operation for threads left broken by an interrupted execution, typically when the server was restarted mid-tool-call or when a network error cut a streaming connection.
+Removes assistant messages with unanswered tool calls, and orphaned tool results, from a thread's saved state via `POST /v1/graph/fix`. It does not resume anything.
+
+A run that was cut off (client disconnect, shutdown, crash) does not need it. The server closes unfinished tool calls and repairs the thread on the next request, so resend your message on the same `thread_id` first. See [Cancelled and crashed runs](/docs/guides/graceful-shutdown#cancelled-and-crashed-runs). Use `fixGraph()` only for history that still holds unanswered tool calls after that.
 
 ```ts
 const result = await client.fixGraph('thread-abc123');
@@ -303,7 +305,7 @@ interface FixGraphResponse {
 
 ### When to call fixGraph()
 
-Call `fixGraph()` when a thread gets stuck after an interrupted execution. The symptom is a `GRAPH_ERROR` or the graph refusing to accept new messages on a thread. The root cause is an assistant message whose tool calls have no matching tool result, left behind by a tool call that never completed.
+Resend your message on the same `thread_id` first. Call `fixGraph()` only if the thread still fails after that, for example with a `GRAPH_ERROR` because an assistant message has tool calls with no matching tool result.
 
 ```ts
 async function invokeWithRecovery(threadId: string, message: string) {
@@ -314,11 +316,18 @@ async function invokeWithRecovery(threadId: string, message: string) {
     );
   } catch (err) {
     if (err instanceof TenxGraphError && err.errorCode.startsWith('GRAPH')) {
-      console.warn('Graph error, attempting state repair...');
+      // Resending on the same thread_id repairs a cut-off run. Try that first.
+      try {
+        return await client.invoke(
+          [Message.text_message(message)],
+          { config: { thread_id: threadId } }
+        );
+      } catch {
+        // Still failing: remove the unanswered tool calls, then retry once.
+      }
       const fix = await client.fixGraph(threadId);
       console.log(`Removed ${fix.data.removed_count} broken message(s). Retrying.`);
 
-      // Retry once after the fix
       return await client.invoke(
         [Message.text_message(message)],
         { config: { thread_id: threadId } }

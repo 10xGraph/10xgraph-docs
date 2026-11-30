@@ -270,7 +270,7 @@ If nothing is running, `running` is `false` (or `ok` is `false` with a `reason` 
 
 ## Fix corrupted graph state
 
-If a graph execution is interrupted or fails mid-tool-call, the checkpoint may contain an assistant message whose tool calls never got results. Use POST `/v1/graph/fix` to clean these up:
+A run that is cut off (disconnect, shutdown, crash) is repaired on the next request: send your message again on the same `thread_id`. See [Cancelled and crashed runs](/docs/guides/graceful-shutdown#cancelled-and-crashed-runs). If the history still holds an assistant message whose tool calls never got results, use POST `/v1/graph/fix` to remove it:
 
 ```bash
 curl -X POST http://localhost:8000/v1/graph/fix \
@@ -375,7 +375,7 @@ With auth on, a thread belongs to the user who created it. Check that the token 
 
 **Stream stops abruptly**
 
-Your graph may have crashed or the server restarted. Check server logs and the thread checkpoint to diagnose. Use `/v1/graph/fix` if needed.
+Your graph may have crashed or the server restarted. Check server logs and the thread checkpoint to diagnose. Send your message again on the same `thread_id`; the server repairs a cut-off run. Use `/v1/graph/fix` only if the thread still fails.
 
 ## Next steps
 

@@ -69,7 +69,7 @@ Handler requirements:
 - **Return value:** Return JSON-safe data. `JSON.stringify` drops functions and `undefined`, and a circular value makes the `invoke()` or `stream()` call throw.
 - **Errors:** If the handler throws, the error is caught and converted to a failed tool result. The agent sees the error message and can retry or handle it.
 
-To check arguments in the client before your handler runs, register with `registerTool()` instead. `parameters` checks top-level types and `required`, `validate` refuses a call when it returns `false` or throws, and `maxArgsBytes` caps the argument size (default 1 MiB). A refused call reaches the model as a failed tool result, and the handler does not run.
+To check arguments in the client before your handler runs, use `registerTool()`, or pass the `validate` and `maxArgsBytes` options as the third argument of `registerToolHandler()`. `parameters` checks top-level types and `required`, `validate` refuses a call when it returns `false` or throws, and `maxArgsBytes` caps the argument size (default 1 MiB). A refused call reaches the model as a failed tool result, and the handler does not run.
 
 ```ts
 client.registerTool({

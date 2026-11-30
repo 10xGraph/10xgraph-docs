@@ -129,11 +129,11 @@ if (choice) {
 ```
 
 
-The server also returns `info.is_realtime`, which is `true` when the graph is rooted at a live agent and therefore accepts `realtime()` over `WS /v1/graph/live` rather than `invoke`/`stream`/`wsStream`. It is not on the `GraphInfo` TypeScript interface, so read it with a cast:
+The server also returns `info.is_realtime`, which is `true` when the graph is rooted at a live agent and therefore accepts `realtime()` over `WS /v1/graph/live` rather than `invoke`/`stream`/`wsStream`. It is a `boolean` on the `GraphInfo` TypeScript interface:
 
 ```ts
 const { info } = (await client.graph()).data;
-const liveCapable = Boolean((info as { is_realtime?: boolean }).is_realtime);
+const liveCapable = info.is_realtime;
 ```
 
 ---
