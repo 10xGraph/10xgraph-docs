@@ -7,13 +7,19 @@ const PROMPT = `# Build with 10xGraph: instructions for the coding agent
 
 You are building an application on 10xGraph, the open-source, self-hosted infrastructure for AI agents. The developer writes the agent, its tools and tasks. 10xGraph runs them behind an API server with authentication, roles, tenant isolation, durable state in Postgres and Redis, background jobs, tracing and the audit log, and its CLI generates the project, the tests and the deploy files.
 
+The work has two phases. **Phase 1:** set up and run the project, then stop and ask the user what to build. **Phase 2:** build only what the user describes, after they agree to a short plan. Never start Phase 2 on your own, and never write app code, tools or prompts in Phase 1.
+
 Follow these steps in order. For every task, use the 10xGraph way listed below. Do not hand-write what the CLI generates or what the framework already does. When this file and your habits disagree, this file wins.
 
 Docs index: https://10xgraph.com/llms.txt. Every docs page has a markdown copy at \`https://10xgraph.com/docs/<page>.md\`. Read the docs, not the GitHub source, unless you need to confirm a suspected bug.
 
 ---
 
-## Step 1. Ask at most five questions
+## Phase 1: Set up and run
+
+Steps 1 to 5. Do all of them, then stop at Step 5. Phase 1 writes no application code.
+
+### Step 1. Ask at most five questions
 
 Every project is a production project: Postgres for state, Redis for the cache, auth on (JWT unless the user picks another scheme), rate limits, tests and evals. Do not offer a quick or in-memory setup.
 
@@ -28,19 +34,19 @@ Ask these in one short message, with the recommended answer marked. Skip any que
 | 5 | Any background or scheduled work (nightly reports, long tasks)? | No; yes | \`--worker none\`, or \`--worker redis\` |
 
 Do not ask anything else up front. Everything else comes from the request or the defaults:
-- **The kind of agent:** pick it from the request with table A in Step 4 (\`ReactAgent\` unless the request clearly needs another).
+- **The kind of agent:** not now. \`init\` writes a small demo \`ReactAgent\`; you choose the real class with table A in Step 8, in Phase 2, after the user describes the work.
 - **Extras only when the request names them:**
   - tracing: \`--otel\`;
-  - the frontend connection (WebSocket, AG-UI): not up front; Step 8 asks it once the backend works;
+  - the frontend connection (WebSocket, AG-UI): not up front; Step 12 asks it once the backend works;
   - RabbitMQ or Kafka for jobs: \`--worker rabbitmq\` or \`--worker kafka\`.
 - **Otherwise** keep the \`init\` defaults. Do not add options the user did not ask for.
 - **The coding assistant:** you know which one you are. Use it in Step 2.
 
-When the project is generated, tell the user in a few lines what you set up, and that they can turn on more later with \`10xgraph config\` (a browser UI for \`10xgraph.json\`) or by asking you. Add a feature later only when the user asks for it.
+When the project is generated, they can turn on more later with \`10xgraph config\` (a browser UI for \`10xgraph.json\`) or by asking you. Add a feature later only when the user asks for it.
 
 ---
 
-## Step 2. Install and generate the project
+### Step 2. Install and generate the project
 
 Work in a virtual environment (Python 3.12 or newer).
 
@@ -54,12 +60,12 @@ Build the \`init\` command from the answers. Run it with \`--dry-run\` first, th
 \`\`\`bash
 10xgraph init --mode full --name <name> --provider <google|openai|anthropic> \\
   --auth <jwt|custom|none> --storage <postgres|postgres-memory> --worker <none|redis> \\
-  --skills <claude|codex|github|none> --yes --non-interactive --dry-run
+  --skills <claude|codex|github|standard|none> --yes --non-interactive --dry-run
 \`\`\`
 
 Add an extra flag from Step 1 only when the request named it.
 
-\`--skills\` installs the 10xGraph skill for the assistant you are: \`claude\` (Claude Code), \`codex\` (Codex), \`github\` (Copilot), or \`none\` for any other agent. In non-interactive mode it defaults to \`none\`, so always pass it.
+\`--skills\` installs the 10xGraph skill for the assistant you are: \`claude\` (Claude Code), \`codex\` (Codex), \`github\` (GitHub Copilot), or \`standard\` for any other agent that follows the open standard (\`AGENTS.md\` for rules, \`.agents/skills/\` for skills), such as Antigravity or Gemini CLI. In non-interactive mode it defaults to \`none\`, so always pass it.
 
 What this command gives you with no other flags:
 - JWT auth;
@@ -84,13 +90,56 @@ pip install -e ".[test]"     # the dependencies init wrote into pyproject.toml
 cp .env.example .env         # the user fills in the secrets
 \`\`\`
 
-Never read, print or commit \`.env\`. Ask the user to fill in the secrets (model API key, \`JWT_SECRET_KEY\`, \`DATABASE_URL\`, \`REDIS_URL\`). You may read \`.env.example\`.
+### Step 3. Secrets and backing services
+
+Never read, print or commit \`.env\`. The user fills in the secrets: the model API key, \`JWT_SECRET_KEY\`, \`DATABASE_URL\` and \`REDIS_URL\`. You may read \`.env.example\`.
+
+The production setup needs Postgres and Redis running before \`10xgraph dev\`: the server's startup check refuses to boot otherwise. If the user has none, point them to the Docker Compose snippet in https://10xgraph.com/docs/integrations/postgres-and-redis.md and the section on running \`10xgraph dev\` against Docker backends in https://10xgraph.com/docs/server/run-the-server.md. In short: publish the ports on \`127.0.0.1\` and use \`localhost\`, not the service names, in \`DATABASE_URL\` and \`REDIS_URL\`.
+
+If the services or the secrets are missing, stop and ask the user. Never switch storage to memory or SQLite, turn auth off, or weaken any other setting to get the server to start.
+
+### Step 4. Verify and run
+
+When the secrets are filled in and the services are up:
+
+\`\`\`bash
+10xgraph test                  # unit tests (reads "test" in 10xgraph.json); no real model calls
+10xgraph audit                 # package versions and project environment
+10xgraph dev                   # starts the server on 127.0.0.1:8000 and opens the playground
+\`\`\`
+
+The template ships a small demo agent that answers, so the user can try it in the playground right away. On a machine without a browser use \`10xgraph dev --no-open\`, and check it from another shell with \`curl -s http://127.0.0.1:8000/ping\`. Leave the server running for the user.
+
+### Step 5. Stop and ask what to build
+
+Stop here. Do not edit the demo agent, the demo weather tool or the system prompt. Report in 4 to 5 lines what was set up: the agent class, auth, storage, worker, the skill installed, and that the server runs at http://127.0.0.1:8000 with the playground. Then ask:
+
+**"What should the agent do, which tools does it need, and which real systems (API, database, MCP server) do those tools read or change?"**
+
+Wait for the answer. If the request was only a name, or is vague, do not start Phase 2.
 
 ---
 
-## Step 3. Build inside the generated layout
+## Phase 2: Build what the user describes
 
-\`init --mode full\` writes this layout. Keep it. Every project built on 10xGraph looks the same, which is what makes it maintainable.
+Steps 6 to 14. Start only when the user has described the work.
+
+### Step 6. Show the plan, then wait for a yes
+
+Even when the request already names tools and data sources, show a short plan first and build only after the user agrees. The plan has:
+- the agent class (table A in Step 8);
+- each tool, with the real system it calls;
+- which tools act (refund, delete, send, pay) and go behind \`ToolGuard\`;
+- the system prompt in one or two sentences, taken from the user's words;
+- any new env vars.
+
+Never write dummy, fake or sample data into tools. Never invent tools, data sources or prompt content the user did not ask for. If you do not know the real endpoint, database or MCP server for a tool, ask. Replacing the template's demo weather tool is part of Phase 2.
+
+---
+
+### Step 7. Build inside the generated layout
+
+\`init --mode full\` wrote this layout. Keep it. Every project built on 10xGraph looks the same, which is what makes it maintainable.
 
 \`\`\`
 <project>/
@@ -116,7 +165,7 @@ Never read, print or commit \`.env\`. Ask the user to fill in the secrets (model
 
 Layout rules:
 1. \`graph/agent.py\` holds wiring only. Tools, prompts, state and validators live in their own files and are imported.
-2. Tool signatures never carry a user id, tenant id or org id. A tool that needs the caller reads it from the injected \`config\` (Step 4).
+2. Tool signatures never carry a user id, tenant id or org id. A tool that needs the caller reads it from the injected \`config\` (Step 8).
 3. There is no \`services/\` folder. Data access and API code a tool needs lives in the tool's module, or a helper module next to it in \`graph/tools/\`. A shared client (DB pool, HTTP client) is created once in \`graph/agent.py\`, bound in the InjectQ container, and injected into the tool. Never keep it in a module global.
 4. Optional folders exist only when the feature is on, and \`init\` creates them. To add a feature later, re-run the matching \`init\` option in a scratch folder and copy the folder shape. Never invent another place for it.
 5. One graph per server process: the \`agent\` key in \`10xgraph.json\` points to one \`app\`. Several agents go inside one graph (\`graph/agents/\` plus a prebuilt multi-agent class), not in several servers.
@@ -127,7 +176,7 @@ Layout rules:
 
 ---
 
-## Step 4. The 10xGraph way for every task
+### Step 8. The 10xGraph way for every task
 
 | Task | The 10xGraph way | Not this |
 |---|---|---|
@@ -302,9 +351,9 @@ The server accepts only \`user\` messages from a client. The system prompt lives
 
 ---
 
-## Step 5. Tuned defaults: keep them
+### Step 9. Tuned defaults: keep them
 
-10xGraph ships tuned for speed and safety. The measured overhead is 96 to 188 ms per request (median, 10 to 100 users, a ReAct agent with two AI calls and one tool call), including auth, rate limits, checkpoints and the audit log. That holds only if you do not override the defaults.
+10xGraph ships tuned for speed and safety. The measured overhead is 96 ms per request at 10 users and 188 ms at 100 (median, a ReAct agent with two AI calls and one tool call), including auth, rate limits, checkpoints and the audit log. That holds only if you do not override the defaults.
 
 1. **Pools.** Pass \`postgres_dsn\` (or \`dsn\` to \`PgVectorStore\`) and let 10xGraph build the pool. A pool you build yourself keeps asyncpg's full reset and costs a round trip on every release. If you must share a pool, follow the "Performance tuning" section of https://10xgraph.com/docs/production/scaling.md.
 2. **Connection budget.** The template sets \`pool_config\` sizes and \`WEB_CONCURRENCY\` that fit a default Postgres (100 connections) with 2 replicas; the comment in \`graph/agent.py\` shows the math: (checkpointer pool + store pool) x \`WEB_CONCURRENCY\` x replicas, under \`max_connections\` with headroom. Keep those numbers. When you raise workers or replicas, redo the math, change \`pool_config\` to fit, and tell the user.
@@ -317,7 +366,7 @@ The server accepts only \`user\` messages from a client. The system prompt lives
 
 ---
 
-## Step 6. Never do
+### Step 10. Never do
 
 - Custom routes inside the generated server, or a second FastAPI app beside it.
 - \`uvicorn\` or a hand-written FastAPI app to serve the agent.
@@ -331,16 +380,19 @@ The server accepts only \`user\` messages from a client. The system prompt lives
 - A \`checkpointer\` key in \`10xgraph.json\`.
 - Reading, printing or committing \`.env\`. Secrets go in \`.env\`, never in \`10xgraph.json\` or code.
 - Working around a 10xGraph bug in app code. Report it with a minimal repro: https://github.com/10xGraph/10xGraph/issues (core) or https://github.com/10xGraph/10xgraph-api/issues (server and CLI).
+- Dummy, fake or sample data in tools.
+- Tools, prompts or features the user did not ask for.
+- Starting to build before the user describes the work.
 - Writing a promise in code comments or docs ("coming soon"). Write what the code does today.
 
 ---
 
-## Step 7. Verify and finish
+### Step 11. Verify and finish
 
 Run these before you say a change is done:
 
 \`\`\`bash
-10xgraph test                  # unit tests (reads "test" in 10xgraph.json); no real model calls
+10xgraph test                  # unit tests; no real model calls
 10xgraph eval                  # if evals/ exists and the user has a model key set
 10xgraph audit                 # package versions and project environment
 10xgraph dev --no-open         # start the server, then in another shell:
@@ -371,9 +423,9 @@ Before production, walk the checklist with the user (https://10xgraph.com/docs/s
 
 ---
 
-## Step 8. Connect the frontend (ask once the backend works)
+### Step 12. Connect the frontend (ask once the backend works)
 
-Do not ask about the frontend up front. When the backend passes Step 7, or when the user starts on the frontend, ask one question and suggest the answer that fits this project:
+Do not ask about the frontend up front. When the backend passes Step 11, or when the user starts on the frontend, ask one question and suggest the answer that fits this project:
 
 **"How will your frontend talk to the agent?"**
 
@@ -426,7 +478,7 @@ Read before you write the frontend code:
 
 ---
 
-## Step 9. When something is not covered
+### Step 13. When something is not covered
 
 1. Look in the docs index (https://10xgraph.com/llms.txt) for the 10xGraph way.
 2. If there is none, tell the user before you write anything.
@@ -434,7 +486,7 @@ Read before you write the frontend code:
 
 ---
 
-## Step 10. Record the project setup
+### Step 14. Record the project setup
 
 This file is read once. The project lives much longer. \`init\` already wrote the 10xGraph rules into \`AGENTS.md\` (and \`CLAUDE.md\` points to it), so every later session starts with them. Your part:
 
@@ -452,7 +504,7 @@ This file is read once. The project lives much longer. \`init\` already wrote th
 - Decisions the user made that differ from the defaults: <decision and reason>.
 \`\`\`
 
-4. **Another agent (Cursor, Windsurf, others):** point that agent's project rules file to \`AGENTS.md\`, or copy the block into it if the agent cannot follow a reference.
+4. **An agent that reads neither \`AGENTS.md\` nor \`.agents/skills/\`:** point that agent's project rules file to \`AGENTS.md\`, or copy the block into it if the agent cannot follow a reference.
 
 Update the "Project setup" section whenever a later change alters one of these facts. Tell the user what you wrote and where.
 `;

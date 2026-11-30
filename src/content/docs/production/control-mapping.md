@@ -5,7 +5,7 @@ description: "The technical controls 10xGraph builds in for SOC 2, ISO 27001 and
 section: "Platform"
 order: 60
 label: Control mapping
-updated: "2026-11-25"
+updated: "2026-11-30"
 ---
 
 Most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are built in: authentication with role-based access checked on every route, owner and tenant scoping in storage, a metadata-only audit log, rate limits, strict input rules, production boot checks, delete endpoints that also remove a thread's files, memory expiry, and a hardened image and Kubernetes manifest. The Full setup turns the main ones on. You host 10xGraph yourself, so your data stays in your infrastructure, and the server and libraries send nothing to 10xScale. Your organization brings the rest: policies, processes and the environment you run it in.
@@ -159,10 +159,17 @@ An auditor may ask for these. They are not features of the server, or only partl
 These are practices of the 10xGraph project itself, relevant to SDLC questions in vendor reviews. They are not controls of your deployment.
 
 - A security policy with private vulnerability reporting. See [Security policy](/docs/project/security).
-- Dependabot in all three repositories; CodeQL on the API server and the TypeScript client.
-- CI runs lint, type checks and tests on every repository.
+- Dependabot in all three repositories (pip or npm, and GitHub Actions, weekly).
+- CodeQL in all three repositories, on pull requests to the main branch and weekly (core and the TypeScript client also on pushes to main).
+- CI runs lint, type checks and tests on every repository. The TypeScript client release workflow runs the whole CI workflow against the tag before it builds.
+- The core and API releases are built and published by GitHub Actions on a version tag only. Publishing uses PyPI trusted publishing (OIDC, no stored upload token) behind an approval in the `pypi` environment. Each wheel and sdist carries a signed build provenance attestation, and each GitHub release includes an SPDX SBOM of what `pip install` brings in and the provenance bundle.
+- In the core and API repositories, every GitHub Action is pinned to a commit SHA, the workflows are checked by zizmor on pull requests and pushes to main, and OpenSSF Scorecard runs on pushes to main, weekly, on branch protection changes and on demand, with results published.
+- To check a downloaded wheel: `gh attestation verify 10xgraph-<version>-py3-none-any.whl --repo 10xGraph/10xGraph` for the core package, and `gh attestation verify 10xgraph_api-<version>-py3-none-any.whl --repo 10xGraph/10xgraph-api` for the API server.
 
-Not in place: signed releases, build provenance, PyPI trusted publishing, npm provenance, an SBOM, CodeQL on the core repository and dependency vulnerability audits in CI.
+Not in place:
+
+- TypeScript client: npm provenance and trusted publishing, a build attestation, an SBOM, actions pinned to commit SHAs, zizmor and OpenSSF Scorecard. The npm publish step in its release workflow is turned off, so the package is published outside CI.
+- All repositories: dependency vulnerability audits (pip-audit, npm audit, OSV) in CI. Dependabot version updates run, but no audit step does.
 
 ## See also
 

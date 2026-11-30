@@ -155,7 +155,7 @@ const jsonLd = [
         <p class="hero-new"><a class="new-link" href="#zero-trust">New in 1.1 RC · Zero-trust agents <span aria-hidden="true">&rarr;</span></a></p>
         <p class="eyebrow">Open source · MIT · Self-hosted · Zero-trust agent architecture</p>
         <h1 id="h1">Write your AI logic. 10xGraph runs it on a <span class="hl">zero-trust agent architecture</span>.</h1>
-        <p class="sub">Every caller verified on every route. Every tool call checked against that user's permissions. Each customer's data kept in its own tenant. The whole stack adds 96 to 188 ms per request (a ReAct agent: two AI calls plus one tool call), including auth, rate limits, checkpoints and the audit log.</p>
+        <p class="sub">Every caller verified on every route. Every tool call checked against that user's permissions. Each customer's data kept in its own tenant. The whole stack adds 96 ms per request at 10 users and 188 ms at 100 (median; a ReAct agent: two AI calls plus one tool call), including auth, rate limits, checkpoints and the audit log.</p>
         <BuildWithAi compact />
         <div class="hero-links">
           <a class="hero-link" href="/docs/get-started/first-agent#what-the-auth-setting-turned-on">Tenant isolation quickstart <svg class="hero-link-arrow" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -168,7 +168,7 @@ const jsonLd = [
         <div class="iso">
           <div class="iso-head" aria-hidden="true">
             <span class="iso-live"><i></i><b id="phase">writing agent.py</b></span>
-            <span class="iso-zt">zero trust · 96 to 188 ms overhead</span>
+            <span class="iso-zt">zero trust · 96 ms overhead at 10 users</span>
             <span class="iso-legend"><span><i class="k-you"></i>you write</span><span><i class="k-gen"></i>10xGraph generates</span><span><i class="k-inf"></i>your infra</span></span>
           </div>
           <div class="iso-scene" id="scene" aria-hidden="true">
@@ -199,7 +199,7 @@ const jsonLd = [
 <!-- 2. PROOF LINE -->
 <div class="strip">
   <div class="wrap">
-    <p class="proof"><span>96 to 188 ms added per request (median, 10 to 100 users)</span><span>0 failed requests up to 300 users on 1 CPU</span><span>Tool calls checked per user</span><span><a href="#in-production">Runs Zilogue in production</a></span></p>
+    <p class="proof"><span>96 ms added per request at 10 users, 188 ms at 100 (median)</span><span>0 failed requests up to 300 users on 1 CPU</span><span>Tool calls checked per user</span><span><a href="#in-production">Runs Zilogue in production</a></span></p>
     <p class="proof-note">ReAct agent with two AI calls and one tool call per request, mock model, one machine, API on one CPU. <a href="/docs/production/where-the-time-goes">How we measured &rarr;</a></p>
   </div>
 </div>
@@ -486,7 +486,7 @@ app = graph.compile(
       <p class="lede">Model calls take seconds. Auth, rate limits, storage, events and the audit log add milliseconds around them.</p>
     </div>
     <ul class="stats">
-      <li class="stat"><b class="num">96 to 188 ms</b><p>Median time 10xGraph and the API add per request of a ReAct agent (two AI calls plus one tool call), from 10 to 100 concurrent users on one CPU. It covers JWT auth and roles, the rate limit, checkpoint saves, events and the audit log.</p></li>
+      <li class="stat"><b class="num">96 ms</b><p>Median time 10xGraph and the API add per request of a ReAct agent (two AI calls plus one tool call) at 10 concurrent users on one CPU, and 188 ms at 100. It covers JWT auth and roles, the rate limit, checkpoint saves, events and the audit log.</p></li>
       <li class="stat"><b class="num">0 failed</b><p>Requests from 10 to 300 concurrent users on one CPU.</p></li>
       <li class="stat"><b class="num">15.9 ms</b><p>Engine time for a run on a thread with 1,000 messages, down from 807 ms before 1.1. <span class="rc-tag">New in 1.1 RC</span></p></li>
     </ul>
