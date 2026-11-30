@@ -241,6 +241,8 @@ With auth on, the worker checks every run again before it executes, because the 
 2. The worker calls `authorize(identity, "tasks:trigger", task_name)` on your `BaseAuth` class. If it refuses, the stored identity is invalid, or the check raises, the run does not execute and its status is `failure` (fail closed).
 3. The rebuilt identity goes into `config["user"]` and `TaskContext.config`.
 
+The broker message carries the caller's identity, including the raw token claims, because the worker needs them to rebuild it. Treat the broker (Redis) and its backups as holding that data, and protect them like your token store.
+
 Token expiry and revocation are not checked, because a queued run has no live token. A user whose role loses `tasks:trigger` stops running at the next run, and a revoked user's already queued tasks still run until their role changes. Restart workers after you change `auth.roles`.
 
 ### Audit in the worker

@@ -11,7 +11,7 @@ The API server writes application logs to stdout with a request id. Metrics are 
 
 ## Logs
 
-The API server writes its application logs to stdout, with secrets redacted. Each request gets an id, returned in the `X-Request-ID` response header and attached to the log lines of that request.
+The API server writes its application logs to stdout, with secrets redacted (`LOG_REDACT_SECRETS`, on by default). `LOG_LEVEL` is the content switch: message text appears only at `DEBUG`, and `INFO` logs ids only. See [What the framework redacts, and what is yours](/docs/concepts/events-and-observability#what-the-framework-redacts-and-what-is-yours). Each request gets an id, returned in the `X-Request-ID` response header and attached to the log lines of that request.
 
 Set `LOG_FORMAT=json` to write every log line as one JSON object (`ts`, `level`, `logger`, `message`, plus `request_id`, `transport` and `user_id` when known and `exc_info` for an exception). The default is `text`. Use `json` in production so your log pipeline can parse and index the lines. `10xgraph build` sets `LOG_FORMAT=json` in the generated Dockerfile, Compose file and Kubernetes manifest.
 
@@ -101,7 +101,7 @@ SENTRY_TRACES_SAMPLE_RATE=0.1
 SENTRY_PROFILES_SAMPLE_RATE=0.01
 ```
 
-When the API starts, Sentry initialization is best-effort: if the SDK is not installed or DSN is invalid, a warning is logged and the server continues. Only HTTP 5xx status codes are reported to Sentry; client errors (4xx) are not, preventing floods of validation error events. The error handlers log a 4xx as one WARNING line (method, path, status, error code) without a traceback, and a 5xx as ERROR with the traceback. Only ERROR logs become Sentry events; warnings and info lines stay breadcrumbs. Request bodies are never sent to Sentry (`max_request_body_size="never"`), nor are local variables or default PII.
+When the API starts, Sentry initialization is best-effort: if the SDK is not installed or DSN is invalid, a warning is logged and the server continues. Only HTTP 5xx status codes are reported to Sentry; client errors (4xx) are not, preventing floods of validation error events. The error handlers log a 4xx as one WARNING line (method, path, status, error code) without a traceback, and a 5xx as ERROR with the traceback. Only ERROR logs become Sentry events; warnings and info lines stay breadcrumbs. Request bodies are never sent to Sentry (`max_request_body_size="never"`), nor are local variables or default PII. Log text, exception values and request URLs go through the same secret redaction as stdout (`before_breadcrumb` and `before_send`), and `user_id` follows `observability.user_id_mode`. `LOG_REDACT_SECRETS=false` turns the secret redaction off in Sentry too. Message text still reaches Sentry if you log it, so keep `LOG_LEVEL` at `INFO` or above.
 
 ## The observability API endpoint
 
@@ -183,7 +183,7 @@ For spans sent to an OTLP endpoint, Phoenix, Logfire or LangSmith, see [Send AI 
 
 ## What is in your traces
 
-Spans carry `user_id`, `thread_id` and `run_id`. Set `"observability": {"user_id_mode": "hash"}` (or `"mask"`) in `10xgraph.json` to change how the user id appears. It applies to the server's OTEL publisher, for the `observability` block and for `OTEL_ENABLED`. `observability.level` defaults to `full`, which puts prompts, completions, tool I/O and graph state on spans; `standard` keeps graph state but not prompts, completions or tool I/O, and `spans` carries neither. See [What is in your traces and events](/docs/concepts/events-and-observability#what-is-in-your-traces-and-events).
+Spans carry `user_id`, `thread_id` and `run_id`. Set `"observability": {"user_id_mode": "hash"}` (or `"mask"`) in `10xgraph.json` to change how the user id appears. It applies to the server's OTEL publisher, for the `observability` block and for `OTEL_ENABLED`, and to the JSON log `user_id` field, the auth WARNING lines and Sentry. The audit log keeps the real id. `observability.level` defaults to `full`, which puts prompts, completions, tool I/O and graph state on spans; `standard` drops prompts, completions and tool I/O and keeps graph state on Phoenix node spans only, and `spans` carries neither. At `spans` errors carry only the exception type. Graph state never reaches plain OTLP, Logfire or LangSmith spans. See [What is in your traces and events](/docs/concepts/events-and-observability#what-is-in-your-traces-and-events).
 
 ## Related docs
 

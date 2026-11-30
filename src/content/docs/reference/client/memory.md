@@ -28,6 +28,7 @@ import {
   MemoryType,
   RetrievalStrategy,
   DistanceMetric,
+  MemoryOrigin,
 } from '10xgraph-client';
 ```
 
@@ -61,6 +62,17 @@ import {
 | `'dot_product'` | Dot product similarity. |
 | `'manhattan'` | Manhattan (L1) distance. |
 
+### `MemoryOrigin`
+
+Who wrote a memory. `TRUSTED_ORIGINS` is `[USER, SYSTEM]`. A memory with no recorded origin reads as `null`.
+
+| Value | Enum key | Written by |
+|---|---|---|
+| `'user'` | `USER` | The user, through the app. |
+| `'agent'` | `AGENT` | The model, through the memory tool. |
+| `'tool'` | `TOOL` | A tool that saved external content. |
+| `'system'` | `SYSTEM` | The developer's own code, such as seeded memory. |
+
 ---
 
 ## `storeMemory(request)`
@@ -88,6 +100,7 @@ console.log('Stored memory ID:', response.data.memory_id);
 | `memory_type` | `MemoryType` | Yes | The type of memory. Controls how the store indexes and retrieves it. |
 | `category` | `string` | Yes | Arbitrary category string for grouping related memories. |
 | `metadata` | `Record<string, any>` | No | Optional key-value metadata stored alongside the memory. |
+| `expires_at` | `string` | No | ISO 8601 expiry with a timezone offset, for example `2027-01-01T00:00:00Z`. The server rejects a time without an offset (422). Omit to keep the memory. |
 | `config` | `Record<string, any>` | No | Optional store-level config (backend-specific). |
 | `options` | `Record<string, any>` | No | Optional store-level options (backend-specific). The server forwards only `infer` and `replace_metadata`. |
 
@@ -141,6 +154,7 @@ for (const result of response.data.results) {
 | `retrieval_strategy` | `RetrievalStrategy` | `SIMILARITY` | Which retrieval algorithm to use. |
 | `distance_metric` | `DistanceMetric` | `COSINE` | Which distance metric to use for vector search. |
 | `max_tokens` | `number` | `4000` | Maximum total tokens to return across all results. At most 16000; more answers 422. |
+| `origins` | `(MemoryOrigin \| null)[]` | none | Only memories written by these origins. `null` in the list also keeps memories of unknown origin. Omitted when unset. |
 | `config` | `Record<string, any>` | `{}` | Store-level config. |
 | `options` | `Record<string, any>` | `{}` | Store-level options. The server forwards only `infer` and `replace_metadata`. |
 
@@ -164,6 +178,8 @@ interface MemoryResult {
   user_id: string;
   thread_id: string;
   timestamp: string;          // ISO 8601 timestamp
+  origin?: MemoryOrigin | string | null; // Who wrote it; null when unknown
+  expires_at?: string | null; // ISO 8601 expiry; null when it does not expire
 }
 ```
 
@@ -216,6 +232,7 @@ await client.updateMemory(
 | `options.config` | `Record<string, any>` | Optional store-level config. |
 | `options.options` | `Record<string, any>` | Optional store-level options. The server forwards only `infer` and `replace_metadata`. |
 | `options.metadata` | `Record<string, any>` | Updated metadata. Sent as `{}` when omitted. Whether it merges with or replaces existing metadata depends on the store backend. |
+| `options.expires_at` | `string` | New ISO 8601 expiry with a timezone offset. Omit to leave it unchanged. |
 
 ### `UpdateMemoryResponse`
 
@@ -291,6 +308,7 @@ if (response.data.has_more) {
 | `options.limit` | `number` | Maximum number of memories to return. Default `100`, at most `1000`. |
 | `options.offset` | `number` | Memories to skip, for paging. Pass `next_offset` from the previous page. Needs `10xgraph-api` with paging support. At most 100000. |
 | `options.filters` | `Filters` | Filter by column. See [Filters](#filters). Omitted when empty. |
+| `options.origins` | `(MemoryOrigin \| null)[]` | Only memories written by these origins. `null` in the list also keeps memories of unknown origin. |
 | `options.config` | `Record<string, any>` | Optional store-level config. |
 | `options.options` | `Record<string, any>` | Optional store-level options. The server forwards only `infer` and `replace_metadata`. |
 

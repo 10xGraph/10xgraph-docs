@@ -218,9 +218,9 @@ Span timing is set from `EventModel.timestamp`. Attributes are derived from even
 
 The `OtelPublisher` emits different amounts of data based on the `ObservabilityLevel`:
 
-- **SPANS**: Structure and timing only. No input/output data on spans (fastest, smallest, safest).
-- **STANDARD**: Adds token counts, model name and request parameters when available. With `PhoenixPublisher` it also adds the graph state on node spans (`input.value` state in, `output.value` state after); state can contain the conversation.
-- **FULL** (default): Adds model input messages, output, tool I/O and the system prompt, on top of everything in `STANDARD`. It sends message content and graph state to the trace backend and may contain PII. Choose `STANDARD` or `SPANS` to reduce what leaves your process; use `FULL` only where the backend is trusted to hold that data.
+- **SPANS**: Structure and timing only. No input/output data on spans (fastest, smallest, safest). Errors carry only the exception type (`exception.type`) and the status `error`: no message, no stack trace and no interrupt reason, because these can hold user content. The `run.failed` and `input.rejected` events carry `error_type` for this.
+- **STANDARD**: Adds token counts, model name and request parameters when available, and error messages and stack traces. With `PhoenixPublisher` it also adds the graph state on node spans (`input.value` state in, `output.value` state after); state can contain the conversation.
+- **FULL** (default): Adds model input messages, output, tool I/O and the system prompt, on top of everything in `STANDARD`. It sends message content to the trace backend, and graph state too when the backend is Phoenix, and may contain PII. Choose `STANDARD` or `SPANS` to reduce what leaves your process; use `FULL` only where the backend is trusted to hold that data.
 
 The default is `FULL`. Set the level when configuring OTEL:
 
@@ -240,10 +240,74 @@ In `10xgraph.json`, the `observability.level` key sets the level for the backend
 What leaves your process depends on the sink:
 
 - **Redis, RabbitMQ and Kafka publishers** send the event as JSON, including message text and tool inputs and results, and the run state on run-end events. Send them only to systems you trust.
-- **OTEL spans** (plain OTLP, Phoenix, Logfire and LangSmith) carry prompts, completions and tool I/O at `ObservabilityLevel.FULL`, which is the default. With `PhoenixPublisher` (or the `phoenix` entry of the `observability` block) node spans also carry the graph state at `FULL` and `STANDARD`. `SPANS` carries structure, timing and ids only.
+- **OTEL spans** (plain OTLP, Phoenix, Logfire and LangSmith) carry prompts, completions and tool I/O at `ObservabilityLevel.FULL`, which is the default. Graph state is on node spans only with `PhoenixPublisher` (or the `phoenix` entry of the `observability` block), at `FULL` and `STANDARD`. Plain OTLP, Logfire and LangSmith spans never carry the state. `SPANS` carries structure, timing and ids, and errors keep only their type.
+- **Library spans.** Spans that the `fastmcp` and `mcp` libraries create on their own are not governed by `level` or `user_id_mode`. Check what your MCP client library emits before you send traces to a backend you do not control.
 - **Ids.** Spans always carry `user_id`, `thread_id` and `run_id`. Events carry the same ids.
 - **TLS.** We recommend TLS in production whenever you can, because events carry message and tool content. For Redis use a `rediss://` URL, for RabbitMQ an `amqps://` URL, and for Kafka the opt-in `security_protocol`, `ssl_*` and `sasl_*` config keys. See [Emit events from your graph](/docs/guides/use-publishers).
-- **`user_id_mode`** changes how `user_id` appears on OTEL spans: `"raw"` (default, unchanged), `"hash"` or `"mask"`. It does not change Redis, RabbitMQ, Kafka or Console events. See [Hide the user id in traces](/docs/guides/send-traces#hide-the-user-id-in-traces).
+- **`user_id_mode`** changes how `user_id` appears on OTEL spans: `"raw"` (default, unchanged), `"hash"` or `"mask"`. On the API server it also applies to the `user_id` field of the JSON logs, the auth WARNING lines, the DEBUG lines that name a user, and the `user_id` of Sentry events. It does not change the audit log, which always keeps the real id, or the Redis, RabbitMQ, Kafka and Console event publishers. An unknown mode refuses to boot. See [Hide the user id in traces](/docs/guides/send-traces#hide-the-user-id-in-traces).
+
+## What the framework redacts, and what is yours
+
+Four settings decide what leaves your process in traces and logs.
+
+| Setting | Where | What it does |
+|---------|-------|--------------|
+| `observability.level` | `10xgraph.json`, or `level=` on a publisher | `full` (default), `standard` or `spans`. Decides whether traces carry message content, graph state (Phoenix only) and error text. See [Observability levels](#observability-levels). |
+| `observability.user_id_mode` | `10xgraph.json`, or `user_id_mode=` on a publisher | `raw` (default), `hash` or `mask`. Applies to traces, the JSON log `user_id`, auth WARNING lines, DEBUG user id lines and Sentry. |
+| `LOG_LEVEL` | API env | The content switch for logs. Message text (thread names taken from the first message, invalid tool arguments, supervisor replies, provider response bodies) is logged only at `DEBUG`. `INFO` and above log ids only. |
+| `LOG_REDACT_SECRETS` | API env, default `true` | Redacts tokens, JWTs, passwords (`password=`), API keys, signed URL signatures (S3, GCS, Azure SAS) and DSN passwords (`scheme://user:***@host`) in the API logs and in Sentry, also inside tracebacks. Control characters are always escaped. |
+
+What stays raw on purpose:
+
+- The audit log keeps the real user id. It holds metadata only.
+- The Redis, Kafka, RabbitMQ and Console event publishers carry the event as it is, including message text and the raw user id. They are internal pipelines. Whether to send them anywhere is your choice.
+- The uvicorn access log filter always redacts, whatever `LOG_REDACT_SECRETS` says.
+
+In your own process, `SecretRedactionFilter` and `mask_secrets` apply the same secret patterns to log records, tracebacks included, when the handler's formatter reuses the record's `exc_text` (the standard `logging.Formatter` does). See [Logging and secret redaction](/docs/reference/python/runtime-utilities#logging-and-secret-redaction).
+
+**This is secret redaction, not PII redaction.** 10xGraph does not detect emails, phone numbers or other personal data in message text. That is your job, and the next section shows how.
+
+### Debugging locally
+
+To see everything while you debug, set `LOG_LEVEL=DEBUG`, `observability.level` to `full` and `LOG_REDACT_SECRETS=false`. Never do this in production. With `MODE=production` and `LOG_REDACT_SECRETS=false` the server logs one WARNING at boot.
+
+### Redact other personal data yourself
+
+Use a standard `logging.Filter` for logs, and an `after_invoke` callback for what a tool or node returns before it is stored. This sketch masks email addresses.
+
+```python
+import logging
+import re
+
+from tenxgraph.utils import CallbackContext, CallbackManager, InvocationType
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+
+
+class EmailFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = EMAIL.sub("[email]", record.getMessage())
+        record.args = ()
+        return True
+
+
+for handler in logging.getLogger().handlers:
+    handler.addFilter(EmailFilter())
+
+
+async def mask_emails(context: CallbackContext, input_data, output_data):
+    # A tool's output_data is whatever the tool function returned.
+    if isinstance(output_data, str):
+        return EMAIL.sub("[email]", output_data)
+    return output_data
+
+
+callback_manager = CallbackManager()
+callback_manager.register_after_invoke(InvocationType.TOOL, mask_emails)
+app = graph.compile(callback_manager=callback_manager)
+```
+
+A filter on a handler covers every logger that reaches that handler. A filter on a logger covers only records logged on that exact logger. An `after_invoke` callback changes what is saved, and on a streamed run it cannot take back chunks the client already has. See [Callbacks and Command](/docs/concepts/callbacks-and-command) and [Use callbacks](/docs/guides/use-callbacks).
 
 ## Where each sink is configured
 

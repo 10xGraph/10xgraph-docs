@@ -235,6 +235,20 @@ These work differently after the upgrade, with no code change. Check each one ag
 
 ### API
 
+- **Privacy controls for logs, Sentry and traces.**
+  - New env `LOG_REDACT_SECRETS` (default `true`). The log formatter and the Sentry hooks redact
+    tokens, JWTs, passwords, API keys, signed URL signatures and DSN passwords, also inside
+    tracebacks. `false` keeps them for local debugging and logs one WARNING in production. Sentry
+    now gets the same redaction as stdout.
+  - `observability.user_id_mode` (`raw`, `hash`, `mask`) now also applies to the JSON log
+    `user_id`, the auth WARNING lines and Sentry `user_id`. The audit log and the event
+    publishers keep the raw id. An unknown mode refuses to boot.
+  - At `observability.level: spans`, errors on spans carry only the exception type.
+  - Message text (thread names, invalid tool arguments, supervisor replies, provider response
+    bodies) is logged only at `LOG_LEVEL=DEBUG`. The INFO line for a named thread now has the id
+    only.
+  - Core `SecretRedactionFilter` and `mask_secrets` also mask DSN passwords and traceback text.
+  - See [What the framework redacts, and what is yours](/docs/concepts/events-and-observability#what-the-framework-redacts-and-what-is-yours).
 - **`"id_generator": "uuid"` maps to `DefaultIDGenerator`**, so it stays valid and does not warn.
   uuid is the default, so `10xgraph init` Production no longer writes `id_generator`.
 - **Ids follow the id generator.** New thread ids and run ids come from the generator bound in

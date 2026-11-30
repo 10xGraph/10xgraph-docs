@@ -288,7 +288,7 @@ OTEL_SERVICE_NAME=10xgraph-api
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 ```
 
-Set the endpoint. With `MODE=production` and no endpoint, the server does not print spans to the console (they could carry request URLs and, at `OTEL_LEVEL=full`, the default, message content); it exports nothing and logs a warning at startup.
+Set the endpoint. With `MODE=production` and no endpoint, the server does not print spans to the console (they could carry request URLs and, at `OTEL_LEVEL=full`, the default, message content; `OTEL_LEVEL` drives only the legacy `OTEL_ENABLED` path, the `observability` block uses `observability.level`); it exports nothing and logs a warning at startup.
 
 ### Traces and event publishers
 
@@ -296,7 +296,8 @@ Traces at the `full` level (the default; use `standard` or `spans` to send less)
 
 - We recommend TLS in production whenever you can (`rediss://`, `amqps://`, Kafka `security_protocol="SSL"` or `"SASL_SSL"`, an `https://` OTLP endpoint), and always on a network you do not control.
 - A broker or collector reachable only inside a network you secure yourself (a private subnet or VPC, or a service mesh that already encrypts traffic) can run without it.
-- To keep real user ids out of traces, set `"observability": {"user_id_mode": "hash"}` (or `"mask"`) in `10xgraph.json`.
+- To keep real user ids out of traces, JSON logs and Sentry, set `"observability": {"user_id_mode": "hash"}` (or `"mask"`) in `10xgraph.json`. The audit log keeps the real id.
+- Leave `LOG_REDACT_SECRETS` at `true` and `LOG_LEVEL` at `INFO` or above. The server warns at boot when `LOG_REDACT_SECRETS=false` in production.
 
 See [What is in your traces and events](/docs/concepts/events-and-observability#what-is-in-your-traces-and-events).
 

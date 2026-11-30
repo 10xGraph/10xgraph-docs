@@ -28,7 +28,7 @@ The `phoenix`, `langsmith` and `otlp` extras install the OpenTelemetry SDK and t
 
 Every tracing publisher takes `level` and `user_id_mode`, and so does the `observability` block of `10xgraph.json`.
 
-`level` is `FULL` by default: prompts, completions, tool input and output and the system prompt reach the backend. `STANDARD` keeps token counts, model and request parameters; with `PhoenixPublisher` it also puts the graph state on node spans, which can contain the conversation. `SPANS` records structure and timing only. Log redaction (`install_secret_redaction()`) does not scrub spans. See [Observability levels](/docs/concepts/events-and-observability#observability-levels).
+`level` is `FULL` by default: prompts, completions, tool input and output and the system prompt reach the backend. `STANDARD` keeps token counts, model and request parameters; with `PhoenixPublisher` it also puts the graph state on node spans, which can contain the conversation. `SPANS` records structure and timing only; errors keep the exception type and drop the message and stack trace. Graph state is a Phoenix-only attribute: plain OTLP, Logfire and LangSmith spans never carry it. Log redaction (`install_secret_redaction()`) does not scrub spans. See [Observability levels](/docs/concepts/events-and-observability#observability-levels).
 
 ### Hide the user id in traces
 
@@ -40,7 +40,7 @@ Spans carry `user_id`, `thread_id` and `run_id`. `user_id_mode` changes how the 
 | `hash` | First 16 hex characters of SHA-256 of the id, so one user's spans still group together. With `TENXGRAPH_TRACE_USER_ID_KEY` set, HMAC-SHA256 with that key, which cannot be reversed by guessing short ids. |
 | `mask` | Ids of 4 characters or fewer: `***`. 5 to 7 characters: `a***e`. 8 or more: `al***42`. |
 
-An invalid value raises `ValueError`. Redis, RabbitMQ, Kafka and console events keep the raw id.
+An invalid value raises `ValueError`; on the API server it refuses to boot. On the API server the mode also applies to the JSON log `user_id` field, the auth WARNING lines and Sentry. The audit log and the Redis, RabbitMQ, Kafka and console events keep the raw id. Spans that the `fastmcp` and `mcp` libraries create are not governed by `level` or `user_id_mode`. See [What the framework redacts, and what is yours](/docs/concepts/events-and-observability#what-the-framework-redacts-and-what-is-yours).
 
 ## Send to an OTLP endpoint
 

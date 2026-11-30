@@ -297,6 +297,8 @@ async def log_out_everywhere(user_id: str) -> None:
 # one token: await revoke_token(cache, jti, expires_at=exp)
 ```
 
+`revoke_user` keys the revocation by `user_id` alone, not by tenant. Your identity provider must give user ids that are unique across tenants; if two tenants can share a `user_id`, revoking one revokes both.
+
 ```json title="10xgraph.json"
 {
   "auth": "jwt",
