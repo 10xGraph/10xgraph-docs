@@ -1,213 +1,461 @@
 import type { APIRoute } from 'astro';
-import { SITE } from '../lib/site';
-import { absolute, docMarkdownHref } from '../lib/content';
 
-// /prompt.md: build starter instructions behind the "Build with AI" button.
-// Every command, flag, import and config key matches main in 10xGraph and 10xgraph-api.
-const doc = (id: string) => absolute(docMarkdownHref(id));
-const fence = '```';
+// /prompt.md: the build starter behind the Build with AI button. A coding agent fetches it once and
+// follows it to build a project the 10xGraph way. Its rules must match the block `10xgraph init`
+// writes into AGENTS.md (the API repo's drift test compares them).
+const PROMPT = `# Build with 10xGraph: instructions for the coding agent
 
-const INIT_QUESTIONS = `| # | Question | Choices (recommended first) | Flag or action |
+You are building an application on 10xGraph, the open-source, self-hosted infrastructure for AI agents. The developer writes the agent, its tools and tasks. 10xGraph runs them behind an API server with authentication, roles, tenant isolation, durable state in Postgres and Redis, background jobs, tracing and the audit log, and its CLI generates the project, the tests and the deploy files.
+
+Follow these steps in order. For every task, use the 10xGraph way listed below. Do not hand-write what the CLI generates or what the framework already does. When this file and your habits disagree, this file wins.
+
+Docs index: https://10xgraph.com/llms.txt. Every docs page has a markdown copy at \`https://10xgraph.com/docs/<page>.md\`. Read the docs, not the GitHub source, unless you need to confirm a suspected bug.
+
+---
+
+## Step 1. Ask at most five questions
+
+Every project is a production project: Postgres for state, Redis for the cache, auth on (JWT unless the user picks another scheme), rate limits, tests and evals. Do not offer a quick or in-memory setup.
+
+Ask these in one short message, with the recommended answer marked. Skip any question the request already answers. If the user says "use the defaults", take the recommended answers.
+
+| # | Question | Choices (recommended first) | \`init\` flag |
 |---|---|---|---|
-| 1 | Project name | Free text | \`--name\` |
-| 2 | Model provider | Google (recommended), OpenAI, Anthropic | \`--provider google\\|openai\\|anthropic\` |
-| 3 | What kind of agent | Tool-calling assistant (recommended), fixed JSON output, answers from documents, multi-step planner, several agents, voice | Edit \`graph/agent.py\` from the agent table below |
-| 4 | Who calls it, and how users log in | Your own app issues tokens with JWT (recommended), identity provider with a public key (JWT), JWKS URL or non-JWT scheme (custom), local demo only (none) | \`--auth jwt\\|custom\\|none\` |
-| 5 | Where conversations are kept | Postgres + Redis (recommended), Postgres + Redis + long-term memory, SQLite (one process), memory (quick try) | \`--storage postgres\\|postgres-memory\\|sqlite\\|memory\` |
-| 6 | Background jobs or schedules | None (recommended), Redis, RabbitMQ, Kafka | \`--worker none\\|redis\\|rabbitmq\\|kafka\` |
-| 7 | Rate limiting | On (recommended), off | \`--rate-limit\` / \`--no-rate-limit\` |
-| 8 | Tracing | Off (recommended), OTLP env config on (for Phoenix, Logfire or LangSmith, configure the \`observability\` block in \`10xgraph.json\`) | \`--otel\` / \`--no-otel\` |
-| 9 | Tests and evals | Both (recommended), tests only, evals only, none | \`--tests\` / \`--no-tests\`, \`--evals\` / \`--no-evals\` |
-| 10 | Frontend protocol | Plain REST and stream (recommended), WebSocket, AG-UI | \`--websocket\`, \`--ag-ui\` |
-| 11 | Coding assistant to set up | Claude Code, Codex, GitHub Copilot, none | Run \`10xgraph skills --agent <claude\\|codex\\|github>\` after \`init\` |`;
+| 1 | Which model provider? | Google, OpenAI, Anthropic | \`--provider google\\|openai\\|anthropic\` |
+| 2 | Project name? | Suggest one from the request | \`--name\` |
+| 3 | How do users log in? | Your app or an identity provider issues JWTs; another scheme (API keys, JWKS URL, session cookie); nobody yet, local only | \`--auth jwt\\|custom\\|none\` |
+| 4 | Should the agent remember users across conversations, or answer from documents? | No; yes | \`--storage postgres\`, or \`--storage postgres-memory\` |
+| 5 | Any background or scheduled work (nightly reports, long tasks)? | No; yes | \`--worker none\`, or \`--worker redis\` |
 
-const LAYOUT_TREE = `<project>/
+Do not ask anything else up front. Everything else comes from the request or the defaults:
+- **The kind of agent:** pick it from the request with table A in Step 4 (\`ReactAgent\` unless the request clearly needs another).
+- **Extras only when the request names them:**
+  - tracing: \`--otel\`;
+  - the frontend connection (WebSocket, AG-UI): not up front; Step 8 asks it once the backend works;
+  - RabbitMQ or Kafka for jobs: \`--worker rabbitmq\` or \`--worker kafka\`.
+- **Otherwise** keep the \`init\` defaults. Do not add options the user did not ask for.
+- **The coding assistant:** you know which one you are. Use it in Step 2.
+
+When the project is generated, tell the user in a few lines what you set up, and that they can turn on more later with \`10xgraph config\` (a browser UI for \`10xgraph.json\`) or by asking you. Add a feature later only when the user asks for it.
+
+---
+
+## Step 2. Install and generate the project
+
+Work in a virtual environment (Python 3.12 or newer).
+
+\`\`\`bash
+python -m venv .venv && source .venv/bin/activate
+pip install 10xgraph 10xgraph-api
+\`\`\`
+
+Build the \`init\` command from the answers. Run it with \`--dry-run\` first, then for real:
+
+\`\`\`bash
+10xgraph init --mode full --name <name> --provider <google|openai|anthropic> \\
+  --auth <jwt|custom|none> --storage <postgres|postgres-memory> --worker <none|redis> \\
+  --skills <claude|codex|github|none> --yes --non-interactive --dry-run
+\`\`\`
+
+Add an extra flag from Step 1 only when the request named it.
+
+\`--skills\` installs the 10xGraph skill for the assistant you are: \`claude\` (Claude Code), \`codex\` (Codex), \`github\` (Copilot), or \`none\` for any other agent. In non-interactive mode it defaults to \`none\`, so always pass it.
+
+What this command gives you with no other flags:
+- JWT auth;
+- rate limits and token revocation on;
+- Redis as the cache store (it follows \`--storage\`);
+- tests and evals scaffolded;
+- no worker, no tracing, no AG-UI.
+
+Always pass \`--storage postgres\` with \`--mode full\`: in full mode storage defaults to \`memory\`, which loses threads on restart. \`--yes --non-interactive\` stops \`init\` from asking again what you already asked.
+
+What \`init\` writes for coding agents:
+- \`AGENTS.md\` with the 10xGraph rules block (between \`<!-- 10xgraph:start -->\` and \`<!-- 10xgraph:end -->\`). It carries the same rules as this file, and every agent reads it on every session.
+- \`CLAUDE.md\` with the single line \`@AGENTS.md\`, so Claude Code reads the same rules. An existing \`CLAUDE.md\` is left untouched.
+- With \`--skills\`: the skill (\`.claude/skills/10xgraph\`, \`.agents/skills/10xgraph\` or \`.github/skills/10xgraph\`) and the block in that assistant's instruction file.
+
+The skill is the full playbook. Open it whenever a task is not covered here, and tell every subagent you start to load it too.
+
+After \`init\`:
+
+\`\`\`bash
+pip install -e ".[test]"     # the dependencies init wrote into pyproject.toml
+cp .env.example .env         # the user fills in the secrets
+\`\`\`
+
+Never read, print or commit \`.env\`. Ask the user to fill in the secrets (model API key, \`JWT_SECRET_KEY\`, \`DATABASE_URL\`, \`REDIS_URL\`). You may read \`.env.example\`.
+
+---
+
+## Step 3. Build inside the generated layout
+
+\`init --mode full\` writes this layout. Keep it. Every project built on 10xGraph looks the same, which is what makes it maintainable.
+
+\`\`\`
+<project>/
 ├── 10xgraph.json          # server config: agent, auth, cache_store, injectq, observability, test, evaluation
 ├── .env.example           # every env var the project reads, with safe example values (committed)
-├── .env                   # real values (never committed; in .gitignore)
-├── pyproject.toml         # dependencies
-├── .python-version
-├── .pre-commit-config.yaml
-├── AGENTS.md              # written by init; updated with the 10xGraph block by \`10xgraph skills --agent codex\`
-├── CLAUDE.md              # written by \`10xgraph skills --agent claude\` (or add \`@AGENTS.md\`)
+├── .env                   # real values (never committed)
+├── pyproject.toml
+├── AGENTS.md              # the 10xGraph rules block; every coding agent reads it
+├── CLAUDE.md              # "@AGENTS.md", so Claude Code reads the same rules
 ├── graph/
-│   ├── __init__.py
-│   ├── agent.py           # wiring only: checkpointer, store, container, agent, \`app = agent.compile(...)\`
-│   ├── state.py           # custom AgentState subclass: fields only, no logic
-│   ├── prompts.py         # optional module you add for system prompts as constants
+│   ├── agent.py           # wiring only: checkpointer, store, container, agent, app = agent.compile(...)
+│   ├── state.py           # AgentState subclass: fields only, no logic
+│   ├── prompts.py         # system prompts as constants
 │   ├── tools/
-│   │   ├── __init__.py
-│   │   └── <domain>.py    # one module per domain (orders.py, billing.py); plain typed functions with docstrings
-│   ├── agents/            # only for a multi-agent setup; one module per sub-agent
-│   └── validators/
-│       ├── __init__.py
-│       ├── validators.py  # input validators (PromptInjectionValidator and custom ones)
-│       ├── lifecyle.py    # GraphLifecycleHook classes (matches the template filename imported by manager.py)
-│       └── manager.py     # CallbackManager registering validators and hooks
-├── auth/                  # only with \`--auth custom\`
-│   ├── __init__.py
-│   └── agent_auth.py
-├── worker/                # only with \`--worker redis|rabbitmq|kafka\`
-│   ├── __init__.py
-│   └── tasks.py           # @broker.task functions
-├── tests/                 # only with \`--tests\`
-│   ├── __init__.py
-│   ├── conftest.py        # env defaults so the graph imports without real services
-│   ├── test_graph_nodes.py
-│   ├── test_catalog_tools.py
-│   ├── test_agent_eval.py
-│   └── test_tools_<domain>.py  # add tests mirroring your modules in graph/tools/
-├── evals/                 # only with \`--evals\`
-│   ├── __init__.py
-│   └── <flow>_eval.py     # discovered by \`10xgraph eval\` (*_eval.py or eval_*.py)
-└── extra_api/             # optional: separate FastAPI service for routes the server lacks; calls the graph via 10xgraph-client`;
+│   │   └── <domain>.py    # one module per domain (orders.py, billing.py): typed functions with docstrings
+│   ├── agents/            # only for several agents: one module per sub-agent
+│   └── validators/        # input validators, lifecycle hooks, the CallbackManager (manager.py)
+├── auth/                  # only with --auth custom
+├── worker/tasks.py        # only with --worker: @broker.task functions
+├── tests/                 # only with --tests: test_tools_<domain>.py, test_graph_<flow>.py
+└── evals/                 # only with --evals: <flow>_eval.py
+\`\`\`
 
-const LIFECYCLE_MAP = `| Task | The 10xGraph way | Not this |
+Layout rules:
+1. \`graph/agent.py\` holds wiring only. Tools, prompts, state and validators live in their own files and are imported.
+2. Tool signatures never carry a user id, tenant id or org id. A tool that needs the caller reads it from the injected \`config\` (Step 4).
+3. There is no \`services/\` folder. Data access and API code a tool needs lives in the tool's module, or a helper module next to it in \`graph/tools/\`. A shared client (DB pool, HTTP client) is created once in \`graph/agent.py\`, bound in the InjectQ container, and injected into the tool. Never keep it in a module global.
+4. Optional folders exist only when the feature is on, and \`init\` creates them. To add a feature later, re-run the matching \`init\` option in a scratch folder and copy the folder shape. Never invent another place for it.
+5. One graph per server process: the \`agent\` key in \`10xgraph.json\` points to one \`app\`. Several agents go inside one graph (\`graph/agents/\` plus a prebuilt multi-agent class), not in several servers.
+6. No new top-level folders unless the user asks. Never add \`src/\`, \`app/\`, \`api/\`, \`core/\` or \`services/\` packages.
+7. Config goes in \`10xgraph.json\` and \`.env\`. Every new env var goes into \`.env.example\` in the same change.
+8. Keep the file names \`init\` generated. Imports depend on them.
+9. Tests mirror the source: \`graph/tools/orders.py\` is tested in \`tests/test_tools_orders.py\`.
+
+---
+
+## Step 4. The 10xGraph way for every task
+
+| Task | The 10xGraph way | Not this |
 |---|---|---|
-| Start a project | \`10xgraph init --mode full\` with flags | Creating files and folders by hand |
-| Add an agent | A prebuilt agent in \`graph/agent.py\` (see Agent choice below) | A hand-written agent loop, a new package layout |
-| Add a tool | A typed function with a docstring in \`graph/tools/<domain>.py\` | Tools defined inside \`agent.py\`, classes wrapping \`ToolNode\` |
-| Business logic and data access | Inside the tool module (or a helper next to it in \`graph/tools/\`); shared clients bound in the InjectQ container in \`graph/agent.py\` and injected with \`Inject[...]\` | Module globals for clients, data code inside graph nodes, a new \`services/\` or \`core/\` package |
+| Start a project | \`10xgraph init --mode full\` with flags | Files and folders by hand |
+| Add an agent | A prebuilt agent in \`graph/agent.py\` (table A) | A hand-written agent loop, a new package |
+| Add a tool | A typed function with a docstring in \`graph/tools/<domain>.py\`, passed in \`tools=[...]\` | Tools defined in \`agent.py\`, classes wrapping \`ToolNode\` |
+| Business logic and data access | In the tool module or a helper next to it; shared clients bound in InjectQ and injected | Module globals, data code in graph nodes, a \`services/\` package |
 | Change settings | \`10xgraph config\` (browser UI) or \`10xgraph.json\` | Settings hard-coded in Python, a second config file |
-| Run locally | \`10xgraph dev\` (serves on \`127.0.0.1:8000\` and opens the playground) | \`uvicorn ...\`, a hand-written FastAPI \`main.py\` |
-| Call the agent from a frontend or another service | \`10xgraph-client\` (\`TenxGraphClient\`), or the documented REST and WebSocket routes | Raw \`fetch\` to guessed URLs |
-| An endpoint the server does not have | A separate FastAPI service (in \`extra_api/\`) that calls the graph through \`TenxGraphClient\` | Mounting routes into the generated server (not supported) |
-| Authentication | \`"auth": "jwt"\` (or \`{"method": "jwt"}\`) | A custom \`BaseAuth\` for normal JWT tokens |
-| Roles and access | \`roles\`, \`default_role\`, \`roles_claim\`, \`tenant_claims\` in \`10xgraph.json\`; tools read the verified user from \`config\` | Permission checks hand-written in routes or tools, \`user_id\` arguments on tools |
-| Conversation state | \`PgCheckpointer\` passed to \`compile(checkpointer=...)\` | A \`checkpointer\` key in \`10xgraph.json\` (refuses to boot), \`InMemoryCheckpointer\` in production |
+| Run locally | \`10xgraph dev\` (127.0.0.1:8000, opens the playground; \`--no-open\` to skip it) | \`uvicorn ...\`, a hand-written FastAPI \`main.py\` |
+| Call the agent from a frontend or service | \`10xgraph-client\` (\`TenxGraphClient\`) or the documented REST and WebSocket routes | Raw \`fetch\` to guessed URLs |
+| An endpoint the server does not have | Tell the user: 10xGraph does not support custom endpoints. Use the existing routes (a tool, a background task over \`/v1/tasks\`, the store or file routes) if one fits | Mounting routes into the generated server, a second FastAPI app next to it |
+| Authentication | \`"auth": "jwt"\` (table B) | A custom \`BaseAuth\` for normal JWT tokens |
+| Roles and access | \`roles\`, \`default_role\`, \`roles_claim\`, \`tenant_claims\` in \`10xgraph.json\` | Permission checks hand-written in routes, \`user_id\` arguments on tools |
+| Tools that act (refund, delete, send, pay) | \`ToolGuard\` with \`permissions\`, \`strict=True\`, and \`approval\` for risky ones (1.1 RC) | \`if role == "admin"\` inside the tool, trusting the model to obey |
+| Conversation state | \`PgCheckpointer\` passed to \`compile(checkpointer=...)\` | A \`checkpointer\` key in \`10xgraph.json\` (the server refuses to boot), \`InMemoryCheckpointer\` in production |
 | Long-term memory | \`MemoryConfig\` with \`PgVectorStore\` (or \`QdrantStore\` if the user runs Qdrant) | Hand-rolled vector DB code |
-| Files and media | The media store and file routes (\`/v1/files\`) | Own file storage code |
-| Human approval | \`interrupt()\` (\`from tenxgraph.utils import interrupt\`) and resume | A hand-written approval loop |
-| MCP tools | \`ToolNode(client=...)\` with \`mcp_auth=\` for per-user servers | A hand-written MCP client, \`user_id\` or tenant arguments on MCP tools |
-| Choose between models per run | \`Agent(model=..., model_registry={...})\` and \`config={"model": name}\` | Several graphs, or \`if\` branches on the model name |
+| Files and media | The media store and the \`/v1/files\` routes | Own file storage code |
+| Human approval | \`interrupt()\` and resume, or \`ToolGuard(approval=...)\` | A hand-written approval loop |
+| MCP tools | \`ToolNode(client=...)\`, with \`mcp_auth=\` for servers that check the user | A hand-written MCP client, user or tenant arguments on MCP tools |
+| Several models per run | \`model_registry={...}\` on the agent and \`config={"model": name}\` | Several graphs, \`if\` branches on the model name |
 | Background jobs and schedules | \`from tenxgraph_api.jobs import broker\` in \`worker/tasks.py\`; \`10xgraph worker\`, \`10xgraph scheduler\` | Celery, cron, \`asyncio.create_task\` inside a request |
-| Unit tests | \`TestAgent\`, \`QuickTest\`, \`MockToolRegistry\` (\`tenxgraph.qa.testing\`); \`10xgraph test\` | Tests that call the real model |
-| Quality evaluation | \`10xgraph eval\` with files in \`evals/\` | Hand-written scoring scripts |
+| Unit tests | \`TestAgent\`, \`QuickTest\`, \`MockToolRegistry\` from \`tenxgraph.qa.testing\`; \`10xgraph test\` | Tests that call the real model |
+| Quality evaluation | \`10xgraph eval\` with \`*_eval.py\` files in \`evals/\` | Hand-written scoring scripts |
 | Check the environment | \`10xgraph audit\` | Guessing versions |
-| Logs | \`LOG_LEVEL\` (\`INFO\` in production; \`DEBUG\` only while debugging because it shows message text) | \`print\`, own logging setup in the server |
-| Traces and metrics | The \`observability\` block in \`10xgraph.json\` (Phoenix, OTLP, LangSmith, Logfire), the \`metrics\` block, and the \`audit\` log | Hand-wired OpenTelemetry, a custom metrics endpoint |
+| Logs | \`LOG_LEVEL\` (INFO in production; DEBUG only while debugging, it shows message text) | \`print\`, own logging setup |
+| Traces and metrics | The \`observability\` block in \`10xgraph.json\` (Phoenix, OTLP, LangSmith, Logfire), the built-in Prometheus metrics, the audit log | Hand-wired OpenTelemetry, a custom metrics endpoint |
 | Rate limits | \`cache_store.rate_limit\` in \`10xgraph.json\` | Custom middleware |
-| Prompt-injection checks | Validators in \`graph/validators/\` registered on \`CallbackManager\` | Ad hoc string checks in tools |
-| Deploy | \`10xgraph build --docker-compose\` or \`10xgraph build --k8s\` separately (add \`--worker\`, \`--scheduler\` when used) | Combining \`--docker-compose\` and \`--k8s\`, or hand-written Dockerfiles, Compose files or manifests |
-| Before production | The [production checklist](${doc('server/production-checklist')}) | Ad hoc environment variables |`;
+| Prompt-injection checks | Validators in \`graph/validators/\`, registered on the \`CallbackManager\` | Ad hoc string checks in tools |
+| Deploy | \`10xgraph build --docker-compose --k8s\` (add \`--worker\` and \`--scheduler\` when used) | A hand-written Dockerfile, Compose file or manifests |
 
-export const GET: APIRoute = () => {
-  const out = [
-    `# Build with ${SITE.name}`,
-    '',
-    `You are building an application on ${SITE.name}. Follow these steps in order. Use the ${SITE.name} way for every task; do not hand-write what the CLI generates.`,
-    '',
-    '## 1. Ask first (before running `10xgraph init`)',
-    '',
-    'Ask the user these questions in one round before scaffolding. Mark the recommended choice first. Skip any question the user already answered in their request. If the user says "use the defaults", apply the recommended choices.',
-    '',
-    INIT_QUESTIONS,
-    '',
-    '`--cache-store` follows `--storage` (`redis` for `postgres`, `postgres-memory` or any `--worker` other than `none`; `memory` for `memory` and `sqlite`). Ask about `--cache-store` only if the user wants Redis without Postgres.',
-    '',
-    '## 2. Install, preview, and scaffold',
-    '',
-    'Install the core package with the chosen provider and storage extras, plus `10xgraph-api` (add `jwt` for JWT auth and `jobs` / `jobs-rabbitmq` / `jobs-kafka` when `--worker` is enabled):',
-    '',
-    `${fence}bash`,
-    '# Swap google-genai for openai or anthropic; add pg_checkpoint, pgvector, or jobs as needed',
-    'pip install "10xgraph[google-genai,pg_checkpoint]" "10xgraph-api[jwt]"',
-    '',
-    '# Preview the generated file list first with --dry-run and show it to the user',
-    '10xgraph init --mode full --name <name> --provider <google|openai|anthropic> \\',
-    '  --auth jwt --storage postgres --cache-store redis \\',
-    '  --tests --evals --worker none --yes --non-interactive --dry-run',
-    '',
-    '# Generate the project (omit --dry-run once confirmed)',
-    '10xgraph init --mode full --name <name> --provider <google|openai|anthropic> \\',
-    '  --auth jwt --storage postgres --cache-store redis \\',
-    '  --tests --evals --worker none --yes --non-interactive',
-    '',
-    '# Install the bundled coding skill and always-loaded block (unless the user chose none)',
-    '10xgraph skills --agent <claude|codex|github>',
-    fence,
-    '',
-    'Then have the user copy `.env.example` to `.env` and fill in secrets (`GOOGLE_API_KEY` or `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET_KEY`).',
-    '',
-    '## 3. Build inside the project layout',
-    '',
-    'Keep everything inside the generated layout:',
-    '',
-    `${fence}text`,
-    LAYOUT_TREE,
-    fence,
-    '',
-    'Layout rules:',
-    '',
-    '1. `graph/agent.py` holds wiring only. Import tools, prompts, state, and validators from their own modules.',
-    '2. Tool signatures must not take `user` or `tenant` ids. Read the verified caller from `config` (an injectable parameter hidden from the model).',
-    '3. Do not create a `services/` folder. Keep domain logic and data access in `graph/tools/<domain>.py` (or a helper module next to it in `graph/tools/`). Bind shared clients once in `graph/agent.py` on the `InjectQ` container (`"injectq": "graph.agent:container"` in `10xgraph.json`) and inject them into tools with `param: Service = Inject[Service]` (and `fresh(param)` from `tenxgraph.utils.injection` when containers are scoped). Never store shared clients in module globals.',
-    '4. Optional directories (`auth/`, `worker/`, `tests/`, `evals/`) are created by `10xgraph init` when the feature is enabled. To add one later, copy the template layout rather than inventing new paths.',
-    '5. One graph per server process (`"agent": "graph.agent:app"`). Put multiple specialist agents inside one graph under `graph/agents/`.',
-    '6. Never add top-level `src/`, `app/`, `api/`, or `core/` packages unless the user explicitly asks.',
-    '7. Keep configuration in `10xgraph.json` and secrets in `.env`. Add every new environment variable to `.env.example` in the same change.',
-    '8. Keep tests mirroring source modules (for example `tests/test_tools_orders.py` for `graph/tools/orders.py`).',
-    '',
-    '## 4. Lifecycle map',
-    '',
-    LIFECYCLE_MAP,
-    '',
-    '## 5. Decisions',
-    '',
-    '### Agent choice (`tenxgraph.prebuilt.agent`)',
-    '',
-    '| User goal | Use | Notes |',
-    '|---|---|---|',
-    '| Tool-calling assistant (default) | `ReactAgent` | One agent unless the user asks for more |',
-    '| Fixed JSON schema output | `StructuredOutputAgent` | Pass a Pydantic schema |',
-    '| Answers from documents | `RAGAgent` | Pair with `PgVectorStore` or `QdrantStore` |',
-    '| Long multi-step task with planning | `PlanActReflectAgent` | Only when planning is required |',
-    '| Several specialists with a coordinator | `SupervisorTeamAgent` | Only when multiple agents are requested |',
-    '| Peer-to-peer agent handoff | `SwarmAgent` | Only when peer handoff is requested |',
-    '| Realtime voice | `AudioAgent` | Driven with `arealtime()` |',
-    '| None of the above fits | `StateGraph`, `Agent`, `ToolNode`, `AgentState` | State clearly why no prebuilt agent fits |',
-    '',
-    '### Auth choice',
-    '',
-    '- App or backend issues tokens (shared secret): `"auth": "jwt"`, `JWT_SECRET_KEY` (32+ bytes in production), `HS256`.',
-    '- Identity provider with a known public key (`RS*`, `ES*`, `PS*`, `EdDSA`): `"auth": "jwt"`, `JWT_ALGORITHM`, public key in `JWT_SECRET_KEY` (or `JWT_SECRET_KEYS` with `kid`), optional `JWT_ISSUER` and `JWT_AUDIENCE`.',
-    '- JWKS URL key fetching or non-JWT auth (API keys, session cookie, mTLS headers): subclass `BaseAuth` in `auth/agent_auth.py` with `"auth": {"method": "custom", "path": "auth.agent_auth:AgentAuth"}`. Return at least `user_id` from `authenticate()`.',
-    '- Local demo only: `"auth": null` (never expose publicly).',
-    '- Configure RBAC and tenancy in `auth` (`roles`, `roles_claim`, `permissions_claim`, `default_role`, `tenant_claims`), never inside tool arguments.',
-    '',
-    '### Storage, memory, and cache',
-    '',
-    '- Production threads: `PgCheckpointer(postgres_dsn=os.environ["DATABASE_URL"], redis_url=os.environ["REDIS_URL"])` passed to `compile(checkpointer=...)`.',
-    '- Single local process: `SqliteCheckpointer`. Quick prototype only: `InMemoryCheckpointer`.',
-    '- Long-term memory: `MemoryConfig` with `PgVectorStore` (`dsn=os.environ["DATABASE_URL"]`) or `QdrantStore`, plus `"store": "graph.agent:store"` in `10xgraph.json`.',
-    '- Multi-worker locks, rate limits, caps, idempotency, and token revocation: `"cache_store": {"type": "redis"}` in `10xgraph.json` with `REDIS_URL`.',
-    '',
-    '## 6. Tuned defaults: keep them',
-    '',
-    '1. Pass `postgres_dsn` on `PgCheckpointer` and `dsn` on `PgVectorStore`. Let 10xGraph build the asyncpg pool (it skips `RESET ALL` on release and sets timeouts). Only pass `pg_pool=` / `pool=` if you configure a no-op `reset` function.',
-    '2. Set explicit `pool_config={"min_size": ..., "max_size": ...}` so `(checkpointer pool + store pool) * WEB_CONCURRENCY * replicas` stays under Postgres `max_connections` minus headroom for admin and migrations.',
-    '3. Never use `InMemoryCheckpointer` or `SqliteCheckpointer` in production or with multiple workers.',
-    '4. Never disable safety defaults to silence an error (`STRICT_PRODUCTION_CHECKS=false`, `ORIGINS="*"`, enabled `DOCS_PATH`/`REDOCS_PATH`, `fail_open: true` to hide Redis errors, `enforce_user_isolation=False`, `LOG_REDACT_SECRETS=false`, or `LOG_LEVEL=DEBUG` in production). Fix the root cause instead.',
-    '5. Keep a `MessageContextManager` (or another context manager) on every agent so history sent to the model stays bounded.',
-    '6. Compile the graph once at import time in `graph/agent.py`. Never compile inside a request or tool.',
-    '7. Leave parallel tool execution enabled unless tools have ordering dependencies.',
-    '8. Keep `recursion_limit` at the default 25 unless the normal flow requires more, and explain why if you raise it.',
-    '',
-    '## 7. Verify and finish',
-    '',
-    '1. Confirm every new environment variable is documented in `.env.example`.',
-    '2. Run `10xgraph test` (and `10xgraph eval` if evals are enabled).',
-    '3. Run `10xgraph audit` and fix any errors or warnings.',
-    '4. Run `10xgraph dev --no-open` and verify at least one request.',
-    '5. Generate deploy files with `10xgraph build --docker-compose` or `10xgraph build --k8s` (run them separately; add `--worker` and `--scheduler` when background tasks are used).',
-    `6. Review the [production checklist](${doc('server/production-checklist')}) before shipping.`,
-    '',
-    '## 8. When something is not covered',
-    '',
-    `- Check [${SITE.url}/llms.txt](${absolute('/llms.txt')}) and markdown doc pages (\`${SITE.url}/docs/<page>.md\`) first.`,
-    '- If 10xGraph has no built-in way for a requirement, tell the user before writing code and implement the simplest solution inside the project layout.',
-    '- Never work around a suspected 10xGraph bug by subclassing `ToolNode` or overriding private methods; report it instead.',
-    '',
-  ];
-  return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
-};
+### Table A. Which agent
+
+All are in \`tenxgraph.prebuilt.agent\`.
+
+| The user wants | Use |
+|---|---|
+| A tool-calling assistant (the common case, and the default) | \`ReactAgent\` |
+| Output in a fixed JSON shape | \`StructuredOutputAgent\` with a Pydantic schema |
+| Answers from documents | \`RAGAgent\` with \`PgVectorStore\` or \`QdrantStore\` |
+| A long multi-step task that needs a plan | \`PlanActReflectAgent\` |
+| Several specialist agents with one in charge (only if asked) | \`SupervisorTeamAgent\` |
+| Agents handing the conversation to each other (only if asked) | \`SwarmAgent\` |
+| Voice in and out | \`AudioAgent\` |
+| None of the above fits | \`StateGraph\` with \`Agent\`, \`ToolNode\`, \`AgentState\`. Tell the user why no prebuilt agent fits before you write it. |
+
+Do not add routers, handoffs, guard nodes or approval nodes the user did not ask for.
+
+### Table B. Which auth
+
+| Situation | Use |
+|---|---|
+| The app or its backend issues the tokens (shared secret) | \`"auth": "jwt"\`, \`JWT_SECRET_KEY\` (32+ characters), HS256 |
+| An identity provider with a known public key (RS, ES, PS) | \`"auth": "jwt"\`, \`JWT_ALGORITHM\` and the public key in \`JWT_SECRET_KEY\`; \`JWT_SECRET_KEYS\` and \`kid\` for rotation; optional \`JWT_ISSUER\`, \`JWT_AUDIENCE\` |
+| Keys fetched from a JWKS URL | A custom \`BaseAuth\` in \`auth/agent_auth.py\` (\`--auth custom\`). JWKS fetching is not built in. |
+| Not JWT (API keys, a session cookie from another app, mTLS headers from a proxy) | A custom \`BaseAuth\` in \`auth/agent_auth.py\` |
+| A local demo only | \`"auth": null\`. The server is open: never expose it. |
+
+In every case: roles come from \`roles\` and \`roles_claim\` (or \`permissions_claim\`) and \`default_role\`; tenancy comes from \`tenant_claims\`; the user id comes from the verified token, never from a header or a body field. A custom \`BaseAuth\` returns at least \`user_id\`.
+
+Roles example (\`10xgraph.json\`):
+
+\`\`\`json
+{
+  "auth": {
+    "method": "jwt",
+    "roles_claim": "roles",
+    "tenant_claims": ["org_id"],
+    "roles": {
+      "customer": {"permissions": ["graph:*", "threads:*", "files:*"], "reach": "own"},
+      "admin": {"inherits": ["customer"], "permissions": ["tools:*"], "reach": "tenant"}
+    },
+    "default_role": "customer"
+  }
+}
+\`\`\`
+
+### Table C. Storage, memory, cache
+
+| Need | Use |
+|---|---|
+| Production conversation state | \`PgCheckpointer(postgres_dsn=DATABASE_URL, redis_url=REDIS_URL)\` |
+| One local process | \`SqliteCheckpointer\` |
+| A quick try | \`InMemoryCheckpointer\` (lost on restart; never in production) |
+| Long-term memory | \`MemoryConfig\` with \`PgVectorStore\` in the same Postgres, or \`QdrantStore\` |
+| Rate limits, run locks, token revocation across replicas | \`"cache_store": {"type": "redis"}\` |
+
+### How tools get the caller and shared clients
+
+\`\`\`python
+# graph/tools/orders.py
+from injectq import Inject
+
+from graph.tools.orders_db import OrdersDB   # a helper next to the tool, not a services/ package
+
+
+async def get_order(
+    order_id: str,                                # from the model
+    config: dict | None = None,                   # injected by 10xGraph, hidden from the model
+    db: OrdersDB = Inject[OrdersDB],              # injected from the container
+) -> str:
+    """Look up one order by its id and return its status and total."""
+    user = (config or {}).get("user") or {}       # the verified caller, set by the server
+    org_id = (user.get("tenant") or {}).get("org_id")
+    return await db.get_order(order_id, org_id=org_id)
+\`\`\`
+
+\`\`\`python
+# graph/agent.py (wiring only)
+container = InjectQ.get_instance()
+container.bind_instance(OrdersDB, OrdersDB(os.getenv("DATABASE_URL")))
+\`\`\`
+
+Behind the API server, \`config["user"]\` holds the caller: \`user_id\`, \`tenant\`, \`roles\`, \`permissions\`, \`reach\`. \`user\` is a reserved key: clients cannot set it. Never take identity from tool arguments, state, message text or model output.
+
+### Tools that act: ToolGuard (10xGraph 1.1, release candidate)
+
+A model can call a tool it should not, by mistake or because injected text told it to. Hiding a tool is not a control. \`ToolGuard\` checks every tool call against the caller's permissions before it runs:
+
+\`\`\`python
+# graph/validators/manager.py
+from tenxgraph.core.graph import ToolGuard
+
+ToolGuard(
+    permissions={"get_order": "tools:get_order", "refund": "tools:refund"},
+    approval={"refund"},      # a human says yes before it runs
+    strict=True,              # no identity means denied for guarded tools
+).register(callback_manager)
+\`\`\`
+
+Grant \`tools:<name>\` (or \`tools:*\`) through \`roles\` in \`10xgraph.json\`. With auth on and no role granting it, a guarded tool is denied.
+
+ToolGuard needs 10xGraph 1.1, a release candidate today (\`pip install --pre 10xgraph 10xgraph-api\`). Do not switch versions on your own. If the project has tools that act, tell the user ToolGuard exists and let them choose. On 1.0, check \`Identity.can()\` in the tool as https://10xgraph.com/docs/guides/authorization-scopes.md shows.
+
+Tools may run more than once after a crash or retry. Give every tool that changes data an idempotency key (for example the order id plus the action).
+
+### More snippets to copy
+
+Read the page before you write the code; each page has a working example.
+
+| Topic | Page |
+|---|---|
+| Agent with tools and \`PgCheckpointer\` | https://10xgraph.com/docs/guides/prebuilt-agents.md |
+| Dependency injection | https://10xgraph.com/docs/guides/use-dependency-injection.md |
+| Auth, roles, tenants | https://10xgraph.com/docs/server/auth.md |
+| ToolGuard and zero-trust agents | https://10xgraph.com/docs/security/zero-trust-agents.md |
+| Human approval | https://10xgraph.com/docs/guides/add-human-approval.md |
+| MCP and \`mcp_auth\` | https://10xgraph.com/docs/guides/use-mcp.md and https://10xgraph.com/docs/guides/call-services-as-the-user.md |
+| Long-term memory | https://10xgraph.com/docs/guides/use-pgvector-store.md |
+| Prompt-injection validators | https://10xgraph.com/docs/guides/protect-against-prompt-injection.md |
+| Background jobs | https://10xgraph.com/docs/guides/run-background-tasks.md |
+| Traces | https://10xgraph.com/docs/guides/send-traces.md |
+| Rate limits | https://10xgraph.com/docs/server/rate-limiting.md |
+| Unit tests | https://10xgraph.com/docs/testing/unit-tests.md |
+| Evals | https://10xgraph.com/docs/testing/run-evals.md |
+| TypeScript client | https://10xgraph.com/docs/client/create-client.md and https://10xgraph.com/docs/client/invoke-agent.md |
+| Deploy | https://10xgraph.com/docs/server/deploy.md |
+| Production checklist | https://10xgraph.com/docs/server/production-checklist.md |
+
+Frontend call:
+
+\`\`\`ts
+import { Message, TenxGraphClient } from '10xgraph-client';
+
+const client = new TenxGraphClient({
+  baseUrl: 'http://localhost:8000',
+  auth: { type: 'bearer', token: userToken },
+});
+const result = await client.invoke([Message.text_message('Where is order 1042?')]);
+\`\`\`
+
+The server accepts only \`user\` messages from a client. The system prompt lives in the agent on the server.
+
+---
+
+## Step 5. Tuned defaults: keep them
+
+10xGraph ships tuned for speed and safety. The measured overhead is 96 to 188 ms per request (median, 10 to 100 users, a ReAct agent with two AI calls and one tool call), including auth, rate limits, checkpoints and the audit log. That holds only if you do not override the defaults.
+
+1. **Pools.** Pass \`postgres_dsn\` (or \`dsn\` to \`PgVectorStore\`) and let 10xGraph build the pool. A pool you build yourself keeps asyncpg's full reset and costs a round trip on every release. If you must share a pool, follow the "Performance tuning" section of https://10xgraph.com/docs/production/scaling.md.
+2. **Connection budget.** The template sets \`pool_config\` sizes and \`WEB_CONCURRENCY\` that fit a default Postgres (100 connections) with 2 replicas; the comment in \`graph/agent.py\` shows the math: (checkpointer pool + store pool) x \`WEB_CONCURRENCY\` x replicas, under \`max_connections\` with headroom. Keep those numbers. When you raise workers or replicas, redo the math, change \`pool_config\` to fit, and tell the user.
+3. **No in-memory or SQLite state with several workers.** Production uses \`PgCheckpointer\` and Redis.
+4. **Never weaken a safety setting to make an error go away.** Do not set \`STRICT_PRODUCTION_CHECKS=false\`, \`ORIGINS="*"\`, docs paths on in production, \`fail_open: true\` on the rate limit, \`enforce_user_isolation=False\`, \`LOG_REDACT_SECRETS=false\` or \`LOG_LEVEL=DEBUG\` in production. Fix the cause and tell the user.
+5. **Keep a context manager on every agent** (\`MessageContextManager(max_messages=20)\` in the template). Without one, every message is sent every turn and latency and cost grow with the thread.
+6. **Compile once,** at import in \`graph/agent.py\`. Never build or compile the graph inside a request, a tool or a task.
+7. **Leave parallel tool calls on.** Do not tell the model to "call one tool at a time" unless the tools depend on each other.
+8. **\`recursion_limit\` stays 25** unless the agent's normal path needs more. It is the only per-run cap. Say why if you raise it. Do not add token or cost budgets.
+
+---
+
+## Step 6. Never do
+
+- Custom routes inside the generated server, or a second FastAPI app beside it.
+- \`uvicorn\` or a hand-written FastAPI app to serve the agent.
+- A hand-written Dockerfile, Compose file or Kubernetes manifest.
+- Tests that call the real model.
+- Celery, cron or \`asyncio.create_task\` for background work.
+- Hand-wired OpenTelemetry or a custom metrics endpoint.
+- Subclassing \`ToolNode\` or overriding private methods.
+- \`user_id\`, tenant or org arguments on tools (local or MCP).
+- Module globals for services and clients.
+- A \`checkpointer\` key in \`10xgraph.json\`.
+- Reading, printing or committing \`.env\`. Secrets go in \`.env\`, never in \`10xgraph.json\` or code.
+- Working around a 10xGraph bug in app code. Report it with a minimal repro: https://github.com/10xGraph/10xGraph/issues (core) or https://github.com/10xGraph/10xgraph-api/issues (server and CLI).
+- Writing a promise in code comments or docs ("coming soon"). Write what the code does today.
+
+---
+
+## Step 7. Verify and finish
+
+Run these before you say a change is done:
+
+\`\`\`bash
+10xgraph test                  # unit tests (reads "test" in 10xgraph.json); no real model calls
+10xgraph eval                  # if evals/ exists and the user has a model key set
+10xgraph audit                 # package versions and project environment
+10xgraph dev --no-open         # start the server, then in another shell:
+curl -s http://127.0.0.1:8000/ping
+\`\`\`
+
+Then send one real request through the playground or \`10xgraph-client\` (with auth on, the user gives you a test token). Stop the server when done.
+
+For deploy:
+
+\`\`\`bash
+10xgraph build --docker-compose --k8s            # add --worker and --scheduler when the project uses them
+\`\`\`
+
+Run exactly one scheduler. Re-run \`build\` with flags rather than editing the generated files; if you must edit one, say why.
+
+Before production, walk the checklist with the user (https://10xgraph.com/docs/server/production-checklist.md):
+- auth on, \`JWT_SECRET_KEY\` 32+ characters;
+- \`PgCheckpointer\` and Redis; \`REDIS_URL\` set before running more than one worker;
+- \`MODE=production\`; \`ORIGINS\` and \`ALLOWED_HOST\` set, never \`*\`; docs paths off;
+- rate limit on; token revocation where needed;
+- \`ToolGuard\` on every tool that acts; idempotency keys on tools with side effects;
+- prompt-injection validators registered;
+- \`LOG_LEVEL=INFO\`; a tracing backend in the \`observability\` block;
+- \`10xgraph audit\` passes; deploy files from \`10xgraph build\`.
+
+\`.env.example\` must list every env var the project reads.
+
+---
+
+## Step 8. Connect the frontend (ask once the backend works)
+
+Do not ask about the frontend up front. When the backend passes Step 7, or when the user starts on the frontend, ask one question and suggest the answer that fits this project:
+
+**"How will your frontend talk to the agent?"**
+
+| Choice | Suggest it when |
+|---|---|
+| \`10xgraph-client\` over REST and streaming (\`invoke\`, \`stream\`) | The default: a web, Node or mobile app with turn-based chat. Works through every proxy. |
+| \`10xgraph-client\` over WebSocket (\`wsStream\`) | The frontend runs remote tools (browser or device tools such as location, clipboard, local files), keeps one connection open for many runs, or needs realtime voice (\`/v1/graph/live\`) |
+| An AG-UI client SDK (for example \`@ag-ui/client\`) | The frontend is already built on AG-UI components |
+| No frontend: another backend service calls it | \`10xgraph-client\` from Node, or the documented REST routes |
+
+Look at the project before you suggest:
+- Remote tools in \`10xgraph.json\` (\`remote_tools\`) or in the request: suggest WebSocket.
+- \`AudioAgent\` or voice in the request: suggest WebSocket.
+- Otherwise suggest REST and streaming.
+
+Set up only the choice the user picks.
+
+**\`10xgraph-client\` (REST, streaming or WebSocket):**
+- \`npm install 10xgraph-client\`.
+- Create \`TenxGraphClient\` with \`baseUrl\` and the user's bearer token from your app's login. Never put a server secret in the frontend.
+- Send only \`user\` messages. The system prompt stays on the server.
+- Keep the thread id the server returns and send it on the next message to continue the conversation.
+
+**WebSocket, in addition:**
+- Add the \`websocket\` extra to \`10xgraph-api\` in \`pyproject.toml\` (\`10xgraph-api[...,websocket]\`), reinstall, and set \`"websocket": {"enabled": true}\` in \`10xgraph.json\`. \`10xgraph config\` can set it too.
+- In the browser the client sends the token in the \`10xgraph-bearer\` subprotocol. Never put a token in the URL.
+
+**Remote tools:**
+- Declare each tool in \`remote_tools\` in \`10xgraph.json\` (schema on the server).
+- Register a handler for each with \`registerToolHandler\` (or \`registerTool\`) in the client before the first \`invoke\`, \`stream\` or \`wsStream\`.
+- Validate the arguments in the handler: they are model output.
+- Keep business data, auth, rate limits and anything with secrets in server tools. Remote tools are only for what lives on the client.
+
+**AG-UI:**
+- Add the \`ag-ui\` extra to \`10xgraph-api\` in \`pyproject.toml\`, reinstall, and set \`"ag_ui": {"enabled": true}\` in \`10xgraph.json\`. The endpoint is \`POST /v1/ag-ui\`, with the same bearer token.
+- Keep \`allow_client_tools\` false unless the frontend must bring its own tools for a run.
+
+**For every choice:**
+- Set \`ORIGINS\` in \`.env\` to the frontend's origin (never \`*\` in production) and add it to \`.env.example\`.
+- Do not write your own \`fetch\` wrapper, SSE parser or socket protocol for the agent routes.
+
+Read before you write the frontend code:
+- https://10xgraph.com/docs/client/create-client.md
+- https://10xgraph.com/docs/client/stream-responses.md
+- https://10xgraph.com/docs/client/remote-tools.md
+- https://10xgraph.com/docs/client/nextjs-and-react.md
+- https://10xgraph.com/docs/client/secure-your-frontend.md
+- https://10xgraph.com/docs/server/websockets.md
+- https://10xgraph.com/docs/server/ag-ui.md
+
+---
+
+## Step 9. When something is not covered
+
+1. Look in the docs index (https://10xgraph.com/llms.txt) for the 10xGraph way.
+2. If there is none, tell the user before you write anything.
+3. Then write the simplest code inside the layout above. Never patch the framework from the app, and never invent a framework-level workaround.
+
+---
+
+## Step 10. Record the project setup
+
+This file is read once. The project lives much longer. \`init\` already wrote the 10xGraph rules into \`AGENTS.md\` (and \`CLAUDE.md\` points to it), so every later session starts with them. Your part:
+
+1. **Check the rules are there.** \`AGENTS.md\` has the block between \`<!-- 10xgraph:start -->\` and \`<!-- 10xgraph:end -->\`, and \`CLAUDE.md\` contains \`@AGENTS.md\`. If not, run \`10xgraph skills --agent <claude|codex|github>\` and check again.
+2. **Never edit inside the markers.** \`10xgraph skills\` replaces that block on every reinstall, and your edits would be lost.
+3. **Add a short "Project setup" section after the end marker** in \`AGENTS.md\`, with what this project chose and why. Keep it to facts a later session needs:
+
+\`\`\`markdown
+## Project setup
+
+- Agent: <ReactAgent | ...>, chosen because <reason>.
+- Auth: <jwt | custom | none>; roles: <role names and what each may do>.
+- Storage: <postgres | postgres-memory>; worker: <none | redis>; frontend: <client REST | client WebSocket | AG-UI | none>.
+- Tools that act and how they are guarded: <tool: permission, approval>.
+- Decisions the user made that differ from the defaults: <decision and reason>.
+\`\`\`
+
+4. **Another agent (Cursor, Windsurf, others):** point that agent's project rules file to \`AGENTS.md\`, or copy the block into it if the agent cannot follow a reference.
+
+Update the "Project setup" section whenever a later change alters one of these facts. Tell the user what you wrote and where.
+`;
+
+export const GET: APIRoute = () =>
+  new Response(PROMPT, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
