@@ -85,7 +85,7 @@ checkpointer = PgCheckpointer(
 )
 ```
 
-The server uses the checkpointer carried by the compiled graph. The `checkpointer` key in `10xgraph.json` is not read. See [Set up checkpointing](/docs/guides/set-up-checkpointing).
+The server uses the checkpointer carried by the compiled graph. `10xgraph.json` has no `checkpointer` key. See [Set up checkpointing](/docs/guides/set-up-checkpointing).
 
 ## 4. Start the server and mint tokens
 
@@ -124,7 +124,7 @@ curl -s http://127.0.0.1:8000/v1/graph/invoke \
   -d '{"messages":[{"role":"user","content":[{"type":"text","text":"Where is order 1042?"}]}]}'
 ```
 
-The response carries `data.meta.thread_id`. The server makes thread ids; to continue the conversation send `"config": {"thread_id": "<that id>"}` in the next request. Another user's token on that id gets `404`, the same answer as for an id that does not exist. Call `GET /v1/me` with a token to see the roles, permissions and reach the server resolved for it.
+The response carries `data.thread_id`. The server makes thread ids; to continue the conversation send `"config": {"thread_id": "<that id>"}` in the next request. Another user's token on that id gets `404`, the same answer as for an id that does not exist. Call `GET /v1/me` with a token to see the roles, permissions and reach the server resolved for it.
 
 The same call with the TypeScript client (`npm install 10xgraph-client`):
 
@@ -137,7 +137,7 @@ const client = new TenxGraphClient({
 });
 
 const first = await client.invoke([Message.text_message('Where is order 1042?')]);
-const threadId = first.meta.thread_id;
+const threadId = first.thread_id;
 
 const next = await client.invoke([Message.text_message('Can I return it?')], {
   config: { thread_id: threadId },
@@ -167,7 +167,7 @@ docker compose up --build
 
 ## What this shows
 
-- Auth is on from the first command: the template writes `"auth": "jwt"` (default permissions, every user sees only their own data), and a request without a valid token never reaches your graph. To add roles and wider reach for admins, see [API authentication](/docs/server/auth). See [Security in five minutes](/docs/get-started/security-in-five-minutes).
+- Auth is on from the first command: the template writes `"auth": "jwt"` (default permissions, every user sees only their own data), and a request without a valid token never reaches your graph. To add roles and wider reach for admins, see [API authentication](/docs/server/auth). See [the quickstart auth section](/docs/get-started/first-agent.
 - Production mode refuses unsafe settings at start (wildcard origins and hosts, enabled docs). See [Production readiness](/docs/production) and [Security model](/docs/production/security-model).
 - The container is hardened by `10xgraph build`, not by your agent code. See [Production checklist](/docs/server/production-checklist) and [Architecture](/docs/production/architecture).
-- What you must still do: set auth (a server with `auth: null` in production starts open), replace the in-memory checkpointer, and put TLS in front. See [What 10xGraph does not protect](/docs/production/limits).
+- What you must still do: set auth (a server with `auth: null` in production starts open), replace the in-memory checkpointer, and put TLS in front. See [What 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect).

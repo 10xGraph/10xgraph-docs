@@ -184,28 +184,11 @@ app = graph.compile(
 | `callback_manager` | `CallbackManager` | `CallbackManager()` | Hooks for evaluation collectors and monitoring. |
 | `shutdown_timeout` | `float` | `30.0` | Total seconds `aclose()` splits between the grace, stop and cancel phases (50%, 25%, 25%). |
 | `node_aliases` | `dict[str, str] \| None` | `None` | Opt-in map `{old_name: new_name}` for threads stored at a node that a deploy renamed or removed. A thread stored at `old_name` resumes at `new_name`, in `invoke` and `stream`. Without an alias such a thread fails with `StoredNodeMissingError` (`GRAPH_NODE_MISSING_001`). A stored state newer than the code raises `StateFormatVersionError` (`STATE_FORMAT_001`). |
-| `owns_resources` | `bool` | `True` | Whether `aclose()` may close the checkpointer, store and publisher. A resource shared by several live graphs is closed only when the last of them closes. Pass `False` when you manage the resource yourself, for example your own connection pool. |
+| `owns_resources` | `bool` | `True` | Whether `aclose()` may close the checkpointer, store and publisher. Pass `False` when you manage the resource yourself, for example your own connection pool. |
 
 **Raises:** `GraphError` with `GRAPH_002` if no entry point is set, `GRAPH_003` if a node is orphaned (no edge touches it), or `GRAPH_004` if an edge target or an interrupt node does not exist.
 
-**One graph per container.** A process runs one graph per DI container. Without `container=`, every `StateGraph` uses the global `InjectQ` singleton, so a second graph shares the first graph's checkpointer, store and context manager. Its threads then land in the first graph's database. `compile()` logs a WARNING when a checkpointer is already used by another compiled graph in the process.
-
-Passing `container=InjectQ()` alone is not enough, because a second graph that reuses the same checkpointer object still shares its threads. To run two graphs in one process, give each graph its own container and its own checkpointer instance (and its own store, if you use one):
-
-```python
-from injectq import InjectQ
-from tenxgraph.storage.checkpointer import InMemoryCheckpointer
-
-graph_a = StateGraph(container=InjectQ())
-# ... add nodes and edges to graph_a ...
-app_a = graph_a.compile(checkpointer=InMemoryCheckpointer())
-
-graph_b = StateGraph(container=InjectQ())
-# ... add nodes and edges to graph_b ...
-app_b = graph_b.compile(checkpointer=InMemoryCheckpointer())
-```
-
-With `PgCheckpointer`, create one instance per graph, each with its own DSN or `schema=`. The simplest and safest setup is one graph per process or container, which is also how the API server runs.
+One graph per container: two graphs in one process each need their own `container=InjectQ()`.
 
 ---
 

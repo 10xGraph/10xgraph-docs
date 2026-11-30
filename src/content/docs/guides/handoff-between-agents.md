@@ -1,22 +1,22 @@
 ---
 title: Route between agents with handoff
-description: "Transfer control between agents in a multi-agent graph using handoff tools and Command routing."
+description: "Transfer control between agents with handoff tools and Command routing, and run a sub-workflow as a tool call that keeps its data in a custom state field."
 section: "Build agents"
 group: "Control flow"
 order: 250
-updated: "2026-11-15"
+updated: "2026-11-26"
 faq:
   - q: "When should I use this instead of SwarmAgent?"
     a: "Use manual handoff when you need full control over graph topology or custom routing logic. Use SwarmAgent when all agents are peers and you want automatic handoff tool injection."
   - q: "Can handoff tools route to agents that do not exist?"
     a: "The handoff is detected and routed before tool execution, so the target node must exist in the graph. A target that is not a node raises a GraphError with code GRAPH_007."
   - q: "Can I put a compiled graph inside another graph as a node?"
-    a: "No. 10xGraph does not support nested graphs. add_node raises ValueError: Invalid arguments for add_node when given a compiled graph. Use one graph with several Agent nodes and route between them with handoff tools or Command."
+    a: "No. 10xGraph does not support nested graphs. add_node raises ValueError: Invalid arguments for add_node when given a compiled graph. Wrap the sub-workflow as a tool: the tool runs it, keeps the full data in a custom state field and returns a short summary to the model."
   - q: "How do I prevent routing loops?"
-    a: "Ensure at least one agent has a conditional edge that routes to END when no handoff is called, breaking the cycle."
+    a: "Ensure at least one agent has a conditional edge that routes to END when no handoff is called, breaking the cycle. `recursion_limit` (default 25) stops a loop that slips through."
 ---
 
-In a multi-agent graph, agents often need to delegate tasks to specialists. 10xGraph provides two patterns to route control: the **handoff tool** convention, where handoff tools made with `create_handoff_tool` (named `transfer_to_<agent>`) intercept the LLM's tool calls and navigate the graph directly, and the **Command** mechanism, where a node function explicitly routes to another agent. Handoff tools keep the conversation history clean because the tool body never executes; Command routing gives you programmatic control over navigation and state updates.
+In a multi-agent graph, agents often need to delegate tasks to specialists. 10xGraph provides two patterns to route control: the **handoff tool** convention, where handoff tools made with `create_handoff_tool` (named `transfer_to_<agent>`) intercept the LLM's tool calls and navigate the graph directly, and the **Command** mechanism, where a node function explicitly routes to another agent. The handoff tool's body never runs; the call is answered with a short "Transferred to <agent>" tool result so the target never inherits an unanswered tool call. Command routing gives you programmatic control over navigation and state updates.
 
 ## When to use each pattern
 
@@ -24,13 +24,15 @@ In a multi-agent graph, agents often need to delegate tasks to specialists. 10xG
 
 **Command routing** works when a dedicated node (often a router or condition function) makes routing decisions based on message content or logic you define. Return `Command(goto="TARGET_NODE")` from any custom node function to navigate explicitly. This is useful when routing decisions come from parsing outputs, matching patterns, or applying complex rules that the LLM should not see.
 
-If your agents are all peers (equal, collaborative) and you want automatic handoff tool injection, consider `/docs/guides/prebuilt/swarm-agent` instead. If you have a supervisor that delegates to workers, use `/docs/guides/prebuilt/supervisor-team-agent`. Use manual handoff when you need full control over the graph topology or custom routing.
+If your agents are all peers (equal, collaborative) and you want automatic handoff tool injection, consider [SwarmAgent](/docs/guides/prebuilt/swarm-agent) instead. If you have a supervisor that delegates to workers, use [SupervisorTeamAgent](/docs/guides/prebuilt/supervisor-team-agent). Use manual handoff when you need full control over the graph topology or custom routing.
+
+**A sub-workflow as a tool** fits when one step is a workflow of its own and the model needs only its result. The tool runs it, keeps the full data in a custom state field and returns a short summary. See [Run a sub-workflow as a tool call](#run-a-sub-workflow-as-a-tool-call).
 
 ## How handoff tools work
 
-When you call `create_handoff_tool("researcher")`, it returns a function named `transfer_to_researcher` with metadata flags that tell the graph this is a handoff. When an agent's tool node receives this tool call, the node handler checks whether that name is a handoff tool registered on this `ToolNode`. If it is, the handler reads the target agent name stored on the tool, updates the routing, and skips the tool function body. A name that merely starts with `transfer_to_` is not enough: a call to a made-up `transfer_to_*` tool is an ordinary unknown tool call and gets a "Tool not found" result. So a model cannot steer the run to a node by inventing a call. A `Command(goto=...)` that names a node not in the graph raises `GraphError` with code `GRAPH_007`. The message history stays clean because no tool-result message is added.
+When you call `create_handoff_tool("researcher")`, it returns a function named `transfer_to_researcher` with metadata flags that tell the graph this is a handoff. When an agent's tool node receives this tool call, the node handler checks whether that name is a handoff tool registered on this `ToolNode`. If it is, the handler runs the message's other tool calls first, answers the handoff call with a "Transferred to <agent>" result (a second handoff in the same message gets a "Not run" result), and routes to the target without running the tool body. A name that merely starts with `transfer_to_` is not enough: a call to a made-up `transfer_to_*` tool is an ordinary unknown tool call and gets a "Tool not found" result. So a model cannot steer the run to a node by inventing a call. A `Command(goto=...)` that names a node not in the graph raises `GraphError` with code `GRAPH_007`. The target sees the other tools' results and an answered handoff call.
 
-```python
+```text
 Agent LLM thinks: "I need the researcher to investigate."
     ↓
 Agent calls tool: transfer_to_researcher
@@ -38,10 +40,8 @@ Agent calls tool: transfer_to_researcher
 Graph handler finds the name among the registered handoff tools
     ↓
 Graph routes to the node named "researcher"
-    (tool function never runs)
+    (tool body never runs; the call gets a "Transferred to researcher" result)
 ```
-
-The graph does the routing, not the tool function. This keeps the conversation clean and makes routing transparent to the LLM.
 
 ## Complete working example
 
@@ -53,16 +53,10 @@ from tenxgraph.core.state import AgentState
 from tenxgraph.prebuilt.tools import create_handoff_tool
 from tenxgraph.utils import END
 
-# ────────────────────────────────────────────────────────────────────────────
-# Helper: Check if the last message has tool calls
-# ────────────────────────────────────────────────────────────────────────────
 def has_tool_calls(state: AgentState) -> bool:
     """Return True if the last message contains tool calls."""
     return bool(state.context and state.context[-1].tools_calls)
 
-# ────────────────────────────────────────────────────────────────────────────
-# Tools: Handoff tools for each agent
-# ────────────────────────────────────────────────────────────────────────────
 triage_tools = ToolNode([
     create_handoff_tool("researcher", "Hand off to researcher for fact-finding."),
     create_handoff_tool("writer", "Hand off to writer for drafting."),
@@ -78,9 +72,6 @@ writer_tools = ToolNode([
     create_handoff_tool("researcher", "Ask researcher for more information."),
 ])
 
-# ────────────────────────────────────────────────────────────────────────────
-# Agents
-# ────────────────────────────────────────────────────────────────────────────
 triage_agent = Agent(
     model="gemini-2.5-flash",
     provider="google",
@@ -111,9 +102,6 @@ writer_agent = Agent(
     tool_node="writer_tools",
 )
 
-# ────────────────────────────────────────────────────────────────────────────
-# Graph
-# ────────────────────────────────────────────────────────────────────────────
 graph = StateGraph()
 
 # Add agent nodes
@@ -153,9 +141,6 @@ graph.add_conditional_edges(
 
 app = graph.compile()
 
-# ────────────────────────────────────────────────────────────────────────────
-# Run it
-# ────────────────────────────────────────────────────────────────────────────
 result = app.invoke({
     "messages": [Message.text_message("Find recent AI breakthroughs and write a summary article.")]
 })
@@ -196,108 +181,118 @@ graph.set_entry_point("router")
 
 Command routing is useful when decisions come from parsing outputs, applying business logic, or orchestrating multi-turn flows where the LLM should not see routing logic.
 
-## Nested graphs are not supported
+## Run a sub-workflow as a tool call
 
-A compiled graph cannot be a node of another `StateGraph`. `add_node` accepts only a function, a `ToolNode` or an `Agent`, and a compiled graph raises `ValueError: Invalid arguments for add_node`. Running another compiled graph from inside a custom node (`await other_app.ainvoke(...)`) is not supported either: its streaming, tool calls, client tools and interrupts do not pass through to the outer graph.
+10xGraph does not support nested graphs. A compiled graph cannot be a node of another `StateGraph`: `add_node` accepts a function, a `ToolNode` or an `Agent`, and a compiled graph raises `ValueError: Invalid arguments for add_node`. There is no jump to a parent graph either.
 
-Build a multi-agent system as one graph instead: several `Agent` nodes and `ToolNode`s, connected by edges, conditional edges, `Command(goto=...)` and handoff tools, as in the example above. A minimal sketch:
+When one step of your agent is a whole workflow of its own (research, data collection, a multi-step lookup), wrap it as a tool:
+
+1. The tool runs the sub-workflow. It can be plain Python code, or a second compiled graph that the tool calls with `await sub_app.ainvoke(...)`.
+2. The tool writes the full intermediate data to a custom state field.
+3. The tool returns only a short summary to the model.
+
+A custom state field is saved per thread with the checkpoint. The model does not see it unless you put it in the prompt (for example with a `{field}` placeholder in the system prompt), so the model context stays small however much data the sub-workflow produces. Later tools and nodes read the full data from `state`.
 
 ```python
-from tenxgraph.core import Agent, StateGraph, ToolNode
-from tenxgraph.prebuilt.tools import create_handoff_tool
+from typing import Annotated
+
+from pydantic import Field
+
+from tenxgraph.core import Agent, Message, StateGraph, ToolNode
+from tenxgraph.core.state import AgentState, ToolResult
+from tenxgraph.storage.checkpointer import InMemoryCheckpointer
 from tenxgraph.utils import END
+from tenxgraph.utils.decorators import tool
 
-triage = Agent(model="gemini-2.5-flash", provider="google", tool_node="triage_tools",
-               system_prompt=[{"role": "system", "content": "Route the request."}])
-writer = Agent(model="gemini-2.5-flash", provider="google",
-               system_prompt=[{"role": "system", "content": "Draft the answer."}])
 
-graph = StateGraph()
-graph.add_node("triage", triage)
-graph.add_node("triage_tools", ToolNode([create_handoff_tool("writer", "Hand off to writer.")]))
-graph.add_node("writer", writer)
-graph.set_entry_point("triage")
-graph.add_edge("triage_tools", "triage")
-graph.add_conditional_edges(
-    "triage",
-    lambda state: "triage_tools" if state.context and state.context[-1].tools_calls else END,
-    {"triage_tools": "triage_tools", END: END},
+# The sub-workflow: its own small graph. Replace collect with your own steps or Agent nodes.
+def collect(state: AgentState) -> Message:
+    topic = state.context[-1].text()
+    notes = [f"{topic}: finding {i}" for i in range(1, 21)]
+    return Message.text_message("\n".join(notes), role="assistant")
+
+
+sub = StateGraph()
+sub.add_node("collect", collect)
+sub.set_entry_point("collect")
+sub.add_edge("collect", END)
+research_app = sub.compile()
+
+
+# Outer state: the sub-workflow's data lives in a custom field, not in the messages.
+def merge_notes(left: dict, right: dict) -> dict:
+    return {**left, **right}
+
+
+class DeskState(AgentState):
+    research_notes: Annotated[dict[str, list[str]], merge_notes] = Field(default_factory=dict)
+
+
+@tool
+async def research(topic: str, state: DeskState) -> ToolResult:
+    """Research a topic. Returns a short summary; the full notes are kept in state."""
+    result = await research_app.ainvoke({"messages": [Message.text_message(topic)]})
+    notes = result["messages"][-1].text().splitlines()
+    return ToolResult(
+        message=f"Collected {len(notes)} notes on {topic}. First: {notes[0]}",
+        state={"research_notes": {**state.research_notes, topic: notes}},
+    )
+
+
+agent = Agent(
+    model="gemini-2.5-flash",
+    provider="google",
+    system_prompt=[{"role": "system", "content": "Use the research tool, then answer briefly."}],
+    tool_node="tools",
 )
-graph.add_edge("writer", END)
-app = graph.compile()
+
+graph = StateGraph(DeskState())
+graph.add_node("agent", agent)
+graph.add_node("tools", ToolNode([research]))
+graph.set_entry_point("agent")
+graph.add_conditional_edges(
+    "agent",
+    lambda state: "tools" if state.context and state.context[-1].tools_calls else END,
+    {"tools": "tools", END: END},
+)
+graph.add_edge("tools", "agent")
+app = graph.compile(checkpointer=InMemoryCheckpointer())
+
+result = app.invoke(
+    {"messages": [Message.text_message("Research solar and wind power.")]},
+    config={"thread_id": "desk-1"},
+)
+for msg in result["messages"]:
+    print(f"{msg.role}: {msg.text()}")
 ```
 
-This may be revisited in a later major version.
+The model sees one summary line per tool call. The 20 notes per topic stay in `state.research_notes` and are saved with the thread. How it works:
 
-## Routing topologies
+- `state` is an injected parameter. The tool gets the current state, and the model never sees the parameter in the tool schema.
+- `ToolResult(message=..., state=...)` returns the message to the model and sets the named state fields. A name that is not a field of the state is ignored.
+- When the model makes several tool calls in one turn, they run in parallel and each call works on its own copy of the state. If two calls change the same field, the field's reducer combines the values. Without a reducer the last write wins and a warning is logged, so a field that several calls fill needs one (here `merge_notes`).
 
-### Peer-to-peer
+Keep these limits in mind when the sub-workflow is a compiled graph. It runs as a separate run inside the tool call. Its stream chunks and tool calls do not appear in the outer stream, client tools of the outer run (`config["remote_tools"]`) do not reach it, and an `interrupt()` inside it does not pause the outer run. Put human approval in the outer graph (see [Add human approval](/docs/guides/add-human-approval)). Compile the sub-workflow without a checkpointer, or give it its own: one checkpointer instance serves one state class.
 
-All agents can call all others. Each agent has handoff tools for every peer:
-
-```
-Agent A ←→ Agent B
-  ↕         ↕
-Agent C ←→ Agent D
-```
-
-Use **SwarmAgent** to automate this: it generates all `transfer_to_*` tools and injects them.
-
-### Hub and spoke
-
-One central coordinator routes to specialist agents, and specialists return to the coordinator:
-
-```
-        ┌─ Researcher
-        │
-Triage ─┼─ Writer
-        │
-        └─ Analyst
-```
-
-Use **SupervisorTeamAgent** for this pattern: it generates a supervisor LLM that decides where to route.
-
-### Chain
-
-Agents form a linear sequence; each hands off to the next:
-
-```
-Investigator → Analyzer → Writer → Editor → END
-```
-
-Use manual handoff with conditional edges that route sequentially.
+If the specialists should talk to the user directly or take turns in one conversation, use Agent nodes and handoff tools in one graph, as in the examples above.
 
 ## Common errors and fixes
 
 | Error | Cause | Fix |
 |---|---|---|
-| Agent keeps calling `transfer_to_X` but never moves. | Target node name doesn't exist in the graph. | Verify the `agent_name` argument to `create_handoff_tool()` matches an `add_node()` call exactly (case-sensitive). |
+| `GraphError` `GRAPH_007` | A handoff or `Command(goto=...)` names a node that is not in the graph | Match `create_handoff_tool("name")` to an `add_node("name", ...)` exactly (case-sensitive) |
 | Handoff tool executes (logs show "should have been intercepted"). | Node handler is not the framework's built-in handler; you've replaced it with custom logic. | Use `Agent` and `ToolNode` directly; do not override node handlers. |
 | Routing loop: agents keep handing off to each other infinitely. | No base-case conditional edge to `END`. | Add `END` as an option from at least one agent's conditional edges. Ensure an agent can finish without calling a handoff. |
 | `Command.goto` is ignored. | `Command` returned from an `Agent` node instead of a custom function. | Return `Command` only from custom node functions, not from `Agent` instances. Agents return messages. |
-| Handoff to agent X works but state looks wrong. | State not passed through the handoff correctly. | The framework preserves `state.context` (messages) across handoffs. If you need custom state, subclass `AgentState` and use reducers. |
-
-## How to verify
-
-After building the graph, compile it and run with a simple input to trace the path:
-
-```python
-import logging
-logging.basicConfig(level=logging.DEBUG)
-
-result = app.invoke({"messages": [Message.text_message("Your request")]})
-```
-
-The logs show which nodes execute in order, making it easy to confirm the routing is working.
 
 ## Run it in production
 
-Handoffs are decided inside the graph, and only a handoff tool registered on the `ToolNode` can move a run to another node, so a prompt-injected `transfer_to_*` call is an ordinary failed tool call. A caller can start a run at a chosen node with `current_node` only if you list it in `runs.state_keys`, which is empty by default; leave it off if your graph needs an entry guard. See the [Security model](/docs/production/security-model).
+Handoffs are decided inside the graph, and only a handoff tool registered on the `ToolNode` can move a run to another node, so a prompt-injected `transfer_to_*` call is an ordinary failed tool call. A caller cannot choose the starting node: `current_node` lives in `execution_meta`, which the server never accepts from a client. See the [Security model](/docs/production/security-model).
 
 ## Related pages
 
-- `/docs/guides/prebuilt/swarm-agent`: Automate peer-to-peer handoff for multi-agent teams.
-- `/docs/guides/prebuilt/supervisor-team-agent`: Use a supervisor LLM to route work to specialists.
-- `/docs/guides/build-a-graph`: Fundamentals of building graphs and routing.
-- `/docs/concepts/state-graph`: How StateGraph, nodes, and edges work.
-- `/docs/concepts/agents-and-tools`: Agent behavior and tool dispatch.
+- [SwarmAgent](/docs/guides/prebuilt/swarm-agent): Automate peer-to-peer handoff for multi-agent teams.
+- [SupervisorTeamAgent](/docs/guides/prebuilt/supervisor-team-agent): Use a supervisor LLM to route work to specialists.
+- [Build a graph](/docs/guides/build-a-graph): Fundamentals of building graphs and routing.
+- [State graph](/docs/concepts/state-graph): How StateGraph, nodes, and edges work.
+- [Agents and tools](/docs/concepts/agents-and-tools): Agent behavior and tool dispatch.

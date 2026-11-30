@@ -431,11 +431,9 @@ Per-agent configuration for how media is validated and delivered to the provider
 
 ```python
 from tenxgraph.core.graph import Agent
-from tenxgraph.storage.media import DocumentHandling, ImageHandling, MultimodalConfig
+from tenxgraph.storage.media import MultimodalConfig
 
 config = MultimodalConfig(
-    image_handling=ImageHandling.BASE64,
-    document_handling=DocumentHandling.EXTRACT_TEXT,
     max_image_dimension=2048,
     max_image_size_mb=10.0,
 )
@@ -444,12 +442,12 @@ agent = Agent(model="gpt-4o", multimodal_config=config)
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `image_handling` | `ImageHandling` | `BASE64` | How images are sent to the provider (`BASE64`, `URL`, `FILE_ID`). |
-| `document_handling` | `DocumentHandling` | `EXTRACT_TEXT` | How documents are processed (`EXTRACT_TEXT`, `FORWARD_RAW`, `SKIP`). |
+| `image_handling` | `ImageHandling` | `BASE64` | Deprecated, no effect, removed in 2.0. Setting a non-default value emits a `DeprecationWarning`. |
+| `document_handling` | `DocumentHandling` | `EXTRACT_TEXT` | Deprecated, no effect, removed in 2.0. Setting a non-default value emits a `DeprecationWarning`. |
 | `max_image_size_mb` | `float` | `10.0` | Maximum accepted image size in megabytes. |
 | `max_image_dimension` | `int` | `2048` | Images are resized when either dimension exceeds this. |
 | `supported_image_types` | `set[str]` | `{"image/jpeg", "image/png", "image/webp", "image/gif"}` | Allowed image MIME types. |
-| `supported_doc_types` | `set[str]` | `{"application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}` | Allowed document MIME types. |
+| `supported_doc_types` | `set[str]` | `{"application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}` | Deprecated, no effect, removed in 2.0. Setting a non-default value emits a `DeprecationWarning`. |
 
 Offload behavior is not configured here. It is driven by `MediaOffloadPolicy` and the `media_store` passed to `graph.compile()`.
 
@@ -511,7 +509,15 @@ Validate file content, sanitize filenames, and enforce size limits.
 
 ### `validate_magic_bytes`
 
-Check that raw file bytes match the claimed MIME type using magic bytes (file signatures). Known types are `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/bmp`, `image/tiff`, `application/pdf` and `application/zip`.
+Check that raw file bytes match the claimed MIME type using magic bytes (file signatures). The MIME type is lowercased and its parameters are dropped, so `IMAGE/PNG; x=1` is checked as `image/png`. These types are checked:
+
+- Images: `image/png`, `image/jpeg` and `image/jpg`, `image/gif`, `image/webp`, `image/bmp`, `image/tiff`, `image/x-icon` and `image/vnd.microsoft.icon`.
+- `application/pdf`: the `%PDF-` header may sit anywhere in the first 1 KiB.
+- ZIP and Office Open XML (`application/zip`, and the `.docx`, `.xlsx` and `.pptx` types): a ZIP signature.
+- Old Office (`application/msword`, `application/vnd.ms-excel`, `application/vnd.ms-powerpoint`): an OLE signature.
+- Audio: `audio/mpeg` and `audio/mp3` (an ID3 tag or an MPEG frame sync), `audio/wav`, `audio/x-wav` and `audio/wave` (RIFF WAVE), `audio/ogg`, `video/ogg` and `application/ogg` (OggS), `audio/flac` and `audio/x-flac`.
+- MP4 and M4A (`video/mp4`, `audio/mp4`, `audio/x-m4a`): an `ftyp` box.
+- WebM (`video/webm`, `audio/webm`): an EBML header.
 
 ```python
 from tenxgraph.storage.media import validate_magic_bytes
@@ -527,14 +533,22 @@ if not validate_magic_bytes(data, "image/jpeg"):
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | `bytes` | required | Raw file bytes (at least first 12 bytes needed). |
+| `data` | `bytes` | required | Raw file bytes (the first KiB is enough). |
 | `claimed_mime` | `str` | required | The MIME type the uploader claims. |
 
-**Returns:** `True` if magic bytes match or MIME type is unknown (unknown types pass by default); `False` if data is empty or bytes contradict the claim.
+**Returns:** `True` if magic bytes match or the MIME type has no known signature (plain text, CSV, JSON and other types pass); `False` if data is empty or bytes contradict the claim.
 
 ### `sanitize_filename`
 
-Sanitize a user-provided filename for safe filesystem storage. It normalizes Unicode (NFC), keeps only the basename, removes `..`, characters such as `<>:"/\|?*` and control characters, strips surrounding spaces and dots, truncates to 255 characters keeping the extension, and returns `"unnamed"` for empty results.
+Sanitize a user-provided filename for safe filesystem storage. The rules:
+
+- Normalizes Unicode (NFC).
+- Keeps only the base name, the part after the last `/` or `\`. A Windows path works on Linux too.
+- Removes `..`.
+- Removes control characters (C0 and C1), the zero-width characters U+200B to U+200F, the line and paragraph separators and bidi controls U+2028 to U+202E, U+2060, U+2066 to U+2069, U+FEFF, and the characters `<>:"/\|?*`.
+- Strips leading and trailing spaces and dots.
+- Returns `"unnamed"` if nothing is left.
+- Truncates to 255 characters, keeping the extension.
 
 ```python
 from tenxgraph.storage.media import sanitize_filename

@@ -398,7 +398,7 @@ With `MODE=production` the server replaces the message of every 5xx error with a
 
 **Fix**
 
-- pass a checkpointer to `graph.compile(checkpointer=...)`. The server uses that one; a `checkpointer` key in `10xgraph.json` is not read
+- pass a checkpointer to `graph.compile(checkpointer=...)`. The server uses that one; a `checkpointer` key in `10xgraph.json` is refused at startup
 - verify backend connectivity and health
 - use the `thread_id` the server returned on the first call (do not generate a new one per request, and do not make one up: the server refuses ids it did not create)
 
@@ -560,7 +560,7 @@ Enable the option in `10xgraph.json` only when the app sits behind a proxy you c
 
 **Fix**
 
-- deploy the image from `10xgraph build`, which runs Gunicorn, behind HTTPS and with correct CORS and auth settings
+- deploy the image from `10xgraph build`, which runs Gunicorn (one Uvicorn process with `--k8s`), behind HTTPS and with correct CORS and auth settings
 - treat `10xgraph dev` (a Uvicorn development server with reload) as an interactive test path, not the deployment architecture. `10xgraph api` and `10xgraph play` no longer exist (removed in 0.9.0)
 
 ## Error codes

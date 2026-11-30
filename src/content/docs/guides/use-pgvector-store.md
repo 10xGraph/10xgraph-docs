@@ -6,7 +6,7 @@ section: "Data and state"
 group: "Long-term memory"
 order: 40
 label: PgVectorStore
-updated: "2026-11-05"
+updated: "2026-11-26"
 ---
 
 `PgVectorStore` keeps long-term memory in one Postgres table, next to the tables `PgCheckpointer` already uses. It searches by vector similarity (pgvector), by full-text rank, or by both fused with Reciprocal Rank Fusion. You run one database for checkpoints and memory, and you can add your own columns to the table.
@@ -45,27 +45,7 @@ Owner rules match `QdrantStore`: every call needs a non-empty `user_id` in `conf
 
 ## Constructor options
 
-| Option | Default | Meaning |
-|---|---|---|
-| `embedding` | required | A `BaseEmbedding`, or `None` for a text-only store. |
-| `dsn` | `None` | Connection string. The store creates a pool and closes it in `arelease()`. |
-| `pool` | `None` | An existing asyncpg pool. The store never closes it. Pass `dsn` or `pool`, not both. |
-| `pool_config` | `None` | Extra `asyncpg.create_pool` arguments for a pool built from `dsn`. |
-| `schema` | `"public"` | Postgres schema of the table. |
-| `table` | `"tenxgraph_memories"` | Table name: letters, digits, underscore, at most 48 characters. |
-| `collection` | `None` | Default collection: a name, or a function `(config) -> name`. |
-| `distance_metric` | `COSINE` | Metric of the HNSW index and the default for searches. |
-| `retrieval_strategy` | `None` | Default search strategy. `None` means `SIMILARITY`, or `TEXT` for a text-only store. |
-| `hybrid_weights` | `(1.0, 1.0)` | `(vector_weight, text_weight)` for `HYBRID` fusion. |
-| `rrf_k` | `60` | The RRF constant `k`. |
-| `hybrid_candidates` | `None` | Rows each list contributes to fusion. `None` means `max(4 * limit, 20)`. |
-| `text_search_config` | `"english"` | Postgres text search configuration. Fixed when the table is created. |
-| `on_embedding_error` | `"fallback"` | `"fallback"` or `"raise"`. See [Embedding fallback](#embedding-fallback-and-backfill). |
-| `acquire_timeout` | `30.0` | Seconds to wait for a free pooled connection (`None` waits). |
-| `tenant_columns` | `None` | Columns that isolate data. See [Multi-tenant data](/docs/guides/multi-tenant-data). |
-| `extra_columns` | `None` | Your own data columns, same page. |
-| `row_level_security` | `False` | Also enforce tenant columns with native Postgres row-level security. |
-| `ddl_lock_timeout` | `10.0` | Seconds a setup DDL statement waits for a table lock before setup raises `SetupLockTimeoutError` (`None` waits forever). See [Setup on a table that is in use](/docs/guides/multi-tenant-data#setup-on-a-table-that-is-in-use). |
+Every option and its default is in the [PgVectorStore reference](/docs/reference/python/memory-stores#pgvectorstore). The ones you set most often are `dsn` or `pool`, `table`, `retrieval_strategy`, `on_embedding_error` and `tenant_columns`.
 
 Collections work as described in [Collections: keeping data apart](/docs/concepts/memory-and-store#collections-keeping-data-apart). One table holds every collection.
 
@@ -165,8 +145,14 @@ One table (default `tenxgraph_memories`) holds all collections.
 | `embedding` | `vector(dim)`, null (absent when `embedding=None`) | HNSW, operator class from the store's distance metric |
 | `metadata` | `jsonb` | None |
 | `created_at`, `updated_at` | `timestamptz` | None |
+| `origin` | `text`, null | None |
+| `expires_at` | `timestamptz`, null | Partial B-tree `<table>_exp_idx` where not null |
 | your tenant columns | declared type | B-tree each |
 | your extra columns | declared type | B-tree each |
+
+`origin` and `expires_at` are real columns, not metadata. See [Memory origin and expiry](/docs/concepts/memory-and-store#memory-origin-and-expiry).
+
+Upgrading from 1.0: `asetup()` adds `origin` and `expires_at` (schema version 3) by itself, without a table rewrite. See [Upgrade to 1.1](/docs/project/upgrade-to-1.1) for the rolling-deploy and column-name notes.
 
 Details that matter in production:
 
@@ -174,8 +160,9 @@ Details that matter in production:
 - With a `memory_key`, `astore` is one atomic upsert, so two writers cannot create duplicate memories for the same key. On PostgreSQL 15 and newer, optional tenant columns hold `NULL` and still dedupe (`NULLS NOT DISTINCT`); on 14 they do not.
 - `metadata` is for free-form extras you never filter on. Anything you filter or index should be a real column: declare it as an extra column.
 - Adding tenant columns to a table that already has data keeps the old key index until you call `adrop_legacy_key_index()`. That handling is deprecated; see [Add tenant columns to a table that has data](/docs/guides/multi-tenant-data#add-tenant-columns-to-a-pgvectorstore-table-that-has-data).
-- A write whose `memory_id` belongs to another user raises `PermissionError`, in the same statement as the write.
+- A write whose `memory_id` belongs to another user raises `ValueError` ("not found", the same answer `aupdate` and `adelete` give), in the same statement as the write.
 - A cancelled call leaves no partial row, and a lost connection is retried the way `PgCheckpointer` retries.
+- `await store.adelete_expired()` removes expired rows for good, in short batches. It covers every tenant, so run it from a maintenance job.
 - `aping()` runs `SELECT 1`. `arelease()` closes the pool only when the store created it from `dsn`.
 
 ## Next steps

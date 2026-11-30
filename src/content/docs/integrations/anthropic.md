@@ -219,6 +219,10 @@ agent = Agent(
 
 10xGraph sends a setting only if the installed `anthropic` SDK defines it on the method being called. A name the SDK does not define is not sent, and a warning names the key and the provider. A new SDK parameter works after you upgrade the SDK, with no 10xGraph release. The check is by name only: if the SDK accepts the name but the API or model refuses the value, Anthropic returns its error as usual. See [`Agent` keyword arguments](/docs/reference/python/agent#provider-specific-settings).
 
+## Client certificate or proxy
+
+`http_client=` on `Agent(...)` passes your own async client to the Anthropic SDK. With the `anthropic` SDK 1.0 and later it must be an `httpx2.AsyncClient`. See [Use mutual TLS](/docs/security/use-mutual-tls#api-to-the-llm).
+
 ## Prompt caching
 
 Prompt caching is on by default. Each request carries a cache breakpoint on the last system block (or on the last tool when there is no system prompt), plus top-level automatic caching. The automatic marker caches the whole conversation so far and moves forward on every call, so a long thread keeps reusing its prefix.
@@ -242,25 +246,7 @@ If you set `cache_control` yourself anywhere (a top-level keyword argument, on a
 
 ## Batch processing for high-volume work
 
-For offline, asynchronous processing of many requests at reduced cost, use the `AnthropicBatch` utility:
-
-```python
-from tenxgraph.core.llm import AnthropicBatch
-
-# Run inside an async function
-batch = AnthropicBatch(model="claude-haiku-4-5")
-batch.add("request-1", [{"role": "user", "content": "Summarize..."}])
-batch.add("request-2", [{"role": "user", "content": "Analyze..."}])
-batch.add("request-3", [{"role": "user", "content": "Extract..."}])
-
-batch_id = await batch.submit()
-results = await batch.wait(batch_id)  # keyed by custom_id
-print(results["request-1"].text)
-```
-
-Results are keyed by the `custom_id` you provide because they may arrive in any order; indexing by position is a common source of silent data mismatch bugs. The batch API is well suited to processing large datasets or generating training data because it runs asynchronously and costs less. For interactive, stateful agent runs, use the compiled graph's `invoke()` or `astream()` instead.
-
-You can also use `status(batch_id)` to poll the status once without blocking, and `results(batch_id)` to retrieve results from a batch you already know has completed. Messages you pass to `batch.add()` use 10xGraph's internal message format and go through the same translation as live calls, so system prompts and tool results are shaped correctly.
+For offline, asynchronous batch jobs, call the Anthropic SDK's batch API directly (`client.messages.batches`). 10xGraph does not wrap it.
 
 ## Environment variables
 
@@ -288,4 +274,3 @@ For the direct Claude API, you need at least one credential source to resolve. 1
 - [Configure an Agent](/docs/guides/configure-agent): Learn how to set up agents with different model parameters, tools, and reasoning modes.
 - [Provider selection guide](/docs/integrations/models): See a capability matrix and compare Anthropic with other providers.
 - [Installation and API keys](/docs/get-started/installation): Get all providers and extras set up.
-- [Batch processing guide](/docs/guides/batch-llm-calls): Process large datasets with batch APIs for reduced cost.

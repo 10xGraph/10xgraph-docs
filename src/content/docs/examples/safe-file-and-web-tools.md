@@ -14,6 +14,12 @@ faq:
     a: The server checks the URL against the graph's MediaFetchPolicy before the run starts. Set your own policy with graph.compile(media_policy=...); the API has no setting for it.
 ---
 
+<aside class="callout callout-warning" role="note"><p class="callout-title">Deprecated in 1.1.0, removed in 2.0</p>
+
+The prebuilt `fetch_url` and `create_file_tools` used here are deprecated in 10xGraph 1.1.0 and will be removed in 2.0. They keep working and emit a `DeprecationWarning`. The pattern still applies: put limits in code the model cannot edit. Write your own `@tool` (see [Use the tool decorator](/docs/guides/use-tool-decorator)) or use an MCP server (see [Use MCP](/docs/guides/use-mcp)).
+
+</aside>
+
 Tools are where an agent touches the outside world, so they are where a prompt injection or a bad guess does damage. This example builds a support agent with a knowledge-base folder it can read, a web tool that can only reach your own help site, and a download policy for images customers link to. All three limits are set in your code, not in the prompt, so the model cannot talk its way past them.
 
 **Needs:** `pip install "10xgraph[openai]"` and `OPENAI_API_KEY` (swap `provider` and `model` for Google or Anthropic with the matching extra and key). Create a `kb/` folder with a few `.md` files.
@@ -111,7 +117,7 @@ Private addresses and cloud-metadata addresses are refused whatever the policy s
 
 ## What this shows
 
-- Tool limits live in code the model cannot edit: a fixed file root, deny rules, a host list. See [File tools](/docs/guides/prebuilt/file-tools), [Web tools](/docs/guides/prebuilt/web-tools) and [Security and validators](/docs/concepts/security-and-validators).
+- Tool limits live in code the model cannot edit: a fixed file root, deny rules, a host list. See [Prebuilt tools](/docs/guides/prebuilt-tools) and [Security and validators](/docs/concepts/security-and-validators).
 - Private-network and metadata addresses are refused by default for both the web tool and customer-supplied media URLs. See [Media and files](/docs/concepts/media-and-files) and [Security model](/docs/production/security-model).
-- Honest limit: a public host is reachable by the prebuilt `fetch_url`. Restrict it with your own wrapper when the agent reads untrusted text. See [What 10xGraph does not protect](/docs/production/limits).
+- Honest limit: a public host is reachable by the prebuilt `fetch_url`. Restrict it with your own wrapper when the agent reads untrusted text. See [What 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect).
 - Pair this with a regression test that fails if a tool call leaves the allow-list: [Security regression evals](/docs/examples/security-regression-evals).

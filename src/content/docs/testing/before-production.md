@@ -58,11 +58,11 @@ Read the startup log. Examples of what the server refuses or changes:
 - Debug mode is off and the interactive docs paths are turned off.
 - With auth on, a setup whose checkpointer cannot resolve thread owners does not boot.
 
-This check does not catch `auth: null`. A server with no auth starts open even in production, and nothing refuses it. Confirm that auth is configured with the next step. See the [production checklist](/docs/server/production-checklist) and [what 10xGraph does not protect](/docs/production/limits).
+This check does not catch `auth: null`. A server with no auth starts open even in production, and nothing refuses it. Confirm that auth is configured with the next step. See the [production checklist](/docs/server/production-checklist) and [what 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect).
 
 ## 5. Smoke-test the running server
 
-Run three requests against the server you just started. Replace the port and tokens with your own. For a full walkthrough with two users, see [Security in five minutes](/docs/get-started/security-in-five-minutes).
+Run three requests against the server you just started. Replace the port and tokens with your own. For a full walkthrough with two users, see [the quickstart auth section](/docs/get-started/first-agent.
 
 **Auth: a request without a token returns 401.**
 
@@ -74,7 +74,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8000/v1/graph/
 
 Expected: `401`. A `200` means auth is off.
 
-**Isolation: another user's thread returns 404.** Call as user A, copy `data.meta.thread_id`, then read it as user B.
+**Isolation: another user's thread returns 404.** Call as user A, copy `data.thread_id`, then read it as user B.
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" \

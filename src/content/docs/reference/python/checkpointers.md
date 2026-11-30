@@ -6,7 +6,7 @@ section: Reference
 group: "Python library"
 order: 210
 label: Checkpointers
-updated: "2026-11-10"
+updated: "2026-11-28"
 ---
 
 A checkpointer persists graph state, messages and thread metadata between requests, so conversations survive restarts and multi-turn runs stay coherent. 10xGraph ships four: the `BaseCheckpointer` abstract class, plus `InMemoryCheckpointer`, `SqliteCheckpointer` and `PgCheckpointer`. Pass one to `graph.compile(checkpointer=...)`.
@@ -99,6 +99,21 @@ message = await checkpointer.aupdate_message_metadata(
 
 Optional, non-abstract async methods also exist on the base class, for example `aput_checkpoint`, `aput_cache_value`, `aput_cache_value_if_absent` (set a cache value only if the key is missing: Redis `SET NX`, one SQLite statement, in-memory under its lock; the base class falls back to get-then-put), `aget_cache_value`, `arequest_stop`, `aget_thread_owner` and `aget_thread_scope` (the thread's `user_id` plus tenant column values, not scoped to the caller, for authorization layers; the base class returns `{"user_id": owner}`). Backends override them as needed.
 
+### Contract every checkpointer follows
+
+`InMemoryCheckpointer`, `SqliteCheckpointer` and `PgCheckpointer` behave the same on these points. A custom checkpointer should too.
+
+- **Thread record.** The first write of a thread (state, messages or a tool result) creates its record on `InMemoryCheckpointer` and `SqliteCheckpointer`, as `PgCheckpointer` already did. The name is `config["thread_name"]` (else `Thread <id>`) and the metadata is `config["thread_meta"]`. An existing record is never overwritten.
+- **Missing message.** `aget_message` raises `MessageNotFoundError` (an `IndexError` and a `ValueError`) when the thread has no message with that id.
+- **Message metadata.** `aput_messages(metadata=...)` is merged into each message's metadata, the message's own keys winning, and read back by `aget_message` and `alist_messages`.
+- **Search.** `alist_messages(search=...)` matches the message text only. `alist_threads(search=...)` matches `thread_name` only. `%`, `_` and `\` in the query match literally.
+- **Thread id.** `aput_thread` raises `ValueError` when `thread_info.thread_id` differs from `config["thread_id"]`.
+- **Cache values.** `aclear_cache_value` returns `True` when a value was removed and `False` otherwise.
+- **Bad text.** A write that holds the NUL character or a lone surrogate in text raises `ValueError` before anything is stored.
+- **Clean up.** `aclean_thread` also removes the thread's stop request and active-run marker.
+- **Id type.** `BaseCheckpointer.declared_id_type` is `None` by default, meaning the backend stores any id. Override it to return the `IDType` your id columns hold. `StateGraph.compile()` and the first run raise a `ValueError` when the bound id generator makes ids your checkpointer cannot store.
+- **Cross-process stop.** A stop from another process is read with `aput_cache_value` and `aget_cache_value`. A custom checkpointer without them gets no cross-process stop.
+
 ### Stop requests and active runs
 
 A stop request belongs to the run it targets. The base class tracks which run is active on each thread, so a new run cannot erase a stop meant for a run that is still going. It uses the generic cache (`aput_cache_value`, `aget_cache_value`, `aclear_cache_value`), so it works on every backend with no schema change.
@@ -111,7 +126,7 @@ A stop request belongs to the run it targets. The base class tracks which run is
 | `arequest_stop(config)` | Records a stop request that names the run active on the thread (`None` when none is known). |
 | `ais_stop_requested(config)` | `True` only for a request that targets `config["run_id"]`. A config with no `run_id`, or an old untargeted request, still matches. |
 
-`ainvoke` and `astream` call `abegin_run` when a run starts and `aend_run` when it ends, so a stop request for a finished run does not linger until its TTL. A custom checkpointer that implements the cache methods gets all of this without changes. One that leaves them as the base class no-ops degrades to doing nothing, as stop requests did before. The existing method signatures are unchanged.
+`ainvoke` and `astream` call `abegin_run` when a run starts and `aend_run` when it ends, so a stop request for a finished run does not linger until its TTL. A custom checkpointer that implements the cache methods gets all of this without changes. One that leaves them as the base class no-ops cannot receive a stop from another process (another API worker or pod): `astop` there has nowhere to record it. A stop in the same process still works, through the run's in-process flag. The existing method signatures are unchanged.
 
 ### Wiring into a graph
 
@@ -199,7 +214,7 @@ The constructor takes the connection arguments below as named parameters; the re
 |---|---|---|---|
 | `postgres_dsn` | `str \| None` | `None` | PostgreSQL DSN. Required unless `pg_pool` is provided. |
 | `pg_pool` | `asyncpg.Pool \| None` | `None` | Pre-created asyncpg connection pool. |
-| `pool_config` | `dict \| None` | `None` | Config passed to `asyncpg.create_pool()` (`min_size`, `max_size`, etc.). |
+| `pool_config` | `dict \| None` | `None` | Config passed to `asyncpg.create_pool()` (`min_size`, `max_size`, etc.), merged over the defaults `command_timeout` 60, `timeout` 30 and `reset` skipped (no reset query on release). `{"reset": None}` restores asyncpg's reset. See [Performance tuning](/docs/production/scaling#performance-tuning). |
 | `redis_url` | `str \| None` | `None` | Redis URL for caching. One of `redis_url`, `redis` or `redis_pool` is required. |
 | `redis` | `Redis \| None` | `None` | Pre-created Redis instance. |
 | `redis_pool` | `ConnectionPool \| None` | `None` | Pre-created Redis connection pool. |
@@ -207,6 +222,7 @@ The constructor takes the connection arguments below as named parameters; the re
 | `schema` | `str` | `"public"` | PostgreSQL schema name where checkpointer tables live. Must match `^[a-zA-Z_][a-zA-Z0-9_]*$`, otherwise `ValueError`. |
 | `redis_breaker_cooldown` (kwarg) | `float` | `5.0` | Seconds to skip Redis after a Redis connection failure. During the cool-down `PgCheckpointer` takes its usual fallback (Postgres, or no cache) at once instead of waiting for the connect timeout on every Redis call. `0` disables the circuit breaker. A cache entry whose invalidation was skipped is deleted when Redis is reachable again. |
 | `cache_ttl` (kwarg) | `int` | `86400` | Redis cache TTL in seconds (24 hours). |
+| `redis_key_prefix` (kwarg) | `str` | `""` | Text put in front of every Redis key the checkpointer writes: the state cache (`state_cache:*`) and the generic cache (`generic_cache:*`, which holds stop requests and active-run markers). Set it when deployments share one Redis. Include the separator yourself: with the API's `REDIS_KEY_PREFIX=prod`, pass `"prod:"`, and the server warns at boot when they differ. The default keeps the unprefixed names. |
 | `state_history_limit` (kwarg) | `int` | `20` | Number of historical state snapshots to retain per thread. |
 | `release_resources` (kwarg) | `bool` | `False` | On `arelease()`, close the Postgres and Redis resources even if you passed them in. By default only resources the checkpointer created itself are closed. |
 | `enforce_user_isolation` (kwarg) | `bool` | `True` | Treat `user_id` as an ownership boundary. When enabled, threads and state are scoped to the requesting user. Set to `False` for single-tenant apps or when there is no real user identity. |
@@ -222,13 +238,13 @@ See [Multi-tenant data](/docs/guides/multi-tenant-data) for how the columns, iso
 
 `PgCheckpointer` adapts its schema to the thread and message ID type:
 
-| `id_type` | SQL column type |
+| Id generator `id_type` | SQL column type |
 |---|---|
-| `string` | `VARCHAR(255)` |
+| `string` (the default, uuid strings) | `VARCHAR(255)` |
 | `int` | `SERIAL` |
-| `bigint` | `BIGSERIAL` |
+| `bigint` (for example Snowflake) | `BIGSERIAL` |
 
-The value comes from the `generated_id_type` registered with InjectQ by the compiled graph, defaulting to `string`. You can override it with the `id_type` keyword argument. The `user_id` column type follows the `user_id_type` keyword argument (default `string`).
+The type follows the `BaseIDGenerator` bound in InjectQ when the schema is created on first use, so a generator the API binds after the checkpointer is built still counts. With no generator it is `string`. If the tables already exist with another type, setup raises `ValueError`: keep the generator the tables were created with, or migrate the `thread_id` and `message_id` columns. The `id_type` keyword argument is deprecated and removed in 2.0; passing it emits a `DeprecationWarning`. The `user_id` column type follows the `user_id_type` keyword argument (default `string`).
 
 ### Message ids and `thread_id`
 
@@ -282,6 +298,7 @@ app = graph.compile(checkpointer=checkpointer)
 
 ### Design notes
 
+- **Owner-only files.** `SqliteCheckpointer` creates its database directory with mode 0o700 and the database file with mode 0o600. SQLite gives the `-wal` and `-shm` files the database file's mode, so they are owner-only too. An existing directory or file keeps its mode. The local media store uses the same modes. Cloud object stores are not affected; use their own access controls.
 - **One file, no external services.** The realtime state cache lives in a separate SQLite table (`af_state_cache`) rather than Redis; durable state lives in `af_states`. Reads check the cache table first, then fall back to durable state. This is the same two-layer read path as `PgCheckpointer`, collapsed into one file.
 - **Custom state is preserved.** State is serialized with an embedded `__class_path__` and reconstructed into its exact `AgentState` subclass on read, matching `PgCheckpointer`.
 - **Concurrency.** A single persistent connection is opened lazily with `PRAGMA journal_mode=WAL`; writes are serialized behind an `asyncio.Lock`. Call `await checkpointer.arelease()` (or `checkpointer.release()`) at shutdown to close it.

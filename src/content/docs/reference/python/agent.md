@@ -72,6 +72,7 @@ def __init__(
 | `model_config_key` | `str` | `"model"` | The run config key that names the entry for a run. Used only with `model_registry`. |
 | `use_vertex_ai` | `bool` | `False` | (via kwargs) Google provider only. Route Gemini through Vertex AI instead of Gemini API. Defaults to true when `GOOGLE_GENAI_USE_VERTEXAI=true`. For Claude it selects the Vertex backend. |
 | `base_url` | `str \| None` | `None` | (via kwargs) Base URL for OpenAI-compatible APIs (Ollama, vLLM, OpenRouter, DeepSeek, etc.). |
+| `http_client` | `httpx2.AsyncClient \| httpx.AsyncClient \| None` | `None` | (via kwargs) Your own async HTTP client for the provider SDK, for example one with a client certificate (mTLS) or a proxy. OpenAI, Anthropic and Google (Gemini API and Vertex AI). Use `httpx2.AsyncClient` for openai 3.x and anthropic 1.x, `httpx.AsyncClient` for openai 1.x/2.x and google-genai 1.x/2.x (google-genai 3.x takes either). A fallback on the same provider reuses it. A `(model, provider)` fallback on another provider raises `ValueError`: use a `model_registry` entry with its own `http_client`. See [Use mutual TLS](/docs/security/use-mutual-tls#api-to-the-llm). |
 | `**kwargs` | any | none | Provider-specific settings, named as the provider SDK names them (`temperature`, `max_tokens`, `top_p`, `top_k`, `service_tier`, `cache_control`, `seed`, ...). Forwarded only when the SDK being called defines them. See [Provider-specific settings](#provider-specific-settings). |
 
 ### Provider-specific settings
@@ -217,7 +218,7 @@ agent = Agent(model="gpt-4o", retry_config=False)
 | `distributed_lease_seconds` | `300.0` | How long a slot is held before it counts as abandoned. A running call renews the lease every third of this time, so it only has to outlast a crashed process. |
 | `distributed_key_prefix` | `""` | Prefix for the Redis key. |
 
-See [Cap in-flight calls across processes](/docs/concepts/errors-and-limits#cap-in-flight-calls-across-processes).
+If the cap is set with neither a client nor a URL, 10xGraph logs a warning and the shared cap stays off. For a streaming call, the cap covers opening the stream, not reading it. Waiting for a free slot has no timeout of its own, so keep `distributed_lease_seconds` close to your real call time.
 
 When `circuit_breaker_enabled=True`, consecutive failures to a (provider, model) pair open its circuit, causing calls to skip it and try the next fallback for `circuit_breaker_reset_timeout` seconds. After the timeout, one trial is allowed; success closes the circuit.
 
@@ -411,7 +412,7 @@ agent = Agent(
 )
 ```
 
-`MultimodalConfig` fields: `image_handling` (`"base64"`, `"url"`, or `"file_id"`; default `"base64"`), `document_handling` (`"extract_text"`, `"pass_raw"`, or `"skip"`; default `"extract_text"`), `max_image_size_mb` (default 10.0), `max_image_dimension` (default 2048), `supported_image_types`, and `supported_doc_types`.
+`MultimodalConfig` fields: `max_image_size_mb` (default 10.0), `max_image_dimension` (default 2048) and `supported_image_types`. `image_handling`, `document_handling` and `supported_doc_types` are deprecated and removed in 2.0: nothing reads them.
 
 ---
 

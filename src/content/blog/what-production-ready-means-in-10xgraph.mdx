@@ -26,7 +26,7 @@ The short version: you write the agents, tools and tasks, and the server owns th
 
 **Turn it on:** set `"auth": "jwt"` in `10xgraph.json` and export `JWT_SECRET_KEY` and `JWT_ALGORITHM`, or point `auth` at your own `BaseAuth` subclass. A token needs `exp` and a non-empty `user_id`, else the server answers 401. If you set `JWT_ISSUER` or `JWT_AUDIENCE`, `iss` and `aud` are required too. An HS-family secret shorter than 32 bytes stops the server at startup in production.
 
-**You still must:** switch it on, keep the signing secret in a secret store, and make your login service the only place that mints `user_id`. [Security in five minutes](/docs/get-started/security-in-five-minutes) walks through it.
+**You still must:** switch it on, keep the signing secret in a secret store, and make your login service the only place that mints `user_id`. [the quickstart auth section](/docs/get-started/first-agent walks through it.
 
 ## 2. Who owns what: reach and thread access
 
@@ -80,7 +80,7 @@ The short version: you write the agents, tools and tasks, and the server owns th
 
 **Default:** external media URLs in client input are checked against the graph's `MediaFetchPolicy` before the run, and a blocked URL is a 400. Downloads and the prebuilt `fetch_url` tool resolve the host once, require public addresses, pin the connection, re-check each redirect and cap the body. The prebuilt file tools are confined to a root you set in code.
 
-**Config:** `media_policy` on `compile()`, `create_file_tools(root=...)`.
+**Config:** `media_policy` on `compile()`, `create_file_tools(root=...)`. Note: the prebuilt `fetch_url` and file tools are deprecated in 1.1.0 and removed in 2.0.
 
 **You still must:** use those prebuilt tools, or apply the same discipline in your own. A hand-written tool that fetches arbitrary URLs is outside the policy.
 
@@ -116,10 +116,10 @@ Regardless of how many boxes above are ticked:
 - **Auth is not forced.** `auth: null` serves everyone, including in production. The production template turns it on; the bare server does not.
 - **Prompt injection is not solved.** Validators and approval steps bound what a model can be talked into. They do not remove it.
 - **Your tools are your code.** The server cannot know what a tool should be allowed to read.
-- **Secrets and TLS** have built-in support upcoming; today, inject secrets from your secret manager and terminate TLS at your load balancer or ingress. **Backups and retention** are infrastructure you run.
+- **Secrets** have built-in support upcoming; today, inject them from your secret manager. **TLS and mTLS** end at your proxy or mesh, so terminate them at your load balancer or ingress. **Backups and retention** are infrastructure you run.
 - 10xGraph needs Python 3.12 or newer and has a smaller community than LangGraph or CrewAI. Pin versions and read the [changelog](/changelog).
 - **Exactly-once is not on offer.** Replayed tools and jobs are at-least-once. Send idempotency keys to anything that moves money.
 
 ## Where to go next
 
-The [platform overview](/docs/production) has the full table with links to each reference page. The [security model](/docs/production/security-model) lists every threat and the six curl checks to verify it yourself, and [What 10xGraph does not protect](/docs/production/limits) expands the list above.
+The [platform overview](/docs/production) has the full table with links to each reference page. The [security model](/docs/production/security-model) lists every threat and the six curl checks to verify it yourself, and [What 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect) expands the list above.

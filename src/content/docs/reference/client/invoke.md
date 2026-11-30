@@ -6,12 +6,12 @@ section: Reference
 group: "TypeScript client"
 order: 490
 label: "invoke()"
-updated: "2026-11-21"
+updated: "2026-11-26"
 faq:
   - q: "When should I use invoke() instead of stream()?"
     a: "Use invoke() when you need the complete answer before updating your UI or returning from a function. Use stream() when you want tokens or messages as they are produced."
   - q: "How do I continue a conversation across invoke() calls?"
-    a: "Omit thread_id on the first call. The server starts a thread and returns its id in result.meta.thread_id. Pass that id at the top level of the config option on later calls."
+    a: "Omit thread_id on the first call. The server starts a thread and returns its id in result.thread_id. Pass that id at the top level of the config option on later calls."
   - q: "Why does invoke() make more than one HTTP request?"
     a: "When the agent asks for a remote tool, the client runs your registered handler locally and sends the result back in a new request. This repeats until no remote tool calls remain or recursion_limit is reached."
 ---
@@ -39,6 +39,7 @@ invoke(
     interrupt_id?: string;
     response_granularity?: 'full' | 'partial' | 'low';
     onPartialResult?: InvokeCallback;
+    signal?: AbortSignal;
   }
 ): Promise<InvokeResult>
 ```
@@ -49,13 +50,11 @@ The first parameter carries the conversation input and the second tunes the run.
 
 ### messages
 
-`messages` is an array of `Message` objects. The last one is normally the user's input, and you can add a `system` message before it. Each message is serialised before sending. If `message_id` is `null` or `undefined`, the payload uses `"0"` and the server assigns a real id.
+`messages` is an array of `Message` objects. Send `user` messages only: a `system` or `assistant` message answers 422. Each message is serialised before sending. If `message_id` is `null` or `undefined`, the payload uses `"0"` and the server assigns a real id.
 
 ```ts
 import { Message } from '10xgraph-client';
 
-// A system message sets the persona, the user message is the input
-const systemMsg = Message.text_message('You are a concise assistant.', 'system');
 const userMsg = Message.text_message('What is 2 + 2?');
 ```
 
@@ -67,12 +66,13 @@ All options are optional. The defaults below are the values the client applies w
 |---|---|---|---|
 | `initial_state` | `Record<string, any>` | none | State values to seed the graph. Sent only on the first request of a call, not on the follow-up requests that return tool results. |
 | `config` | `Record<string, any>` | none | Run configuration. Put `thread_id` at the top level of this object to continue an existing thread. Omit it to start a new one. Put `model` there to pick an entry of the Agent's `model_registry`; the names are in `info.models` from [`graph()`](/docs/reference/client/graph#model-choices). An unknown name is a `ValidationError` (422). |
-| `recursion_limit` | `number` | `25` | Maximum number of requests the client makes in one `invoke()` call. The server accepts values from 1 to 100. |
+| `recursion_limit` | `number` | `25` | Maximum number of requests the client makes in one `invoke()` call. The server accepts values up to its `runs.max_recursion_limit` (default 100). |
 | `on_busy` | `'wait' \| 'cancel'` | server default (`'wait'`) | What the server does when another run is active on the same thread. `'wait'` queues behind it for up to 30 seconds, then fails with `ConflictError`. `'cancel'` stops the running run and starts this one. Needs a `10xgraph-api` version that supports it. |
 | `resume` | `unknown` | none | The answer to an `interrupt()` pause on the thread (any JSON value, `null` to cancel). Pass an empty `messages` array with it. |
 | `interrupt_id` | `string` | none | The id of the interrupt `resume` answers. The client does not track ids: pass the one you got from the server (`execution_meta.interrupt_data.interrupt.id` in the thread state, or the `interrupt` object of the `interrupted` update). A mismatch fails with `ConflictError`. |
 | `response_granularity` | `'full' \| 'partial' \| 'low'` | `'full'` | How much data the server returns per request. See [Response granularity](#response-granularity). |
 | `onPartialResult` | `InvokeCallback` | none | Called after every request with that iteration's results. |
+| `signal` | `AbortSignal` | none | Abort to cancel the request; rejects with the signal's `AbortError`. |
 
 ## Return value
 
@@ -84,14 +84,16 @@ All options are optional. The defaults below are the values the client applies w
 | `state` | `AgentState` (optional) | Graph state, when the granularity includes it. |
 | `context` | `Message[]` (optional) | Context messages, when the granularity includes them. |
 | `summary` | `string \| null` (optional) | Conversation summary, when the granularity includes it. |
-| `meta` | `InvokeMetadata` | `thread_id` (string) and `is_new_thread` (boolean). |
+| `thread_id` | `string` | Thread the run used. The server picks it when you send none. Falls back to `meta.thread_id` on a server older than 1.1. |
+| `run_id` | `string` (optional) | Run id of the last response. Absent on a server older than 1.1. |
+| `meta` | `InvokeMetadata` | `thread_id` (string) and `is_new_thread` (boolean). Unchanged. |
 | `all_messages` | `Message[]` | Every message from every iteration, including your tool results. |
 | `iterations` | `number` | How many requests were made. |
-| `recursion_limit_reached` | `boolean` | `true` when `iterations` reached `recursion_limit`. |
+| `recursion_limit_reached` | `boolean` | `true` when the limit stopped the loop with tool calls pending. |
 
-`recursion_limit_reached` is computed from the iteration count, so it is also `true` when the final answer arrived exactly on the last allowed iteration. Check the last message for pending remote tool calls if you need to tell the two cases apart.
+`recursion_limit_reached` is `true` only when the limit stopped a loop that still had remote tool calls; the thread then waits for their results.
 
-Use `meta.thread_id` to continue a conversation in a later call:
+Use `thread_id` to continue a conversation in a later call:
 
 ```ts
 // First turn: no thread_id, so the server starts a thread and picks its id
@@ -99,7 +101,7 @@ const first = await client.invoke([Message.text_message('Hi')]);
 
 // Second turn: reuse the id reported by the server
 const followUp = await client.invoke([Message.text_message('Tell me more')], {
-  config: { thread_id: first.meta.thread_id },
+  config: { thread_id: first.thread_id },
 });
 ```
 
@@ -212,7 +214,7 @@ console.log(result.messages[0].content[0]);
 
 ### Chat on a persistent thread
 
-Reusing one `thread_id` makes the server load the saved state, so the agent remembers earlier turns. This needs a checkpointer on the server. Do not invent the id: the first call omits it and the server returns it. By default the server answers `403` for an id that does not exist.
+Reusing one `thread_id` makes the server load the saved state, so the agent remembers earlier turns. This needs a checkpointer on the server. Do not invent the id: the first call omits it and the server returns it. By default the server answers `404` for an id that does not exist.
 
 ```ts
 import { TenxGraphClient, Message } from '10xgraph-client';
@@ -225,7 +227,7 @@ async function chat(userInput: string): Promise<string> {
     config: threadId ? { thread_id: threadId } : undefined,
     response_granularity: 'low', // messages only
   });
-  threadId = result.meta.thread_id;
+  threadId = result.thread_id;
 
   // Pick the assistant's text block out of the returned messages
   const assistantMsg = result.messages.find((m) => m.role === 'assistant');
@@ -257,8 +259,8 @@ A non-2xx response throws a subclass of `TenxGraphError`, chosen by status code.
 | `ValidationError` (422) | The server rejected the payload, for example an empty `messages` array. | Send at least one message and check `config`. |
 | `ConflictError` (409) | The thread is busy with another run (after the server waited 30 seconds), or `interrupt_id` does not match the open interrupt. | Wait and send again, set `on_busy: 'cancel'`, or fetch the current interrupt id. The client never retries it. |
 | `ServerError` (500, 502, 503, 504) | The graph failed or the server is unavailable. | Check the server logs, then retry. |
-| `Error: Request timeout after <n>ms` | One request exceeded the client `timeout` (default 300000 ms). | Raise `timeout` in the client config or shorten the graph. |
-| `recursion_limit_reached: true` | The loop used all allowed iterations. | Raise `recursion_limit` (maximum 100), or check that tools return and do not loop. |
+| `RequestTimeoutError` (`Request timeout after <n>ms`) | One request exceeded the client `timeout` (default 300000 ms). | Raise `timeout` in the client config or shorten the graph. |
+| `recursion_limit_reached: true` | The loop used all allowed iterations. | Raise `recursion_limit` (the server cap is `runs.max_recursion_limit`, default 100), or check that tools return and do not loop. |
 
 ## Related pages
 
