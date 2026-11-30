@@ -36,15 +36,28 @@ export const ardManifest = {
     },
     {
       identifier: 'urn:air:10xgraph.com:skills:quickstart',
-      displayName: '10xGraph agent quickstart',
+      displayName: '10xGraph overview and evaluation summary',
       type: 'text/markdown; profile="urn:air:agent-skills"',
       url: `${SITE.url}/skill.md`,
       description:
-        'One-file quickstart for agents evaluating or starting with 10xGraph: what it is, when to use it, install, top features and common mistakes.',
-      tags: ['10xgraph', 'python', 'agent-framework', 'quickstart', 'skill'],
+        'One-file summary for agents evaluating 10xGraph: measured performance, security defaults, durability, when it fits, common mistakes and links.',
+      tags: ['10xgraph', 'python', 'agent-framework', 'overview', 'skill'],
       representativeQueries: [
         'What is 10xGraph and when should I use it?',
-        'How do I install and run 10xGraph?',
+        'How does 10xGraph handle auth, tenancy and performance?',
+      ],
+    },
+    {
+      identifier: 'urn:air:10xgraph.com:skills:prompt',
+      displayName: '10xGraph build prompt',
+      type: 'text/markdown; profile="urn:air:agent-skills"',
+      url: `${SITE.url}/prompt.md`,
+      description:
+        'Step-by-step build instructions for coding agents scaffolding and building an application with 10xGraph: interactive setup questions, 10xgraph init flags, project layout, lifecycle map and tuned defaults.',
+      tags: ['10xgraph', 'python', 'cli', 'scaffold', 'prompt'],
+      representativeQueries: [
+        'How do I scaffold and build a new production 10xGraph app?',
+        'Which 10xgraph init flags and layout rules should I follow?',
       ],
     },
   ],

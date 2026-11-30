@@ -57,7 +57,7 @@ app = ReactAgent(
 }
 ```
 
-Then run `10xgraph dev` locally, or `10xgraph build --docker-compose --k8s` for deployment files. From those two files you get:
+Then run `10xgraph dev` locally, or `10xgraph build --docker-compose` (or `--k8s`) for deployment files. From those two files you get:
 
 | You get | Details |
 |---|---|
@@ -180,11 +180,11 @@ Today:
 
 <Steps>
 
-1. Scaffold the project: `10xgraph init --mode full`.
+1. Scaffold the project: `10xgraph init --mode full --storage postgres`.
 2. Implement `auth/agent_auth.py`, or set `"auth": "jwt"` and a 32-byte `JWT_SECRET_KEY`.
 3. Compile with `PgCheckpointer` and set `REDIS_URL`.
 4. Set `MODE=production`, `ORIGINS` and `ALLOWED_HOST`, then run `10xgraph audit`.
-5. Generate deployment files with `10xgraph build --docker-compose --k8s` and deploy.
+5. Generate deployment files with `10xgraph build --docker-compose` (or `10xgraph build --k8s`) and deploy.
 
 </Steps>
 

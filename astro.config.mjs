@@ -11,6 +11,7 @@ import {
 import { codeFrame } from './src/lib/code-frame.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Old docs URLs moved in the October 2026 restructure. Static output writes a redirect page at each
 // old path (meta refresh plus canonical), which works on GitHub Pages.
@@ -63,8 +64,8 @@ const postBuild = {
   name: 'post-build-seo',
   hooks: {
     'astro:build:done': ({ dir }) => {
-      const out = dir.pathname;
-      const pages = walk(out).filter((f) => f.endsWith('.html') && !f.includes('/pagefind/'));
+      const out = fileURLToPath(dir);
+      const pages = walk(out).filter((f) => f.endsWith('.html') && !/[\\/]pagefind[\\/]/.test(f));
       for (const f of pages) {
         const html = readFileSync(f, 'utf8');
         const labelled = html.replace(/<th([^>]*)><\/th>/g, '<th$1><span class="sr-only">Item</span></th>');
@@ -72,7 +73,7 @@ const postBuild = {
       }
       const noindex = pages
         .filter((f) => /<meta name="robots" content="noindex"/.test(readFileSync(f, 'utf8')))
-        .map((f) => `${SITE_URL}/${relative(out, f).replace(/\.html$/, '').replace(/(^|\/)index$/, '')}`.replace(/\/$/, ''));
+        .map((f) => `${SITE_URL}/${relative(out, f).replaceAll('\\', '/').replace(/\.html$/, '').replace(/(^|\/)index$/, '')}`.replace(/\/$/, ''));
       for (const f of readdirSync(out).filter((n) => /^sitemap-\d+\.xml$/.test(n))) {
         const path = join(out, f);
         const xml = readFileSync(path, 'utf8').replace(/<url><loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (m, loc) => (noindex.includes(loc) ? '' : m));

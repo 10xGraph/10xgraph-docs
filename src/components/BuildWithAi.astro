@@ -1,0 +1,74 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const promptText =
+  'Fetch https://10xgraph.com/prompt.md and follow it to build this with 10xGraph:\n<describe your app here>';
+---
+<div class:list={['build-ai', { 'build-ai-compact': compact }]} data-pagefind-ignore>
+  <div class="build-ai-row">
+    <button class="build-ai-btn" type="button" data-build-prompt={promptText} aria-label="Build with AI: copy starter prompt">
+      <span class="build-ai-label">Build with AI</span>
+      <span class="build-ai-badge">
+        <svg class="build-ai-icon build-ai-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="6" width="8" height="8" rx="1.5" />
+          <path d="M4 10H3.5A1.5 1.5 0 0 1 2 8.5v-5A1.5 1.5 0 0 1 3.5 2h5A1.5 1.5 0 0 1 10 3.5V4" />
+        </svg>
+        <svg class="build-ai-icon build-ai-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5L6.5 11.5L13 5" />
+        </svg>
+        <span class="build-ai-status" aria-live="polite">Copy prompt</span>
+      </span>
+    </button>
+    <p class="build-ai-note">
+      Paste into Claude Code, Codex or Copilot. <a href="/prompt.md">View prompt.md</a>
+    </p>
+  </div>
+  <pre class="build-ai-code" tabindex="0"><code>{promptText}</code></pre>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-build-prompt]').forEach((btn) => {
+    const status = btn.querySelector<HTMLElement>('.build-ai-status');
+    const code = btn.closest('.build-ai')?.querySelector<HTMLElement>('.build-ai-code code');
+    const resetText = status?.textContent ?? 'Copy prompt';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    function notify(msg: string) {
+      if (!status) return;
+      status.textContent = msg;
+      btn.setAttribute('data-copied', msg === 'Copied' ? 'true' : 'false');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        status.textContent = resetText;
+        btn.removeAttribute('data-copied');
+      }, 1800);
+    }
+
+    function selectFallback() {
+      if (code && window.getSelection) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      notify('Selected');
+    }
+
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.buildPrompt ?? '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          notify('Copied');
+          return;
+        }
+      } catch {
+        // Fall through to selection fallback.
+      }
+      selectFallback();
+    });
+  });
+</script>

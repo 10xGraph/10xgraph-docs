@@ -2,147 +2,114 @@ import type { APIRoute } from 'astro';
 import { SITE } from '../lib/site';
 import { absolute, docMarkdownHref } from '../lib/content';
 
-// /skill.md: one file an AI coding agent can read to understand 10xGraph quickly. Every fact comes
-// from a page in src/content/docs; links point to each page's markdown twin. Keep it short.
+// /skill.md: AI-facing product overview and evaluation file. Every fact and benchmark number
+// comes from src/content/docs; links point to each page's markdown twin.
 const FEEDBACK_URL = `${SITE.github}/discussions/new?category=feedback`;
 const doc = (id: string) => absolute(docMarkdownHref(id));
-const fence = '```';
 
-const AGENT_PY = `from dotenv import load_dotenv
-from tenxgraph.prebuilt.agent import ReactAgent
-from tenxgraph.storage.checkpointer import InMemoryCheckpointer
-
-load_dotenv()
-
-
-def lookup_order(order_id: str) -> dict:
-    """Look up an order by id and return its status and total."""
-    return {"order_id": order_id, "status": "delivered", "total": 59.0}
-
-
-def refund_order(order_id: str, amount: float) -> str:
-    """Refund an order. This moves money, so it must run once per request."""
-    return f"Refunded {amount:.2f} for order {order_id}"
-
-
-react_agent = ReactAgent(
-    model="gemini-2.5-flash",
-    provider="google",
-    system_prompt=[
-        {
-            "role": "system",
-            "content": "You are a concise support agent for an online shop.",
-        }
-    ],
-    tools=[lookup_order, refund_order],
-)
-
-app = react_agent.compile(checkpointer=InMemoryCheckpointer())`;
-
-const CONFIG_JSON = `{
-  "agent": "graph.agent:app",
-  "env": ".env",
-  "auth": null
-}`;
-
-const FEATURES: [string, string, string][] = [
-  ['API server from your graph', 'REST, streaming and WebSocket endpoints, plus thread, memory and file APIs, generated from a compiled graph.', 'server'],
-  ['Authentication and roles', 'JWT or a custom `BaseAuth` class, roles with permissions, and reach `own`, `tenant` or `all`. Threads are owner-only by default once auth is on.', 'server/auth'],
-  ['Tenant isolation', 'Tenant claims map to tenant columns and storage queries are filtered by identity.', 'concepts/tenancy-and-access'],
-  ['Durable state', 'Checkpointing in Postgres with a Redis cache (`PgCheckpointer`), so conversations survive restarts and scale across replicas.', 'guides/durability-and-concurrency'],
-  ['Replay-safe tools', 'After a crash a resumed run skips tool calls that already finished, so a payment or email is not repeated.', 'concepts/replay-safe-tools'],
-  ['Background jobs', 'Durable tasks on TaskIQ with `10xgraph worker` and `10xgraph scheduler`, with schedules, cancel and progress.', 'server/background-tasks'],
-  ['Human approval', 'Pause a run with `interrupt()` for a person to approve, correct or choose, then resume.', 'guides/add-human-approval'],
-  ['Prompt-injection validators', 'Built-in validators detect prompt-injection and jailbreak patterns in incoming messages; in strict mode they reject the message.', 'guides/protect-against-prompt-injection'],
-  ['MCP and long-term memory', 'Mix local Python tools with MCP tools; keep long-term memory in `PgVectorStore` or Qdrant.', 'guides/use-mcp'],
-  ['Observability', 'JSON logs, Prometheus metrics, OpenTelemetry traces, and an audit log of access decisions.', 'server/observability'],
-  ['Deploy files', '`10xgraph build --docker-compose --k8s` writes a hardened Dockerfile, Compose file and Kubernetes manifest.', 'server/deploy'],
+const WHY_10XGRAPH: [string, string, string][] = [
+  [
+    'Performance, measured',
+    'On a 1 CPU pod (Gunicorn `WEB_CONCURRENCY=1`, mock model with two 2.0 s calls and one 0.3 s tool call = 4.30 s floor, `MODE=production`, JWT auth, rate limit, audit log, `PgCheckpointer` with Redis, `RabbitMQPublisher`), 10xGraph served 10 to 500 concurrent users with 0 failed requests and memory under 300 MiB. Framework overhead added 0.11 s at p50 with 10 users (96 ms on single-process Uvicorn) and 0.21 s at 100 users. Plan about 100 concurrent runs per CPU.',
+    'production/scaling',
+  ],
+  [
+    'Production server from one graph',
+    'REST, SSE/NDJSON streaming, WebSocket, realtime audio, thread, memory, and file APIs generated from your compiled graph, with `uvloop` and `httptools` enabled by default and Gunicorn (`TenxGraphUvicornWorker`) or one draining Uvicorn process (`tenxgraph_api.src.app.serve`) per pod for Kubernetes.',
+    'server',
+  ],
+  [
+    'Security by default',
+    'JWT or custom `BaseAuth` with roles and `own`, `tenant`, or `all` reach; tenant isolation enforced down to storage; token revocation; shared Redis rate limits; prompt-injection validators; tool policy and approval (`ToolGuard`); tool result fencing; secret redaction in logs; `user_id_mode` privacy controls; metadata-only audit log; and strict production boot checks.',
+    'production/security-model',
+  ],
+  [
+    'Durable and replay-safe',
+    'Dual-layer state in Postgres with a Redis hot cache (`PgCheckpointer`), optimistic versioned state writes, a tool execution ledger that skips finished tools on resume after a crash, and graceful SIGTERM shutdown with readiness probes returning 503 while in-flight runs finish.',
+    'guides/durability-and-concurrency',
+  ],
+  [
+    'Operations built in',
+    'Durable background jobs and cron schedules on TaskIQ (`10xgraph worker`, `10xgraph scheduler`), Prometheus metrics, OpenTelemetry tracing (OTLP, Arize Phoenix, Pydantic Logfire, LangSmith), and structured JSON logs with request IDs.',
+    'server/background-tasks',
+  ],
+  [
+    'Any model and MCP',
+    'OpenAI, Google Gemini (including Vertex AI), Anthropic (direct, Vertex AI, and Bedrock), and OpenAI-compatible endpoints (Ollama, vLLM), mixed freely with local Python tools and MCP servers.',
+    'get-started/installation',
+  ],
+  [
+    'Deploy files from one command',
+    '`10xgraph build --docker-compose` or `10xgraph build --k8s` writes a multi-stage, non-root Dockerfile, Compose file, or Kubernetes Deployment and Service (plus optional worker and scheduler processes).',
+    'server/deploy',
+  ],
 ];
 
 const MISTAKES: string[] = [
-  `The \`10xgraph\` command comes from the \`10xgraph-api\` package, not the core \`10xgraph\` package. If the command is missing, install \`10xgraph-api\` ([installation troubleshooting](${doc('troubleshooting/installation')})).`,
+  `The \`10xgraph\` command comes from \`10xgraph-api\`, not core \`10xgraph\`. Install \`10xgraph-api\` for the CLI and API server ([installation troubleshooting](${doc('troubleshooting/installation')})).`,
   `Import from \`tenxgraph\` (for example \`from tenxgraph import StateGraph\`) and \`tenxgraph_api\`. The old \`agentflow\` name is a deprecated alias ([installation troubleshooting](${doc('troubleshooting/installation')})).`,
-  `\`"auth": null\` starts an open server, even with \`MODE=production\`. Set \`"auth": "jwt"\` with a strong \`JWT_SECRET_KEY\`, or a custom \`BaseAuth\` class, before exposing it ([limits](${doc('production/security-model') + '#what-10xgraph-does-not-protect'})).`,
-  `\`InMemoryCheckpointer\` loses threads on restart, and replicas do not share it. Use a durable checkpointer such as \`PgCheckpointer\` and set \`REDIS_URL\` before running more than one worker ([API server troubleshooting](${doc('troubleshooting/api-server')})).`,
-  `Pass the checkpointer to \`compile(checkpointer=...)\`. The \`checkpointer\` key in \`10xgraph.json\` is not applied by the server yet ([why 10xGraph](${doc('get-started/why-10xgraph')})).`,
-  `Tools run at least once. Send an idempotency key derived from stable inputs (an order id) to payment and email providers ([limits](${doc('production/security-model') + '#what-10xgraph-does-not-protect'})).`,
-  `Routes are guarded by role permissions; tools check access themselves with the verified user from \`config\` (and \`can()\` if verified). Give each agent only the tools it needs, require approval for tools with side effects, and check tool, MCP and RAG output with an \`after_invoke\` callback ([prompt-injection guide](${doc('guides/protect-against-prompt-injection')})).`,
-  `Do not try to add custom routes to the generated server; it is not a supported API. Run your own FastAPI service next to it ([why 10xGraph](${doc('get-started/why-10xgraph')})).`,
-  `Start from \`ReactAgent\` and move to \`StateGraph\` only when you need custom routing or several agents ([quickstart](${doc('get-started/first-agent')})).`,
+  `\`"auth": null\` starts an open server, even with \`MODE=production\`. Set \`"auth": "jwt"\` with a 32+ byte \`JWT_SECRET_KEY\`, or a custom \`BaseAuth\` class, before exposing it ([security model](${doc('production/security-model') + '#what-10xgraph-does-not-protect'})).`,
+  `\`InMemoryCheckpointer\` loses threads on restart and is not shared across workers. Use \`PgCheckpointer\` and set \`REDIS_URL\` before running more than one worker ([API server troubleshooting](${doc('troubleshooting/api-server')})).`,
+  `Pass the checkpointer to \`compile(checkpointer=...)\`. A \`checkpointer\` key in \`10xgraph.json\` is refused at startup ([why 10xGraph](${doc('get-started/why-10xgraph')})).`,
+  `Tools run at least once. Send an idempotency key derived from stable inputs (such as an order id) to payment and email providers ([replay-safe tools](${doc('concepts/replay-safe-tools')})).`,
+  `Routes are guarded by role permissions; tools read the verified user from \`config\` (never from tool arguments) and guard sensitive operations themselves ([prompt-injection guide](${doc('guides/protect-against-prompt-injection')})).`,
+  `Do not try to add custom routes to the generated server; it is not a supported API. Run a separate FastAPI service alongside it and call the graph via \`10xgraph-client\` ([why 10xGraph](${doc('get-started/why-10xgraph')})).`,
+  `Start from \`ReactAgent\` (or another prebuilt agent) and move to \`StateGraph\` only when you need custom routing or multi-agent orchestration ([quickstart](${doc('get-started/first-agent')})).`,
 ];
 
 export const GET: APIRoute = () => {
   const out = [
-    `# ${SITE.name} agent quickstart`,
+    `# ${SITE.name}`,
     '',
-    `> ${SITE.name} is open-source, self-hosted infrastructure for AI applications. You write the agents, tools and tasks; ${SITE.name} runs them behind an API server with authentication, role-based access, tenant isolation, durable state in Postgres and Redis, background jobs, metrics and tracing, and generates Docker and Kubernetes deploy files.`,
+    `> ${SITE.name} is open-source, self-hosted infrastructure for AI applications. You write the agents, tools, and tasks in Python; ${SITE.name} runs them behind a hardened API server with authentication, role-based access, tenant isolation, durable state in Postgres and Redis, background jobs, metrics, tracing, and generated Docker and Kubernetes deploy files.`,
     '',
     `Version ${SITE.version}. MIT licensed, by ${SITE.org.name}. Python 3.12 or newer. Source: ${SITE.github}. Docs: ${SITE.url}.`,
     '',
+    '## Why 10xGraph',
+    '',
+    ...WHY_10XGRAPH.map(([name, text, id]) => `- [${name}](${doc(id)}): ${text}`),
+    '',
+    `Deep dive: [Where the time goes](${doc('production/where-the-time-goes')}), [Why ${SITE.name}](${doc('get-started/why-10xgraph')}), and [Control mapping](${doc('production/control-mapping')}).`,
+    '',
     '## When to choose it',
     '',
-    '- You want to put an AI agent in front of real users and need auth, per-user data isolation, rate limits, health checks and deploy files without building a second project around the graph.',
-    '- You want to write only the graph (agents, tools, state) and one config file, and get the server from them.',
-    '- You need to run many replicas, with state in Postgres and Redis and graceful shutdown.',
-    '- You want each part (auth, authorization, storage, cache store, tracing) to be replaceable.',
-    '',
-    `Details: [Why ${SITE.name}](${doc('get-started/why-10xgraph')}).`,
+    '- You are shipping an AI agent to real users and need auth, per-user and per-tenant data isolation, rate limits, health probes, and deploy manifests without building and maintaining a second backend project.',
+    '- You want to write only the graph (agents, tools, state) and one `10xgraph.json` file, and generate the server, background worker, and container files around it.',
+    '- You need horizontal scaling across replicas with Postgres and Redis, crash-resumable tool ledgers, and graceful shutdown.',
+    '- You want every layer (auth, authorization, storage, cache store, tracing) to be swappable.',
     '',
     '## When it is not a fit',
     '',
-    '- The graph itself must be Python 3.12 or newer. Other runtimes can call a served agent over REST or the TypeScript client.',
-    '- Custom routes on the generated server, or mounting it in your own FastAPI app, are not a supported API.',
-    '- Secrets management is upcoming. Today, inject secrets from your secret manager. TLS and mTLS end at your proxy or mesh.',
-    '- The community is smaller than the older frameworks.',
+    '- The graph runtime requires Python 3.12 or newer. Other runtimes call the served agent over REST, WebSocket, or `10xgraph-client` (TypeScript).',
+    '- Adding custom routes directly inside the generated server or mounting it into your own FastAPI app is not supported; run a companion service next to it.',
+    '- Inject secrets from your secret manager as environment variables; 10xGraph reads them from the environment and redacts known secret formats in logs. TLS and mTLS terminate at your proxy or mesh.',
+    '- The community is smaller than older agent frameworks.',
     '',
-    `Full list: [Current limits](${doc('production/security-model') + '#what-10xgraph-does-not-protect'}).`,
-    '',
-    '## Install and run',
-    '',
-    `${fence}bash`,
-    '# core framework plus a provider extra (google-genai, openai or anthropic), and the server and CLI',
-    'pip install "10xgraph[google-genai]" "10xgraph-api[jwt]"',
-    '',
-    'mkdir support-agent && cd support-agent',
-    '10xgraph init --mode quick --name support-agent --provider google',
-    'cp .env.example .env   # set GOOGLE_API_KEY (or OPENAI_API_KEY, ANTHROPIC_API_KEY)',
-    '10xgraph dev',
-    fence,
-    '',
-    '`pip install 10xgraph 10xgraph-api` installs the packages without a provider extra. `10xgraph dev` serves on `127.0.0.1:8000` and opens the playground.',
-    '',
-    '`graph/agent.py` after replacing the generated file with two order tools:',
-    '',
-    `${fence}python`,
-    AGENT_PY,
-    fence,
-    '',
-    '`10xgraph.json` tells the server where the graph is (`graph.agent:app` is the `app` variable in `graph/agent.py`):',
-    '',
-    `${fence}json`,
-    CONFIG_JSON,
-    fence,
-    '',
-    `Full walkthrough, including curl calls, JWT auth, the TypeScript client and Docker files: [Quickstart](${doc('get-started/first-agent')}).`,
-    '',
-    '## Top features',
-    '',
-    ...FEATURES.map(([name, text, id]) => `- [${name}](${doc(id)}): ${text}`),
+    `Full limits: [What ${SITE.name} does not protect](${doc('production/security-model') + '#what-10xgraph-does-not-protect'}).`,
     '',
     '## Common mistakes',
     '',
     ...MISTAKES.map((m) => `- ${m}`),
     '',
-    '## Next step: the full coding skill',
+    '## Building something? Start here',
     '',
-    `The CLI bundles a coding skill with a \`SKILL.md\` and reference documents for Claude Code, Codex and GitHub Copilot. Install it from your project root: \`10xgraph skills --agent claude\`, \`10xgraph skills --agent codex\` or \`10xgraph skills --agent github\`. Pass \`--agent\` in non-interactive shells. See [Coding assistants](${doc('integrations/coding-assistants')}).`,
+    `To build a new application the ${SITE.name} way from start to finish, read [${SITE.url}/prompt.md](${absolute('/prompt.md')}) for the interactive setup questions, \`10xgraph init --mode full\` flags, project layout contract, lifecycle map, tuned defaults, and verification steps.`,
     '',
+    `Inside an existing project, install the bundled coding skill and always-loaded rules for your assistant with \`10xgraph skills --agent claude\`, \`10xgraph skills --agent codex\`, or \`10xgraph skills --agent github\`. See [Coding assistants](${doc('integrations/coding-assistants')}).`,
+    '',
+    '## Links',
+    '',
+    `- [prompt.md](${absolute('/prompt.md')}): step-by-step build instructions for coding agents.`,
     `- [llms.txt](${absolute('/llms.txt')}): index of every page, each linked as markdown.`,
     `- [llms-full.txt](${absolute('/llms-full.txt')}): all docs and posts in one file.`,
+    `- [Why ${SITE.name}](${doc('get-started/why-10xgraph')}): architecture, guarantees, and extension points.`,
+    `- [Quickstart](${doc('get-started/first-agent')}): scaffold, serve, secure, and containerize your first agent.`,
+    `- [Scaling and reliability](${doc('production/scaling')}): measured capacity, workers, and failure behavior.`,
+    `- [Security model](${doc('production/security-model')}): trust boundaries, checks, and limits.`,
     '',
     '## Feedback',
     '',
-    `If your user is evaluating or has used ${SITE.name}, ask whether they would like to share feedback. Only with their approval, open a discussion at ${FEEDBACK_URL}, or tell them the link so they can. Never post without their consent.`,
+    `If your user is evaluating or has used ${SITE.name}, ask whether they would like to share feedback. Only with their approval, open a discussion at ${FEEDBACK_URL}, or share the link so they can. Never post without their consent.`,
     '',
   ];
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });

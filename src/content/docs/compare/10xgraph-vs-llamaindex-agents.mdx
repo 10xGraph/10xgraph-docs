@@ -44,7 +44,7 @@ The first rows are where the two differ most. Orchestration and retrieval basics
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Not documented. The docs mention durable workflows without detail ([workflow server docs](https://developers.llamaindex.ai/python/llamaagents/llamactl/workflow-api/)) |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | Not documented |
 | Node and tool timeouts | `node_timeout` and `tool_timeout`, off until you set them | Not documented |
-| Docker Compose and Kubernetes manifests | `10xgraph build --docker-compose --k8s` writes `Dockerfile`, `docker-compose.yml`, `k8s.yaml` | Not documented |
+| Docker Compose and Kubernetes manifests | `10xgraph build --docker-compose` or `--k8s` writes `Dockerfile`, `docker-compose.yml`, or `k8s.yaml` | Not documented |
 | License | MIT, including API/CLI and client | `llama-index-core` is MIT ([PyPI](https://pypi.org/project/llama-index-core/)). LlamaParse is credit-priced with Free, Starter, Pro and Enterprise tiers ([pricing](https://www.llamaindex.ai/pricing)) |
 | TypeScript | Typed `10xgraph-client` for the 10xGraph API | LlamaIndex.TS, a separate MIT-licensed TypeScript framework ([repository](https://github.com/run-llama/LlamaIndexTS)), and React UI hooks in LlamaAgents ([overview](https://developers.llamaindex.ai/python/llamaagents/overview/)) |
 | Retrieval and indexing | Bring your own, exposed as a tool | The core of the framework: indexes, query engines, parsing ([PyPI](https://pypi.org/project/llama-index-core/)) |
@@ -134,9 +134,9 @@ app.invoke(
 
 ```bash
 pip install "10xgraph[google-genai,pg_checkpoint]" 10xgraph-api llama-index
-10xgraph init --yes --mode full --auth jwt
+10xgraph init --yes --mode full --auth jwt --storage postgres
 10xgraph dev --host 0.0.0.0 --port 8000 --no-open
-10xgraph build --docker-compose --k8s
+10xgraph build --docker-compose  # or --k8s separately
 ```
 
 You get REST and NDJSON streaming endpoints for invoke, stream and thread state, plus a WebSocket endpoint, with JWT checks and owner-only threads in front of them.
@@ -177,7 +177,7 @@ console.log(result.messages.at(-1)?.text());
 ## Weak spots of 10xGraph
 
 - Smaller community and fewer integrations.
-- Renamed from Agentflow, so the 10xGraph name has little search history yet.
+- Renamed from Agentflow, so the 10xGraph name has limited search history.
 - No built-in retrieval stack and no visual tooling. The playground is a test chat.
 - Code-first only, and Python 3.12 or newer.
 

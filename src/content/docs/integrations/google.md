@@ -241,7 +241,7 @@ manager = SummaryContextManager(
 
 The evaluation judge calls `call_llm` via `LLMCallerMixin`. Implicit caching on Gemini
 2.5+ fires automatically when the judge prompt prefix (rubric + instructions) is stable.
-Explicit cache support is not yet wired through `CriterionConfig`.
+Explicit cache support is not wired through `CriterionConfig`.
 
 ```python
 from tenxgraph.qa.evaluation import CriterionConfig, EvalConfig, CriteriaConfig

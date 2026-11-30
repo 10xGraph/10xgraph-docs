@@ -6,7 +6,7 @@ section: "Data and state"
 group: "Your databases"
 order: 60
 label: "Postgres and Redis"
-updated: "2026-11-28"
+updated: "2026-11-30"
 faq:
   - q: "Does PgCheckpointer work without Redis?"
     a: "No. The constructor raises a ValueError unless you pass redis_url, redis_pool or a redis client, and it raises an ImportError if the redis package is missing. Redis only holds a cache, so losing it does not lose data."
@@ -164,8 +164,10 @@ These figures are planning estimates for your own load tests, not measured limit
 | Resource | Rule of thumb |
 |---|---|
 | Postgres storage | Rows per thread grow with turns, but `state_history_limit` caps snapshots at 20 per thread by default. Messages are not pruned. |
-| Postgres connections | Pool size near `workers * concurrent_invokes_per_worker`, then adjust from observed queueing |
+| Postgres connections | `(pools per process * WEB_CONCURRENCY * replicas) + worker pools + headroom` stays below Postgres `max_connections` (asyncpg defaults to `min_size=10, max_size=10` per pool when omitted) |
 | Redis memory | One cached state document per active thread, expiring after `cache_ttl`. Multiply your typical serialized state size by active threads. |
+
+When you use both `PgCheckpointer` and `PgVectorStore`, each worker process creates two Postgres pools (and Kubernetes `--k8s` runs one process per replica instead of `WEB_CONCURRENCY`). With asyncpg's default `max_size=10`, 2 pools across 2 Gunicorn workers and 2 replicas can open up to 80 connections before counting background workers, migrations, or admin sessions. Set explicit `pool_config={"min_size": ..., "max_size": ...}` bounds so the maximum sum stays comfortably under Postgres `max_connections`.
 
 Watch p95 write latency and connection wait time rather than relying on a fixed instance size.
 

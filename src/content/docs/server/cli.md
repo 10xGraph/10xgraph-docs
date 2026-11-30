@@ -59,7 +59,7 @@ If any file init would write already exists, it asks before overwriting (default
 The scaffold generates a `10xgraph.json` configuration file, graph code, and optional evals and tests. Every question has a matching flag, and flags such as `--auth`, `--cache-store`, `--rate-limit` and `--token-revocation` override parts of the Full setup, so the same scaffold can be reproduced in CI or by coding agents without interaction:
 
 ```bash
-10xgraph init --name MyAgent --mode full --auth jwt --yes --non-interactive
+10xgraph init --name MyAgent --mode full --provider google --auth jwt --storage postgres --yes --non-interactive
 ```
 
 `--mode quick|full` picks the setup. `--template quick-start|production` still works as an alias of `--mode`.

@@ -6,6 +6,7 @@ import RunBar from '../components/docs/RunBar.astro';
 import NextEdges from '../components/docs/NextEdges.astro';
 import Faq from '../components/Faq.astro';
 import AiNote from '../components/AiNote.astro';
+import BuildWithAi from '../components/BuildWithAi.astro';
 import { SECTION_INFO, SITE } from '../lib/site';
 import { absolute, docHref, docMarkdownHref, faqJsonLd, formatDate, readingMinutes, type Doc } from '../lib/content';
 import '../styles/docs.css';
@@ -88,6 +89,7 @@ const jsonLd = [
           <li>v{SITE.version}</li>
           <li><a href={markdownHref} rel="alternate" type="text/markdown" title="This page as plain Markdown, for AI agents">Markdown</a></li>
         </ul>
+        {entry.id === 'index' && <BuildWithAi />}
       </header>
 
       <RunBar headings={headings} hasFaq={faq.length > 0} />

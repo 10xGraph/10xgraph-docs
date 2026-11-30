@@ -14,7 +14,7 @@ updated: "2026-11-25"
 
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `10xgraph init` | Scaffolds a project. It asks three questions: name, template and provider. |
+| 1 | `10xgraph init` | Scaffolds a project. It asks for the setup (Quick or Full), agent name and AI provider (Full also asks for storage, auth, background worker and extras). |
 | 2 | `10xgraph dev` | Starts the API server on `127.0.0.1:8000` and opens the playground in your browser. Chat with your agent and inspect threads and runs. No frontend to write. |
 | 3 | `10xgraph config` | Opens a browser editor for every server setting in `10xgraph.json`. |
 
