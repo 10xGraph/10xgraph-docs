@@ -66,6 +66,8 @@ export const isSectionIntro = (d: Doc) => {
 
 /** Docs in reading order without the section intros: what the docs map, pager and lists show. */
 export const readerDocs = (docs: Doc[]) => docs.filter((d) => !isSectionIntro(d));
+/** Runnable examples in the docs collection (the examples index page is not counted). */
+export const countExamples = (docs: Doc[]) => docs.filter((d) => d.id.startsWith('examples/') && !/\/index$/.test(d.id)).length;
 export const docMarkdownHref = (id: string) => `/docs/${id}.md`;
 export const postHref = (id: string) => `/blog/${id}`;
 export const postMarkdownHref = (id: string) => `/blog/${id}.md`;
