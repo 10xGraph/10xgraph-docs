@@ -20,6 +20,85 @@ LOG_FORMAT=json
 LOG_LEVEL=INFO
 ```
 
+### Log levels
+
+Core and the API follow one rule for levels.
+
+| Level | What it carries | Volume |
+|---|---|---|
+| `DEBUG` | Everything needed to follow a run: each step, node (with duration), route and why it was taken, interrupts, saves, state loads (cache, Postgres or new thread), LLM calls (start, end, duration, finish reason, tokens), tool calls (start, end, status), ToolGuard decisions, and per-request API lines (run request, thread lock, idempotency, RBAC decisions, WebSocket sessions, job enqueue, start and end). Message text, tool arguments and model output appear only here. | As much as useful |
+| `INFO` | Once per process or per run: the `Started:` summary and shutdown (API), setup lines with the settings in force (checkpointer, store, publishers; no URLs or credentials), `Graph run started` and `Graph run ended`, rare events (fallback model, crash recovery, stop), and refusals tied to limits (rate limit, request size, run and connection caps, busy thread). | About two lines per run |
+| `WARNING` | The framework fell back, retried, dropped or ignored something and went on, such as a model retry, an open Redis breaker or a publisher drop. Auth refusals while the [audit log](/docs/server/audit-log) is off. | Only when you should know |
+| `ERROR` | A run, request, job or save failed. A 5xx carries the traceback. | Real failures only |
+
+Handled 4xx errors log at `DEBUG`. Per-token and per-chunk lines are never logged; the chunk count goes in the run-end line.
+
+### One run at INFO and at DEBUG
+
+At `INFO`, a run writes two core lines. The examples use the core library's own text format (the server's text format differs; see `LOG_FORMAT`); ids are made up:
+
+```text
+[2026-11-30 10:12:01,402] INFO tenxgraph.graph [run=r_8f2 thread=t_41 node=-]: Graph run started: thread_id=t_41, streaming=False, input_messages=1
+[2026-11-30 10:12:03,118] INFO tenxgraph.graph [run=r_8f2 thread=t_41 node=-]: Graph run ended: thread_id=t_41, status=completed, steps=3, last_node=MAIN, duration=1.72s
+```
+
+`status` is `completed`, `interrupted`, `stopped`, `cancelled` or `failed`. At `DEBUG` the same run also shows the steps between them, with the message formats from the code:
+
+```text
+DEBUG tenxgraph.graph [run=r_8f2 thread=t_41 node=-]: Step 1 of 25: entering node 'MAIN'
+DEBUG tenxgraph.agent [run=r_8f2 thread=t_41 node=MAIN]: LLM call start: provider=openai, model=gpt-4o, messages=2, tools=1, stream=False
+DEBUG tenxgraph.agent [run=r_8f2 thread=t_41 node=MAIN]: LLM call ended: model=gpt-4o, duration=640ms, status=ok, finish_reason=tool_calls, ...
+DEBUG tenxgraph.graph [run=r_8f2 thread=t_41 node=MAIN]: Node 'MAIN' ended: status=ok, duration=0.652s
+DEBUG tenxgraph.graph [run=r_8f2 thread=t_41 node=-]: Route 'MAIN' -> 'TOOL': condition returned TOOL
+DEBUG tenxgraph.graph.tool_node [run=r_8f2 thread=t_41 node=TOOL]: Executing tool 'get_weather' with 1 arguments
+DEBUG tenxgraph.graph.tool_node [run=r_8f2 thread=t_41 node=TOOL]: Tool 'get_weather' ended: duration=12ms, status=ok
+```
+
+Every core record carries `run_id`, `thread_id`, `user_id` and `node`. The text format shows run, thread and node; the JSON format adds `user_id`.
+
+### Raise one area to DEBUG
+
+Every core logger lives under `tenxgraph`, so stdlib levels work per area. In your own code:
+
+```python
+import logging
+
+logging.getLogger("tenxgraph.checkpointer").setLevel(logging.DEBUG)
+```
+
+A child logger such as `tenxgraph.checkpointer.pg` follows its parent unless you set it. In the API server, `LOG_LEVEL` sets the level for the API loggers and for the core `tenxgraph` loggers together, so `LOG_LEVEL=DEBUG` shows core and API detail at once. The server's console handler is set to `LOG_LEVEL` too, so a single logger cannot go below it there; set `LOG_LEVEL=DEBUG` for the whole process, or raise one area in your own process as above.
+
+### Logger names
+
+| Logger | Covers |
+|---|---|
+| `tenxgraph.graph` | Run loop, routing, nodes, compile |
+| `tenxgraph.agent`, `tenxgraph.llm` | Agent and LLM calls, retries, fallback, rate limiter |
+| `tenxgraph.graph.tool_node` | Tool execution, ToolGuard, MCP calls |
+| `tenxgraph.state` | State load and merge, summaries |
+| `tenxgraph.checkpointer`, `.pg`, `.sqlite` | Checkpointers |
+| `tenxgraph.store`, `tenxgraph.store.pgvector` | Stores and PgVectorStore |
+| `tenxgraph.publisher`, `tenxgraph.trace_export` | Event publishers and trace export |
+| `tenxgraph.media` | Media storage, resolving and offload |
+| `tenxgraph.realtime` | Realtime sessions |
+| `tenxgraph.authz` | Permission checks in core |
+| `tenxgraph.prebuilt.*` | Prebuilt agents |
+| `10xgraph-api`, `tenxgraph_api` | API server, app lifecycle, auth, errors, rate limit, concurrency |
+| `tenxgraph_api.jobs` | Background jobs, workers and the scheduler |
+| `tenxgraph_api.media` | API media routes |
+| `tenxgraph_api.audit` | The audit log sink |
+
+### What each level shows about people
+
+- `DEBUG` shows content on purpose, so you can check a run: message text, tool arguments, model output, thread names and file names. Treat `DEBUG` logs as containing personal data.
+- `INFO`, `WARNING` and `ERROR` carry ids, types, counts and durations, not that content. One exception: a tool denied by policy logs a `WARNING` with the tool name, the policy reason and the user id.
+- Use `LOG_LEVEL=INFO` or higher in production and `DEBUG` only while you debug.
+- The user id does not depend on the level. It follows `observability.user_id_mode` (`raw`, `hash` or `mask`) in the `user_id` field of every JSON record, in the API auth `WARNING` lines and in the API `DEBUG` lines that name a user. Some core `DEBUG` lines put a user id in the message text (checkpointer thread lines, `Permission ... denied for user`); core does not know the API's mode, so those are raw. The core `INFO` run lines carry the thread id, not the user id.
+- Secrets are masked at every level unless `LOG_REDACT_SECRETS=false`.
+- The [audit log](/docs/server/audit-log) is separate and always keeps the real `user_id`.
+
+See [What the framework redacts, and what is yours](/docs/concepts/events-and-observability#what-the-framework-redacts-and-what-is-yours) for the full list.
+
 Ship stdout to storage you retain and protect (Docker or Kubernetes logging, Fluent Bit, Vector, a SIEM). 10xGraph does not store logs. For a record of who accessed or changed which data, turn on the [audit log](/docs/server/audit-log).
 
 To configure logging in your own process (outside the server), see [Logging and secret redaction](/docs/reference/python/runtime-utilities#logging-and-secret-redaction).
@@ -101,7 +180,7 @@ SENTRY_TRACES_SAMPLE_RATE=0.1
 SENTRY_PROFILES_SAMPLE_RATE=0.01
 ```
 
-When the API starts, Sentry initialization is best-effort: if the SDK is not installed or DSN is invalid, a warning is logged and the server continues. Only HTTP 5xx status codes are reported to Sentry; client errors (4xx) are not, preventing floods of validation error events. The error handlers log a 4xx as one WARNING line (method, path, status, error code) without a traceback, and a 5xx as ERROR with the traceback. Only ERROR logs become Sentry events; warnings and info lines stay breadcrumbs. Request bodies are never sent to Sentry (`max_request_body_size="never"`), nor are local variables or default PII. Log text, exception values and request URLs go through the same secret redaction as stdout (`before_breadcrumb` and `before_send`), and `user_id` follows `observability.user_id_mode`. `LOG_REDACT_SECRETS=false` turns the secret redaction off in Sentry too. Message text still reaches Sentry if you log it, so keep `LOG_LEVEL` at `INFO` or above.
+When the API starts, Sentry initialization is best-effort: if the SDK is not installed or DSN is invalid, a warning is logged and the server continues. Only HTTP 5xx status codes are reported to Sentry; client errors (4xx) are not, preventing floods of validation error events. The error handlers log a handled 4xx at DEBUG (method, path, status, error code) without a traceback, and a 5xx as ERROR with the traceback. Only ERROR logs become Sentry events; warnings and info lines stay breadcrumbs. Request bodies are never sent to Sentry (`max_request_body_size="never"`), nor are local variables or default PII. Log text, exception values and request URLs go through the same secret redaction as stdout (`before_breadcrumb` and `before_send`), and `user_id` follows `observability.user_id_mode`. `LOG_REDACT_SECRETS=false` turns the secret redaction off in Sentry too. Message text still reaches Sentry if you log it, so keep `LOG_LEVEL` at `INFO` or above.
 
 ## The observability API endpoint
 

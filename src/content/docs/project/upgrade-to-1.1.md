@@ -365,6 +365,15 @@ Changes to the worker and the scheduler. See [Run background tasks with a worker
 - **A warning for memory state with a remote broker.** The API and the worker log it at boot when
   `cache_store.type` or `worker.result_backend.type` is `memory` and the broker is not.
 
+- **Logging levels follow one rule; INFO is quieter.** Per-node, per-tool, per-load and
+  per-request lines moved from INFO to DEBUG. INFO now carries `Graph run started` and
+  `Graph run ended` (status, steps, last node, duration), setup lines, the API `Started:` summary,
+  shutdown and limit refusals. API run lines say `Invoke run ended` or `Stream run ended` with
+  status and duration at DEBUG, replacing "Graph execution completed successfully". If you grep
+  INFO logs for node, tool or request lines, set `LOG_LEVEL=DEBUG` (API) or raise the logger
+  (for example `logging.getLogger("tenxgraph.graph").setLevel(logging.DEBUG)`). See
+  [Logs](/docs/server/observability#logs).
+
 ---
 
 ## Deprecations
