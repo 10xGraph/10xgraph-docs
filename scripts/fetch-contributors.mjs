@@ -157,11 +157,10 @@ async function fetchPypiReleases(name) {
   const data = await res.json();
   return Object.entries(data.releases)
     .filter(([, files]) => files.length > 0)
-    .map(([version, files]) => ({
-      package: name,
-      version,
-      date: files.map((f) => f.upload_time_iso_8601).sort()[0].slice(0, 10),
-    }));
+    .map(([version, files]) => {
+      const time = files.map((f) => f.upload_time_iso_8601).sort()[0];
+      return {package: name, version, time, date: time.slice(0, 10)};
+    });
 }
 
 async function fetchNpmReleases(name) {
@@ -177,6 +176,7 @@ async function fetchNpmReleases(name) {
     .map((version) => ({
       package: name,
       version,
+      time: data.time[version],
       date: data.time[version].slice(0, 10),
     }));
 }
@@ -237,7 +237,7 @@ const releases = (
   await Promise.all([...PYPI_PACKAGES.map(fetchPypiReleases), ...NPM_PACKAGES.map(fetchNpmReleases)])
 )
   .flat()
-  .sort((a, b) => b.date.localeCompare(a.date) || a.package.localeCompare(b.package));
+  .sort((a, b) => b.time.localeCompare(a.time) || a.package.localeCompare(b.package));
 const year = new Date(now).getUTCFullYear();
 const latestDate = releases[0]?.date ?? null;
 
@@ -249,10 +249,18 @@ const stats = {
     year,
     thisYear: releases.filter((r) => r.date.startsWith(String(year))).length,
     total: releases.length,
-    // Several packages often ship on the same day; list them all.
-    latest: releases
-      .filter((r) => r.date === latestDate)
-      .map((r) => ({...r, label: PACKAGE_LABELS[r.package] ?? r.package})),
+    // Newest release of each package (core, API and CLI, TS client), newest first.
+    latest: [
+      ...releases
+        .reduce((seen, r) => {
+          const label = PACKAGE_LABELS[r.package] ?? r.package;
+          if (!seen.has(label)) {
+            seen.set(label, {package: r.package, version: r.version, date: r.date, label});
+          }
+          return seen;
+        }, new Map())
+        .values(),
+    ],
   },
 };
 
