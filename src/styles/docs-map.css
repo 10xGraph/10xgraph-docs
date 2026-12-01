@@ -5,7 +5,7 @@
 
 /* ---------- route lists (small screens, no JS, map failed) ---------- */
 .dm-paths { padding-block: clamp(32px, 6vw, 64px) 72px; max-width: 760px; }
-.dm-paths h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); margin: 8px 0 12px; }
+.dm-paths > h2:first-of-type { font-size: clamp(2.2rem, 7vw, 3.2rem); margin: 8px 0 12px; }
 .dm-paths .lede { margin: 0 0 36px; }
 .dm-route { margin: 0 0 40px; }
 .dm-route h2 { font-size: 1.5rem; margin: 0 0 6px; }

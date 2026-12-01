@@ -1,5 +1,6 @@
 ---
 title: "Graceful shutdown"
+seoTitle: "Graceful shutdown for agent servers"
 description: "Shut a graph down cleanly with aclose() and install_shutdown_signals, what happens to cut-off runs, and how the API server drains on SIGTERM."
 label: "Graceful shutdown"
 updated: "2026-11-26"

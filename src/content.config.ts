@@ -5,7 +5,7 @@ import { BLOG_KINDS, DOC_SECTIONS, type BlogKind } from './lib/site';
 
 // Descriptions double as meta descriptions and as the summaries in llms.txt, so their
 // length is enforced at build time (search engines show roughly 150-160 characters).
-const description = z.string().min(50).max(170);
+const description = z.string().min(50).max(160);
 
 // Optional FAQ, rendered at the end of the page and as FAQPage JSON-LD from the same text,
 // so the structured data always matches what readers see. Answers are plain text, 1-3 sentences.

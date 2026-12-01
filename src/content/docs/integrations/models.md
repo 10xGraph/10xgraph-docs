@@ -1,6 +1,6 @@
 ---
 title: Model providers
-seoTitle: "Model providers"
+seoTitle: "Model providers: OpenAI, Gemini, Anthropic"
 description: 10xGraph supports OpenAI, Google Gemini, and Anthropic Claude through a single Agent interface. Choose your model independently of your graph.
 section: Integrations
 group: Models

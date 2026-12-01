@@ -2,7 +2,7 @@
 slug: project/upgrade-to-1.1
 title: Upgrade from 1.0 to 1.1
 seoTitle: "Upgrade 10xGraph to 1.1: what changes"
-description: What a 10xgraph 1.0 and 10xgraph-api 1.0 user must know before moving to 1.1. Behavior changes first, then deprecations with their replacement, then new features.
+description: "What a 10xgraph 1.0 and 10xgraph-api 1.0 user must know before moving to 1.1: behavior changes first, then deprecations with replacements, then new features."
 section: Project
 order: 19
 label: Upgrade to 1.1

@@ -1,7 +1,7 @@
 ---
 title: Tenancy and access
 seoTitle: "Tenancy, roles and reach in 10xGraph"
-description: How 10xGraph turns a verified identity into roles, permissions and reach, maps tenant claims to tenant columns, filters data in storage, and what stays your job.
+description: How 10xGraph turns a verified identity into roles, permissions and reach, maps tenant claims to tenant columns, filters data in storage, and your part.
 section: Concepts
 group: "Platform"
 order: 180

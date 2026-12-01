@@ -1,7 +1,7 @@
 ---
 title: Run the API Server
 seoTitle: "Run the 10xGraph API server"
-description: "Start the 10xGraph development server with 10xgraph dev, and run it in production with the image from 10xgraph build (Gunicorn, or one Uvicorn process with --k8s)."
+description: "Start the 10xGraph dev server with 10xgraph dev, and run it in production with the image from 10xgraph build (Gunicorn, or one Uvicorn process with --k8s)."
 section: "API server"
 group: "Basics"
 order: 20

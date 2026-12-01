@@ -1,7 +1,7 @@
 ---
 title: How to use PgVectorStore
 seoTitle: "PgVectorStore: memory and RAG in Postgres"
-description: "Keep long-term memory and RAG in the same Postgres as your checkpointer with PgVectorStore: install, search strategies, settings, embedding fallback and table layout."
+description: "Keep long-term memory and RAG in the same Postgres as your checkpointer with PgVectorStore: install, search strategies, settings, embeddings, table layout."
 section: "Data and state"
 group: "Long-term memory"
 order: 40

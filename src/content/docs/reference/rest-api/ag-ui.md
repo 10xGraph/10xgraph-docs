@@ -1,6 +1,7 @@
 ---
 title: AG-UI endpoint
-description: "POST /v1/ag-ui runs a 10xGraph graph over the AG-UI protocol: the RunAgentInput request, the server-sent event stream, interrupts, client tools, auth and error codes."
+seoTitle: "AG-UI protocol endpoint for agent servers"
+description: "POST /v1/ag-ui runs a 10xGraph graph over the AG-UI protocol: the RunAgentInput request, server-sent event stream, interrupts, client tools, auth, errors."
 section: Reference
 group: "REST API"
 order: 330

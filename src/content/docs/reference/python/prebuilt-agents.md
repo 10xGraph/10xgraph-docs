@@ -1,5 +1,6 @@
 ---
 title: "Prebuilt agents"
+seoTitle: "Prebuilt agents reference for Python"
 description: "API reference for built-in agent patterns: ReactAgent, RAGAgent, PlanActReflectAgent, StructuredOutputAgent, SupervisorTeamAgent, SwarmAgent, and AudioAgent."
 order: 240
 group: "Python library"

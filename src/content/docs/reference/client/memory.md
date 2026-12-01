@@ -1,7 +1,7 @@
 ---
 title: Memory
 seoTitle: Memory store methods in the TypeScript client
-description: "Reference for memory store methods in the 10xGraph TypeScript client: store, search, retrieve, update and delete memories, with type filtering and vector similarity."
+description: "Reference for memory store methods in the 10xGraph TypeScript client: store, search, retrieve, update and delete memories, with type filter and similarity."
 section: Reference
 group: TypeScript client
 order: 530

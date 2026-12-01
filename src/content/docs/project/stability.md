@@ -1,7 +1,7 @@
 ---
 title: Stability and deprecation policy
 seoTitle: "10xGraph 1.0 stability and deprecation policy"
-description: What 10xGraph 1.0 commits to. The public API of the framework, the API server and the client does not break before 2.0, and anything removed is deprecated first.
+description: What 10xGraph 1.0 commits to. The public API of the framework, API server and client does not break before 2.0, and removals are deprecated first.
 section: Project
 order: 15
 label: Stability

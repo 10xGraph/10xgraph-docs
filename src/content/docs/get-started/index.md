@@ -1,7 +1,7 @@
 ---
 title: Get Started
 seoTitle: Get started with 10xGraph in Python
-description: "10xGraph is open-source, self-hosted infrastructure for AI applications. Install the library, build an agent, deploy the API server, and call it from TypeScript."
+description: "10xGraph is open-source, self-hosted infrastructure for AI applications. Install it, build an agent, deploy the API server and call it from TypeScript."
 section: "Get started"
 order: 20
 label: Get Started

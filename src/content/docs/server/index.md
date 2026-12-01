@@ -1,7 +1,7 @@
 ---
 title: API server overview
 seoTitle: "10xGraph API server"
-description: "The 10xGraph API server handles FastAPI endpoints for graph invocation, streaming, threading, memory, media, and observability with auth, rate limiting, and WebSocket."
+description: "The 10xGraph API server handles FastAPI endpoints for invocation, streaming, threads, memory, media and observability, with auth, rate limiting and WebSocket."
 section: "API server"
 order: 10
 label: Overview

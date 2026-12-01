@@ -1,5 +1,6 @@
 ---
 title: "Error handling"
+seoTitle: "Error handling in the TypeScript client"
 description: "Catch, classify, and recover from errors in the TypeScript client. Error classes, retrying transient failures, and streaming error events."
 section: "TypeScript client"
 group: "Features"

@@ -1,5 +1,6 @@
 ---
 title: Context management
+seoTitle: "Context window management for AI agents"
 description: Manage model context window by trimming or summarizing message history as conversations grow.
 section: Concepts
 order: 130

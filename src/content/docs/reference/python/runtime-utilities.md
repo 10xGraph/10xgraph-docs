@@ -1,5 +1,6 @@
 ---
 title: "Runtime utilities"
+seoTitle: "Python runtime utilities reference"
 description: "Shutdown, logging, async helpers, message conversion, tool metadata, and metrics instrumentation."
 order: 180
 group: "Python library"

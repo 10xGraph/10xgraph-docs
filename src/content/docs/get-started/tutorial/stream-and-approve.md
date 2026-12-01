@@ -1,5 +1,6 @@
 ---
 title: Stream and approve
+seoTitle: "Stream an agent and add human approval"
 description: "Stream an agent run in Python with astream(), pause it for human approval with interrupt(), then resume the same thread with a decision."
 order: 100
 group: "Tutorial"

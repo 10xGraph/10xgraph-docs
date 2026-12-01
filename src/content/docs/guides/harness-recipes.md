@@ -1,5 +1,6 @@
 ---
 title: "Harness recipes"
+seoTitle: "Harness recipes for long-running AI agents"
 description: "Four patterns for agents that run long and use many tools: tool search, large results in files, todo and notes state, and runs that resume from checkpoints."
 section: "Build agents"
 group: "Tools and MCP"

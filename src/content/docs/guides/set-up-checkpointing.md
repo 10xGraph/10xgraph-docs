@@ -1,6 +1,6 @@
 ---
 title: Set up checkpointing
-description: "Choose and configure a checkpointer for state persistence: InMemoryCheckpointer for development, SqliteCheckpointer for client agents, or PgCheckpointer for production."
+description: "Choose and configure a checkpointer for state persistence: InMemoryCheckpointer for development, SqliteCheckpointer for clients, PgCheckpointer for production."
 section: "Data and state"
 group: "Threads and state"
 order: 10
