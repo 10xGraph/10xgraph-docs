@@ -1,5 +1,6 @@
 ---
 title: Manage threads
+seoTitle: "Manage threads in the TypeScript client"
 description: List, inspect, update, and delete conversation threads and messages from the TypeScript client.
 section: "TypeScript client"
 group: "Basics"

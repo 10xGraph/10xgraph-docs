@@ -1,7 +1,7 @@
 ---
 title: Test before production
 seoTitle: "Test a 10xGraph agent before production"
-description: "A pre-launch ladder: unit tests, evals and audit as CI gates, a production-mode startup check, and curl smoke tests for auth (401), isolation (404) and rate limits (429)."
+description: "A pre-launch ladder: unit tests, evals and audit as CI gates, a production-mode startup check, and curl smoke tests for auth, isolation and rate limits."
 section: "Testing and evaluation"
 order: 15
 label: Before production

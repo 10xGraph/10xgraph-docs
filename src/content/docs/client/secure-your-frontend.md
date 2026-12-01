@@ -1,7 +1,7 @@
 ---
 title: Secure your frontend
 seoTitle: "Secure your frontend: browser auth for 10xGraph"
-description: "How a browser app talks to a production 10xGraph server without a secret: server-side proxy or short-lived user tokens, WebSocket auth, remote tools, error codes."
+description: "How a browser app talks to a production 10xGraph server without a secret: server-side proxy or short-lived user tokens, WebSocket auth, tools, error codes."
 section: "TypeScript client"
 group: "Basics"
 order: 15

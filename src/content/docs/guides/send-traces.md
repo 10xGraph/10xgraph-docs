@@ -1,5 +1,6 @@
 ---
 title: Send AI traces
+seoTitle: "Send AI agent traces to Phoenix or OTLP"
 description: Send 10xGraph graph, node, LLM and tool spans to an OTLP endpoint, Arize Phoenix, Pydantic Logfire or LangSmith, from Python or the API server.
 section: "Observability"
 group: "Tracing"

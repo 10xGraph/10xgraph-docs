@@ -1,5 +1,6 @@
 ---
 title: Errors and limits
+seoTitle: "Errors, limits and retries in graph runs"
 description: "Exception taxonomy, execution limits, retry behavior, and error recovery in graph execution."
 updated: "2026-11-25"
 order: 150

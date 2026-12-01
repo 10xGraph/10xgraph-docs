@@ -1,5 +1,6 @@
 ---
 title: Stream responses
+seoTitle: "Stream agent responses in TypeScript"
 description: Process agent responses token-by-token with client.stream() and client.wsStream().
 section: "TypeScript client"
 group: "Basics"

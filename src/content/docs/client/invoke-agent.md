@@ -1,5 +1,6 @@
 ---
 title: Invoke the agent
+seoTitle: "Invoke an agent with the TypeScript client"
 description: Call client.invoke() to send messages to your agent and get back responses with full control over threading, error handling, and response structure.
 section: TypeScript client
 group: Basics

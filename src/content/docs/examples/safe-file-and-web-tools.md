@@ -1,7 +1,7 @@
 ---
 title: File and web tools that stay in bounds
 seoTitle: "Safe file and web tools for agents"
-description: Give a support agent a read-only knowledge base with create_file_tools, a host-restricted fetch_url wrapper, and a MediaFetchPolicy for customer-supplied image URLs.
+description: Give a support agent a read-only knowledge base with create_file_tools, a host-restricted fetch_url wrapper, and a MediaFetchPolicy for image URLs.
 section: Examples
 group: Production
 order: 60

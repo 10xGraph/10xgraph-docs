@@ -1,7 +1,7 @@
 ---
 title: Testing and evaluation
 seoTitle: "Test and evaluate 10xGraph agents"
-description: "Build confidence in agent behavior: unit test graph logic with TestAgent and mocks, then evaluate response quality and tool use with criteria and LLM-as-judge scoring."
+description: "Build confidence in agent behavior: unit test graph logic with TestAgent and mocks, then evaluate response quality and tool use with criteria and LLM-as-judge."
 section: "Testing and evaluation"
 order: 10
 label: Overview

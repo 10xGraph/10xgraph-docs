@@ -1,7 +1,7 @@
 ---
 title: Cache store
 seoTitle: "10xGraph cache store: locks, limits, revocation"
-description: What the API server keeps in its cache store, when to use memory, Redis or a custom backend, what processes share, and how each feature behaves when the store fails.
+description: What the API server keeps in its cache store, when to use memory, Redis or a custom backend, what processes share, and how features behave if it fails.
 section: "Data and state"
 group: "Shared server state"
 order: 50

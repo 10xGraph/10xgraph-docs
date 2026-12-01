@@ -15,12 +15,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 const steps = (p: (typeof data.paths)[number]) =>
   p.steps.map((id) => title.get(id)!).map((n, i) => ({ n, i }));
 ---
-<BaseLayout title="Docs map" description="Every 10xGraph docs page as one interactive graph, with guided routes for your first agent, going to production and security.">
+<BaseLayout title="10xGraph docs map: all pages by section" description="Every 10xGraph docs page as one interactive graph, with guided routes for your first agent, going to production and security.">
   <div class="docs-map">
     <!-- Small screens and no-JS: the guided routes as plain lists of links. -->
     <section class="dm-paths wrap" aria-labelledby="dm-paths-h">
       <p class="eyebrow">Docs map</p>
-      <h1 id="dm-paths-h">Find your path</h1>
+      <h2 id="dm-paths-h">Find your path</h2>
       <p class="lede">Pick a route and read the pages in order. Each step is a normal docs page.</p>
       <p class="dm-fallback-note" id="dm-fallback-note" role="alert" hidden></p>
       {routes.map((p) => (

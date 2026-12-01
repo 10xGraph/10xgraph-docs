@@ -1,5 +1,6 @@
 ---
 title: Use custom state
+seoTitle: "Custom agent state and reducers in Python"
 description: "Extend AgentState with application-specific fields and understand state reducers for controlled field updates."
 section: "Build agents"
 group: "Agents and graphs"

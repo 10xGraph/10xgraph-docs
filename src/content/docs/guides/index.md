@@ -1,6 +1,6 @@
 ---
 title: "Build agents"
-description: "Task-oriented guides for building, deploying and monitoring production agents. Step-by-step instructions, complete code examples and best practices for real applications."
+description: "Task-oriented guides for building, deploying and monitoring production agents. Step-by-step instructions, complete code examples and best practices."
 label: "Build agents"
 section: "Build agents"
 order: 10

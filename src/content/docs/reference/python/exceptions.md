@@ -1,5 +1,6 @@
 ---
 title: "Exceptions"
+seoTitle: "Python exceptions reference for agent graphs"
 description: "Exception hierarchy for graph execution, storage, timeouts, and media validation errors."
 order: 120
 group: "Python library"

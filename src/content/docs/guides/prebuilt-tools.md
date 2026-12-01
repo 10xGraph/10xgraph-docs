@@ -1,5 +1,6 @@
 ---
 title: Use prebuilt tools
+seoTitle: "Prebuilt tools for Python AI agents"
 description: Handoff and memory tools, and the deprecated calculator, fetch, search and file tools.
 section: "Build agents"
 group: "Tools and MCP"

@@ -1,5 +1,6 @@
 ---
 title: Call from your app
+seoTitle: "Call your agent server from a TypeScript app"
 description: "Call your running 10xGraph agent server from a TypeScript app with 10xgraph-client: invoke, stream, keep a thread and send an auth token."
 group: "Tutorial"
 section: "Get started"

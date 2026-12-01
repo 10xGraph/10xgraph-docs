@@ -1,5 +1,6 @@
 ---
 title: Observability
+seoTitle: "Agent server logging, metrics and tracing"
 description: "Set up structured logging, metrics collection, error tracking with Sentry, and inspect runs via the observability API."
 section: "Observability"
 order: 10

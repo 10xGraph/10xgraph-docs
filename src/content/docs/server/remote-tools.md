@@ -1,5 +1,6 @@
 ---
 title: "Remote tools"
+seoTitle: "Configure client-executed tools on the server"
 description: "Configure client-executed tools on the server: define them in 10xgraph.json, attach them to graph nodes, and let clients run them."
 order: 100
 group: "Interfaces"

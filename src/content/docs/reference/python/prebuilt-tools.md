@@ -1,5 +1,6 @@
 ---
 title: "Prebuilt tools"
+seoTitle: "Prebuilt tools reference for Python"
 description: "Reference for 10xGraph prebuilt tools: web fetch, file operations, web and semantic search, safe calculator, and long-term memory tools."
 order: 250
 group: "Python library"

@@ -1,7 +1,7 @@
 ---
 title: A payment tool that cannot charge twice
 seoTitle: "Replay-safe payment tool with approval"
-description: A charge_card tool that asks for approval with interrupt(), sends an idempotency key, and relies on the checkpointer tool ledger so a resumed run never charges twice.
+description: A charge_card tool that asks for approval with interrupt(), sends an idempotency key and uses the checkpointer ledger, so a resumed run never charges twice.
 section: Examples
 group: Production
 order: 30
