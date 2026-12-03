@@ -483,6 +483,7 @@ Read before you write the frontend code:
 1. Look in the docs index (https://10xgraph.com/llms.txt) for the 10xGraph way.
 2. If there is none, tell the user before you write anything.
 3. Then write the simplest code inside the layout above. Never patch the framework from the app, and never invent a framework-level workaround.
+4. For what the framework handles and what your app must handle (auth on, secrets, CORS, TLS, tool policy, idempotency), read https://10xgraph.com/docs/production/shared-responsibility.md.
 
 ---
 

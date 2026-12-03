@@ -10,6 +10,8 @@ updated: "2026-11-30"
 
 Most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are built in: authentication with role-based access checked on every route, owner and tenant scoping in storage, a metadata-only audit log, rate limits, strict input rules, production boot checks, delete endpoints that also remove a thread's files, memory expiry, and a hardened image and Kubernetes manifest. The Full setup turns the main ones on. You host 10xGraph yourself, so your data stays in your infrastructure, and the server and libraries send nothing to 10xScale. Your organization brings the rest: policies, processes and the environment you run it in.
 
+For the line between what 10xGraph enforces and what you own, see [Shared responsibility](/docs/production/shared-responsibility).
+
 **In the 35 SOC 2 and ISO 27001 rows below, 21 are built in, 11 are partly built in and 3 stay with you. In the 8 GDPR rows, 3 are built in, 4 are partly built in and 1 stays with you.**
 
 Each row names the feature, its default and what you own. Your auditor examines your organization and your deployment and decides what evidence is enough.

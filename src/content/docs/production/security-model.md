@@ -95,6 +95,8 @@ Run trace (`GET /v1/observability/{thread_id}`) is a development tool and record
 
 ## What you must still do
 
+For the full boundary between what 10xGraph enforces and what you own, see [Shared responsibility](/docs/production/shared-responsibility).
+
 The server does not choose your auth for you: with `auth: null` it serves every route to anyone, also in production. Also yours: authorization inside your own tools, secrets, backups, proxy hops in front of the server, and prompt injection. See [What 10xGraph does not protect](#what-10xgraph-does-not-protect) and the [control mapping](/docs/production/control-mapping).
 
 ## What 10xGraph does not protect
