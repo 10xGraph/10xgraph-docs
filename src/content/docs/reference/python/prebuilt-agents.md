@@ -230,6 +230,27 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+**Example with a model registry:**
+
+`RAGAgent` has no registry of its own: give it to the `agent=` Agent. The run config then picks the model for the SYNTHESIZE step, and graph info lists the names under that node:
+
+```python
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+rag = RAGAgent(
+    store=store,
+    agent=Agent(model="fast", model_registry=MODELS),
+    top_k=5,
+)
+app = rag.compile()
+
+# Answer this question with "smart"; other runs keep the default "fast".
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "smart"})
+```
+
 ---
 
 ## BaseReranker
