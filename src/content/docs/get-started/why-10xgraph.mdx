@@ -115,7 +115,7 @@ To scale out, you need a durable checkpointer (`PgCheckpointer`), `REDIS_URL`, a
 - **Hardened containers.** Multi-stage Docker build, non-root user (uid 10001), pip removed from the runtime image, health check built in. The Kubernetes manifest runs with a read-only root filesystem, dropped capabilities, `seccomp` and no service account token.
 - **Observability.** OpenTelemetry tracing (`OTEL_ENABLED`), Sentry error reporting (`SENTRY_DSN`, 5xx only, with the same secret redaction as the logs and no request bodies or default PII), and Logfire, LangSmith or Phoenix through the `observability` config block. Prometheus metrics come from the `metrics` block, by scrape or OTLP push. `LOG_FORMAT=json` writes structured logs, and the `audit` block writes an audit log of access decisions (metadata only; 10xGraph stores no audit data). Every response carries an `X-Request-ID`. See [Observability](/docs/server/observability).
 - **Checks before you ship.** `10xgraph audit` validates your environment and config and exits non-zero on failure, so it works as a CI gate. `10xgraph test` runs your tests with coverage thresholds, and `10xgraph eval` runs agent evaluations with a pass-rate gate.
-- **Scaffolded for production.** `10xgraph init --mode full` generates an auth class, prompt-injection validators, lifecycle hooks, tests, evals and a production `10xgraph.json` with auth on, rate limits, token revocation and the audit log. The cache store is in-memory (per process) unless you pass `--storage postgres` or `--worker`, which write a Redis cache store.
+- **Scaffolded for production.** `10xgraph init --mode full` generates an auth class, prompt-injection validators, lifecycle hooks, tests, evals and a production `10xgraph.json` with auth on, rate limits, token revocation and the audit log. Storage defaults to Postgres with a Redis cache store. `--storage memory` or `--storage sqlite` write an in-memory cache store (per process) instead.
 
 ## Customize every part
 
@@ -174,7 +174,7 @@ Today:
 
 - **Metrics and logs:** Prometheus metrics are opt-in through the `metrics` block (install `10xgraph-api[metrics]`), and logs are plain text unless you set `LOG_FORMAT=json`. Neither is on by default.
 - **Custom routes:** mounting the server into your own FastAPI app, or adding routes to it, is not a supported API. Run your own service alongside it.
-- **Checkpointer config:** set the checkpointer in `compile(checkpointer=...)`; `10xgraph.json` has no `checkpointer` key. The Full setup uses the checkpointer you pick with `--storage` (in-memory by default), so pick `postgres` before running more than one worker.
+- **Checkpointer config:** set the checkpointer in `compile(checkpointer=...)`; `10xgraph.json` has no `checkpointer` key. The Full setup uses the checkpointer you pick with `--storage` (`postgres` by default), so avoid `memory` and `sqlite` when you run more than one worker.
 
 ## Go to production in five steps
 

@@ -74,7 +74,7 @@ What this command gives you with no other flags:
 - tests and evals scaffolded;
 - no worker, no tracing, no AG-UI.
 
-Always pass \`--storage postgres\` with \`--mode full\`: in full mode storage defaults to \`memory\`, which loses threads on restart. \`--yes --non-interactive\` stops \`init\` from asking again what you already asked.
+Always pass \`--storage postgres\` with \`--mode full\`: full mode defaults to \`postgres\` (Postgres checkpointer and a Redis cache store), and \`memory\` would lose threads on restart. \`--yes --non-interactive\` stops \`init\` from asking again what you already asked.
 
 What \`init\` writes for coding agents:
 - \`AGENTS.md\` with the 10xGraph rules block (between \`<!-- 10xgraph:start -->\` and \`<!-- 10xgraph:end -->\`). It carries the same rules as this file, and every agent reads it on every session.

@@ -53,7 +53,7 @@ Scaffold a new agent project. Interactive `init` asks for the setup (Quick or Fu
 
 **Quick** writes a minimal config with auth off and no `cache_store`.
 
-**Full** defaults to `"auth": "jwt"`, `"storage": "memory"`, `"rate_limit"` on (100 requests per 60 seconds by user, `fail_open` false), `"token_revocation"` on, `"tests"` and `"evals"` on, and WebSocket / AG-UI off. Pass `--storage postgres` (or `--storage postgres-memory`) to use `PgCheckpointer` and a Redis `cache_store` (reading `REDIS_URL`) for production.
+**Full** defaults to `"auth": "jwt"`, `"storage": "postgres"`, `"rate_limit"` on (100 requests per 60 seconds by user, `fail_open` false), `"token_revocation"` on, `"tests"` and `"evals"` on, and WebSocket / AG-UI off. The default storage uses `PgCheckpointer` and a Redis `cache_store` (reading `REDIS_URL`). Pass `--storage postgres-memory` to add `PgVectorStore`, or `--storage memory` to run without Postgres or Redis.
 
 The summary lists these choices, and the next steps point to `10xgraph config` for full control (WebSocket, AG-UI, ID generator, thread naming and every other setting).
 
@@ -71,7 +71,7 @@ The flags are overrides for scripts:
 | `--rate-limit` / `--no-rate-limit` | on | Full only: add or leave out `cache_store.rate_limit` |
 | `--token-revocation` / `--no-token-revocation` | on with auth | Full only: add or leave out `cache_store.token_revocation`. Ignored with `--auth none` |
 | `--websocket` / `--no-websocket` | off | Write `websocket.enabled` |
-| `--storage` | `memory` | Full only: `memory`, `sqlite`, `postgres` or `postgres-memory` |
+| `--storage` | `postgres` | Full only: `memory`, `sqlite`, `postgres` or `postgres-memory` |
 | `--evals` / `--no-evals` | on | Full only: scaffold evals |
 | `--tests` / `--no-tests` | on | Full only: scaffold tests |
 | `--ag-ui` / `--no-ag-ui` | off | Full only: enable AG-UI |

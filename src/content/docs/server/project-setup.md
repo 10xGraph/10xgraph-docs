@@ -8,7 +8,7 @@ label: Initialize a Project
 updated: "2026-11-25"
 faq:
   - q: "What is the difference between the Quick and Full setups?"
-    a: "Quick generates a minimal graph with 10xgraph.json and environment template. Full adds tests, evaluations, auth stubs, and a full project structure, and writes the recommended config: JWT auth with owner-only data, an audit log, and a cache store with rate limiting and token revocation. The cache store is memory with the default memory storage and Redis with Postgres storage or a worker."
+    a: "Quick generates a minimal graph with 10xgraph.json and environment template. Full adds tests, evaluations, auth stubs, and a full project structure, and writes the recommended config: JWT auth with owner-only data, an audit log, and a cache store with rate limiting and token revocation. The default Full storage is Postgres with a Redis cache store; `--storage memory` or `sqlite` use a memory cache store."
   - q: "Can I change the setup or auth choice after scaffolding?"
     a: "Yes, re-run 10xgraph init with --force to regenerate, or edit 10xgraph.json directly. See server/configure for full config reference."
   - q: "When should I choose a memory cache store instead of Redis?"
@@ -60,7 +60,7 @@ Passing `--yes` or `--non-interactive` skips all prompts. Any value you omit tak
 | `--mode` | | `quick` \| `full` | Prompted, or `quick` with `--yes` / `--non-interactive` | Dev (`quick`) or team/deployment mode. `--template quick-start\|production` is an alias |
 | `--provider` | | `google` \| `openai` \| `anthropic` | Prompted | AI provider for the starter agent |
 | `--auth` | | `none` \| `jwt` \| `custom` | `jwt` | Requires `--mode full` |
-| `--storage` | | `memory` \| `sqlite` \| `postgres` \| `postgres-memory` | `memory` | Requires `--mode full`. Picks the checkpointer (and the store for `postgres-memory`) |
+| `--storage` | | `memory` \| `sqlite` \| `postgres` \| `postgres-memory` | `postgres` | Requires `--mode full`. Picks the checkpointer (and the store for `postgres-memory`) |
 | `--cache-store` | | `memory` \| `redis` | Follows `--storage`: `memory` for `memory` and `sqlite`, `redis` for `postgres` and `postgres-memory`. `redis` when `--worker` is set | Requires `--mode full`. `memory` with a worker is refused |
 | `--rate-limit` / `--no-rate-limit` | | Flag | On | Adds or leaves out `cache_store.rate_limit` |
 | `--token-revocation` / `--no-token-revocation` | | Flag | On with auth | Adds or leaves out `cache_store.token_revocation`. Ignored with `--auth none` |
@@ -156,7 +156,7 @@ Init builds your config from your answers, not a static template. Examples:
 }
 ```
 
-**Full (the default for `--mode full`, which means `--storage memory`, so the cache store is `memory`; `--storage postgres`, `--storage postgres-memory` or `--worker` write `redis`):**
+**Full (the default for `--mode full`, which means `--storage postgres`, so the cache store is `redis`; `--storage memory` or `--storage sqlite` write `memory`):**
 
 ```json
 {
@@ -169,7 +169,7 @@ Init builds your config from your answers, not a static template. Examples:
   "remote_tools": [],
   "injectq": "graph.agent:container",
   "cache_store": {
-    "type": "memory",
+    "type": "redis",
     "rate_limit": {
       "enabled": true,
       "requests": 100,
@@ -194,7 +194,7 @@ Init builds your config from your answers, not a static template. Examples:
 }
 ```
 
-With `"type": "redis"` the cache store has no `url`, so Redis comes from the `REDIS_URL` environment variable. A `worker` block is added when you choose a background worker, and `"store": "graph.agent:store"` when you choose Postgres memory storage. The `test` and `evaluation` blocks are left out when tests or evals are turned off.
+The Redis cache store has no `url`, so Redis comes from the `REDIS_URL` environment variable. A `worker` block is added when you choose a background worker, and `"store": "graph.agent:store"` when you choose Postgres memory storage. The `test` and `evaluation` blocks are left out when tests or evals are turned off.
 
 **Full with `--auth none`:** the same file with `"auth": null` and no token revocation. Rate limiting is then counted `by` `ip`.
 

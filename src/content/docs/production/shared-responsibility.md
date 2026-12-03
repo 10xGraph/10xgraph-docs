@@ -23,7 +23,7 @@ faq:
 
 This is the setup the claims on this page are made for.
 
-- Project created with `10xgraph init --template production` (alias of `--mode full`). Add `--storage postgres` for durable storage: the Full setup alone uses `InMemoryCheckpointer`.
+- Project created with `10xgraph init --template production` (alias of `--mode full`). The Full setup defaults to `--storage postgres`: `PgCheckpointer` for durable threads and a Redis cache store.
 - Authentication on: `"auth": "jwt"` with a `JWT_SECRET_KEY` of 32 bytes or more, or a custom `BaseAuth` class.
 - Roles with the default reach `own`, so a user reads, runs and deletes only their own threads, memories and files.
 - `PgCheckpointer` (Postgres as the durable store, Redis as its cache) passed to `graph.compile()`.
@@ -74,7 +74,7 @@ This is the setup the claims on this page are made for.
 10xGraph warns about the main choices above, and never forces one.
 
 - At boot with auth off, the server logs that authentication is disabled and that no thread has an owner.
-- `10xgraph build` and `10xgraph config` print production-readiness warnings: auth off with `MODE=production`, rate limiting off, token revocation off with auth on, and a memory cache store used with rate limiting or revocation.
+- `10xgraph build` and `10xgraph config` print production-readiness warnings: auth off with `MODE=production`, rate limiting off, token revocation off with auth on, a memory cache store used with rate limiting or revocation, and the audit log off (`audit.enabled` not true).
 - `10xgraph audit` runs the same auth rules and warns when `MODE=production` and the audit log is not enabled.
 
 ## How to evaluate 10xGraph
