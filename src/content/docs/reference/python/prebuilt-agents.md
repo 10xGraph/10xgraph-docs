@@ -613,6 +613,67 @@ app = agent.compile()
 # result = await app.ainvoke({"messages": [Message.text_message("Find the latest Python release.")]}, config={"thread_id": "t1"})
 ```
 
+**Example with a model registry:**
+
+`model_registry` on `SupervisorTeamAgent` covers the agents it builds (the supervisor and the reply agent), and `supervisor_model` names an entry. Each worker's `Agent` takes its own registry. With the default config key, one run config name picks the model for all of them:
+
+```python
+from tenxgraph.core.graph import Agent
+from tenxgraph.prebuilt.agent import SupervisorTeamAgent
+from tenxgraph.prebuilt.agent.supervisor_team import WorkerConfig
+
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+team = SupervisorTeamAgent(
+    supervisor_model="smart",
+    model_registry=MODELS,
+    workers={
+        "RESEARCHER": WorkerConfig(
+            agent=Agent(model="fast", model_registry=MODELS),
+            description="Searches the web for information.",
+        ),
+        "CODER": WorkerConfig(
+            agent=Agent(model="smart", model_registry=MODELS),
+            description="Writes and runs Python code.",
+        ),
+    },
+)
+app = team.compile()
+
+# The supervisor and every worker run on "fast" for this call.
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "fast"})
+```
+
+To pick a model per agent, give each one its own `model_config_key`. An agent whose key is not in the run config uses its default model:
+
+```python
+team = SupervisorTeamAgent(
+    supervisor_model="smart",
+    model_registry=MODELS,
+    model_config_key="lead_model",
+    workers={
+        "RESEARCHER": WorkerConfig(
+            agent=Agent(model="fast", model_registry=MODELS, model_config_key="researcher_model"),
+            description="Searches the web for information.",
+        ),
+        "CODER": WorkerConfig(
+            agent=Agent(model="smart", model_registry=MODELS, model_config_key="coder_model"),
+            description="Writes and runs Python code.",
+        ),
+    },
+)
+app = team.compile()
+
+# Supervisor on "fast", RESEARCHER on "smart", CODER keeps its default "smart".
+# result = await app.ainvoke(
+#     state,
+#     config={"thread_id": "t1", "lead_model": "fast", "researcher_model": "smart"},
+# )
+```
+
 ---
 
 ## SwarmAgent
@@ -704,6 +765,62 @@ app = swarm.compile()
 
 # Run inside an async function: TRIAGE receives the message first.
 # result = await app.ainvoke({"messages": [Message.text_message("Write a short report on Qdrant.")]}, config={"thread_id": "t1"})
+```
+
+**Example with a model registry:**
+
+The registry goes on each member's `Agent`, not on `SwarmAgent`. With the default config key, one run config name picks the model for every member:
+
+```python
+from tenxgraph.core.graph import Agent
+from tenxgraph.prebuilt.agent import SwarmAgent
+from tenxgraph.prebuilt.agent.swarm import SwarmMemberConfig
+
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+swarm = SwarmAgent(
+    members={
+        "TRIAGE": SwarmMemberConfig(
+            agent=Agent(model="fast", model_registry=MODELS),
+            can_handoff_to=["RESEARCHER"],
+            description="Routes requests.",
+        ),
+        "RESEARCHER": SwarmMemberConfig(
+            agent=Agent(model="smart", model_registry=MODELS),
+            description="Performs research.",
+        ),
+    },
+    entry="TRIAGE",
+)
+app = swarm.compile()
+
+# Every member runs on "smart" for this call.
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "smart"})
+```
+
+To pick a model per member, give each `Agent` its own `model_config_key`. A member whose key is not in the run config uses its default `model`:
+
+```python
+triage = Agent(model="fast", model_registry=MODELS, model_config_key="triage_model")
+researcher = Agent(model="smart", model_registry=MODELS, model_config_key="researcher_model")
+
+swarm = SwarmAgent(
+    members={
+        "TRIAGE": SwarmMemberConfig(agent=triage, can_handoff_to=["RESEARCHER"]),
+        "RESEARCHER": SwarmMemberConfig(agent=researcher),
+    },
+    entry="TRIAGE",
+)
+app = swarm.compile()
+
+# TRIAGE on "smart", RESEARCHER on "fast" for this call.
+# result = await app.ainvoke(
+#     state,
+#     config={"thread_id": "t1", "triage_model": "smart", "researcher_model": "fast"},
+# )
 ```
 
 ---
