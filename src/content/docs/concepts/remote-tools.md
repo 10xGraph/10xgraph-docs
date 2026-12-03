@@ -3,7 +3,7 @@ title: Remote Tools
 seoTitle: "Remote tools: run tools in the client"
 description: How 10xGraph lets a Python graph request tools that execute in a TypeScript client or browser.
 section: Concepts
-group: "Platform"
+group: "Tools, media and extension"
 order: 200
 updated: "2026-11-25"
 ---

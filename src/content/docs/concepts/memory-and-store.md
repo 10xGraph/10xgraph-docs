@@ -2,10 +2,10 @@
 title: Long-term Memory
 seoTitle: "Long-term memory in 10xGraph"
 description: How to build agents that learn and remember across conversations using semantic memory storage and retrieval.
-section: Concepts
-order: 120
-group: "Memory and reliability"
-label: Long-term Memory
+section: "Data and state"
+order: 25
+group: "Long-term memory"
+label: "How memory works"
 updated: "2026-11-25"
 ---
 

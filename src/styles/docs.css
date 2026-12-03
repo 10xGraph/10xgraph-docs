@@ -24,6 +24,9 @@
 .map-title { font: 600 0.8rem var(--f-mono); color: var(--text); }
 .map-progress { font: 400 0.72rem var(--f-mono); color: var(--faint); }
 
+.map-part-label { margin: 22px 0 2px; font: 600 0.68rem var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+.map-part:first-child .map-part-label { margin-top: 12px; }
+
 .map-section { border-bottom: 1px solid var(--line); }
 .map-section summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; cursor: pointer; color: var(--muted); font: 600 0.88rem var(--f-body); border-radius: 6px; }
 .map-section summary::-webkit-details-marker { display: none; }

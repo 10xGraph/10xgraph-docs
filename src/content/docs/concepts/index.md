@@ -65,30 +65,28 @@ Start here to understand the execution model in depth: state graphs, messages, a
 - [Dependency injection](/docs/concepts/dependency-injection): Why DI vs globals, and the injectable parameters you can request.
 - [Streaming](/docs/concepts/streaming): Python streaming granularity, why stream, and transport summary.
 
-### Platform: serving, access and operations
+### Reliability
 
-What runs around your code: the API server, who may do what, tenant isolation, background jobs, the shared cache store, observability, media handling, and extensibility.
+Keep agents robust: context trimming, tool replay safety, and error handling.
 
-- [Serving agents](/docs/concepts/serving-agents): How the API server loads graphs, request lifecycle, server processes, and config vs code.
-- [Tenancy and access](/docs/concepts/tenancy-and-access): Identity, roles, reach, tenant columns and row-level security.
-- [Background jobs](/docs/jobs): In-process tasks vs the TaskIQ worker and scheduler.
-- [Cache store](/docs/concepts/cache-store): Run locks, idempotency, revocation and rate-limit counters.
-- [Security and validators](/docs/concepts/security-and-validators): Input validation, authorization models, and reach.
-- [Events and observability](/docs/concepts/events-and-observability): The event model, publishers, metrics, and tracing.
+- [Context management](/docs/concepts/context-management): Why context grows, message trimming vs summarization, and trade-offs.
+- [Replay-safe tools](/docs/concepts/replay-safe-tools): How tool ledgers prevent duplicate execution on resume.
+- [Errors and limits](/docs/concepts/errors-and-limits): Exception types, recursion limits, timeouts, and retry policies.
+
+### Tools, media and extension
+
 - [Remote tools](/docs/concepts/remote-tools): When to use remote tool execution.
 - [Media and files](/docs/concepts/media-and-files): Media refs, offload policies, storage backends, and provider file APIs.
 - [Extension points](/docs/concepts/extensibility): The base classes you can subclass: BaseAgent, BaseCheckpointer, BaseStore, BaseAuth, and more.
 
-### Memory and reliability
+### Topic pages in other sections
 
-Build robust agents: checkpointing threads, long-term memory stores, context trimming, error handling, and tool replay safety.
+These pages explain how a feature works. They now sit next to the guides for that feature, and their URLs have not changed.
 
-- [Checkpointing and threads](/docs/concepts/checkpointing-and-threads): Threads, checkpoints, and choosing a checkpointer (in-memory, SQLite, Postgres+Redis).
-- [How PgCheckpointer works](/docs/concepts/memory): The dual-layer write and read paths, versioning, and recovery.
-- [Long-term memory](/docs/concepts/memory-and-store): Store vs checkpointer, retrieval, scoping, and when to use memory tools.
-- [Context management](/docs/concepts/context-management): Why context grows, message trimming vs summarization, and trade-offs.
-- [Replay-safe tools](/docs/concepts/replay-safe-tools): How tool ledgers prevent duplicate execution on resume.
-- [Errors and limits](/docs/concepts/errors-and-limits): Exception types, recursion limits, timeouts, and retry policies.
+- Data and state: [Checkpointing and threads](/docs/concepts/checkpointing-and-threads), [How PgCheckpointer works](/docs/concepts/memory), [Long-term memory](/docs/concepts/memory-and-store) and [Cache store](/docs/concepts/cache-store).
+- Observability: [Events and observability](/docs/concepts/events-and-observability).
+- Security and access: [Tenancy and access](/docs/concepts/tenancy-and-access) and [Security and validators](/docs/concepts/security-and-validators).
+- API server: [Serving agents](/docs/concepts/serving-agents).
 
 ## Next steps
 

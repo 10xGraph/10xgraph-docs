@@ -2,9 +2,9 @@
 title: Memory Tools
 seoTitle: "Memory tools for long-term agent memory"
 description: user_memory_tool and agent_memory_tool give an Agent long-term memory to search and remember facts across conversations, enabled with MemoryConfig.
-section: "Build agents"
-group: "Tools and MCP"
-order: 200
+section: "Data and state"
+group: "Long-term memory"
+order: 45
 label: Memory Tools
 updated: "2026-11-26"
 ---

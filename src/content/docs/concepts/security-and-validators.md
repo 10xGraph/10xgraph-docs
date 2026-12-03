@@ -1,10 +1,11 @@
 ---
 title: Security and Validators
 description: "How input validators and PromptInjectionValidator work, how to write your own, and what the Full setup enables against injection and misuse."
-section: Concepts
-order: 170
-group: "Platform"
+section: "Security and access"
+order: 55
+group: "Protect the server"
 updated: "2026-11-25"
+label: "How validators work"
 ---
 
 Validators are checks that run on incoming messages before a graph executes them. A validator subclasses `BaseValidator`, is registered on a `CallbackManager`, and raises `ValidationError` to reject unsafe input. Authorization defines who can call which endpoints and which scopes a caller has inside the graph. Together, they form a two-layer security model. For the full list of what the server enforces and what it leaves to you, see the [Security model](/docs/production/security-model).

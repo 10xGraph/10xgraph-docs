@@ -2,9 +2,8 @@
 title: Events and observability
 description: How 10xGraph emits structured events, publishes them to external systems, and exposes metrics and tracing for production monitoring.
 updated: "2026-11-27"
-order: 190
-group: "Platform"
-section: Concepts
+order: 5
+section: "Observability"
 faq:
   - q: "How do I export events to LangSmith or Logfire?"
     a: "Enable `langsmith` or `logfire` in the `observability` block of `10xgraph.json`, or pass a `LangsmithPublisher` or `LogfirePublisher` to `StateGraph(publisher=...)`. Set `LANGSMITH_API_KEY` or `LOGFIRE_TOKEN` in the environment."
@@ -12,6 +11,7 @@ faq:
     a: "Metrics are aggregated counters and histograms (message count, latency percentiles), dimensioned, dashboarded data. Tracing captures individual request flows as spans with attributes and hierarchy, useful for debugging. 10xGraph records both; metrics need `setup_otel_metrics()` or the server's `metrics` block to leave the process."
   - q: "Can I publish events to multiple backends at once?"
     a: "Yes. Pass a list of publishers to `StateGraph(publisher=[...])`, or wrap them in a `CompositePublisher`, to fan out to Console, Redis, Kafka, RabbitMQ, and OTEL at once."
+label: "How it works"
 ---
 
 When a 10xGraph agent executes, it emits structured events. Event consumers (Kafka, Redis, RabbitMQ or your own publisher) get a short stream of domain events: a run starts, nodes finish, tools start and finish, and the run ends. Tracing backends get more detail, such as each model call, so they can build spans. Each event carries execution context (thread ID, run ID, user ID, timestamps) and semantic content type (text, tool call, error). You can publish events to external systems for logging, distributed tracing, metrics, and real-time monitoring.

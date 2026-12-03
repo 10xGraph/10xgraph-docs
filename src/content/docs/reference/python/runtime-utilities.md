@@ -477,6 +477,26 @@ print(snapshot())
 # {'counters': {'total': 10}, 'timers': {}}
 ```
 
+### enable_metrics(value)
+
+Turn metric recording on or off for the process. Recording is on by default. When it is off, `Counter.inc` and `timer` observations return at once, so nothing is kept in the in-process registry and nothing is sent to OpenTelemetry. It affects only the core library's counters and timers, such as the node, tool and LLM timing that 10xGraph records through this registry. The API server's HTTP request metrics come from FastAPI instrumentation and are not affected.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `value` | `bool` | Required | `False` turns recording off, `True` turns it back on. |
+
+Returns: `None`.
+
+Example:
+
+```python
+from tenxgraph.utils.metrics import counter, enable_metrics, snapshot
+
+enable_metrics(False)
+counter("skipped_total").inc()  # not recorded
+print(snapshot())  # {'counters': {'skipped_total': 0}, 'timers': {}}
+```
+
 ## Import paths
 
 All utilities are exported from `tenxgraph.utils`:
@@ -507,5 +527,6 @@ from tenxgraph.utils.metrics import (
     timer,
     setup_otel_metrics,
     snapshot,
+    enable_metrics,
 )
 ```

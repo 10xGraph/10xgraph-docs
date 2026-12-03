@@ -4,7 +4,7 @@ seoTitle: "Extending 10xGraph with base classes"
 description: "Abstract base classes in 10xGraph let you customize storage, auth, LLM integration, and event publishing without changing graph logic."
 section: Concepts
 order: 220
-group: "Platform"
+group: "Tools, media and extension"
 updated: "2026-11-25"
 faq:
   - q: "Which base classes go in compile() vs 10xgraph.json?"

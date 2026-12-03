@@ -2,8 +2,8 @@
 title: Security Model
 seoTitle: "10xGraph security model: server vs. your code"
 description: "What 10xgraph-api enforces for you (auth, ownership, input shaping, limits, error hygiene), what a client can and cannot send, and what stays yours."
-section: "Platform"
-order: 30
+section: "Security and access"
+order: 2
 label: Security Model
 updated: "2026-11-25"
 faq:
