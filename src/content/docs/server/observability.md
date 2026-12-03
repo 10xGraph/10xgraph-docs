@@ -1,11 +1,12 @@
 ---
-title: Observability
+title: "Logs and server telemetry"
 seoTitle: "Agent server logging, metrics and tracing"
 description: "Set up structured logging, metrics collection, error tracking with Sentry, and inspect runs via the observability API."
 section: "Observability"
 order: 10
 label: Logs and server telemetry
 updated: "2026-11-25"
+group: "Logs"
 ---
 
 The API server writes application logs to stdout with a request id. Metrics are off until you add a `metrics` block to `10xgraph.json`. The audit log, Sentry and tracing are optional.

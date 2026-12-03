@@ -2,8 +2,8 @@
 title: Production Deployment Checklist
 seoTitle: "Production hardening checklist for 10xGraph"
 description: "Security, persistence, scaling, and monitoring checklist before shipping your 10xGraph API to production."
-section: "Platform"
-order: 70
+section: "Deploy"
+order: 50
 label: Production checklist
 updated: "2026-11-30"
 faq:

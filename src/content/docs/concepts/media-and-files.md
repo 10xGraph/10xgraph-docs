@@ -4,7 +4,7 @@ seoTitle: "Multimodal messages: media and files"
 description: "How 10xGraph handles media in multimodal messages: MediaRef decouples location from structure, storage backends serve files, and providers adapt automatically."
 section: Concepts
 order: 210
-group: "Platform"
+group: "Tools, media and extension"
 label: Media and Files
 updated: "2026-11-25"
 faq:

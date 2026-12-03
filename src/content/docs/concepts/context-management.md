@@ -4,7 +4,7 @@ seoTitle: "Context window management for AI agents"
 description: Manage model context window by trimming or summarizing message history as conversations grow.
 section: Concepts
 order: 130
-group: "Memory and reliability"
+group: "Reliability"
 updated: "2026-11-25"
 ---
 

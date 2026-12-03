@@ -2,10 +2,10 @@
 title: Serving Agents
 seoTitle: "Serving agents with 10xgraph.json"
 description: How the API server loads your compiled graph, what a request passes through, and where each server setting is documented.
-section: Concepts
-group: "Platform"
-order: 160
+section: "API server"
+order: 5
 updated: "2026-11-25"
+label: "How the server runs your graph"
 ---
 
 The 10xGraph API server serves one compiled graph over HTTP and WebSocket. For the summary of what you get when you serve with `10xgraph-api`, see [Production readiness](/docs/production).

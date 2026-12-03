@@ -1,10 +1,11 @@
 ---
 title: Checkpointing and Threads
 description: How checkpointers save and restore conversation state across calls using thread IDs.
-section: Concepts
-order: 100
-group: "Memory and reliability"
+section: "Data and state"
+order: 5
+group: "Threads and state"
 updated: "2026-11-25"
+label: "How threads work"
 ---
 
 A **checkpointer** saves state as the graph runs and reloads it at the start of the next call for the same **thread**. `compile()` creates an `InMemoryCheckpointer` when you pass none, so state persists within one process but is lost on restart. Pass a durable checkpointer for anything that must survive.

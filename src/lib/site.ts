@@ -38,23 +38,24 @@ export const BLOG_KINDS = {
 } as const;
 export type BlogKind = keyof typeof BLOG_KINDS;
 
-// Docs sections, in reading-journey order (install, learn, build, look up, unblock, everything
-// else). A doc picks its section with the `section` frontmatter field and, optionally, a `group`.
+// Docs sections, in reading order: learn (install, concepts), build, run in production, look up,
+// then the hidden ones. A doc picks its section with the `section` frontmatter field and,
+// optionally, a `group`. DOC_PARTS below groups them for the docs map.
 export const DOC_SECTIONS = [
   'Get started',
-  'Platform',
-  'Security and access',
-  'Data and state',
-  'Background jobs',
-  'Observability',
-  'Deploy',
-  'API server',
-  'TypeScript client',
   'Concepts',
   'Build agents',
   'Testing and evaluation',
   'Integrations',
   'Examples',
+  'TypeScript client',
+  'Platform',
+  'API server',
+  'Security and access',
+  'Data and state',
+  'Background jobs',
+  'Observability',
+  'Deploy',
   'Reference',
   'Troubleshooting',
   'Glossary',
@@ -64,6 +65,14 @@ export const DOC_SECTIONS = [
 export type DocSection = (typeof DOC_SECTIONS)[number];
 // Sections reached from the footer and in-page links, not the docs map.
 export const MAP_HIDDEN: readonly DocSection[] = ['Glossary', 'Compare', 'Project'];
+
+// The four parts of the docs map. Hidden sections are in no part.
+export const DOC_PARTS: readonly { label: string; sections: readonly DocSection[] }[] = [
+  { label: 'Learn', sections: ['Get started', 'Concepts'] },
+  { label: 'Build', sections: ['Build agents', 'Testing and evaluation', 'Integrations', 'Examples', 'TypeScript client'] },
+  { label: 'Run in production', sections: ['Platform', 'API server', 'Security and access', 'Data and state', 'Background jobs', 'Observability', 'Deploy'] },
+  { label: 'Look up', sections: ['Reference', 'Troubleshooting'] },
+];
 
 // Section landing pages (/docs/<slug>). When a doc with id `<slug>/index` exists, its content
 // is shown at the top of the landing page.
@@ -75,7 +84,7 @@ export const SECTION_INFO: Record<DocSection, { slug: string; title: string; blu
   'Background jobs': { slug: 'jobs', title: 'Background jobs: worker, scheduler and tasks', blurb: 'Run Python tasks on a TaskIQ worker with schedules, progress and cancel, as the user who queued them, or in process for small jobs.' },
   Observability: { slug: 'observability', title: 'Observability: logs, metrics, traces and events', blurb: 'JSON logs and request ids, Prometheus metrics, OpenTelemetry traces to Phoenix, Logfire, LangSmith or OTLP, and event publishers.' },
   Deploy: { slug: 'deploy', title: 'Deploy 10xGraph: Docker, Compose and Kubernetes', blurb: 'Generate Docker, Compose and Kubernetes files, run many replicas safely, and shut down without losing runs.' },
-  Concepts: { slug: 'concepts', title: '10xGraph concepts: graphs, state, memory, serving', blurb: 'How 10xGraph works: graphs and state, agents and tools, interrupts, memory and durability, serving, security and observability.' },
+  Concepts: { slug: 'concepts', title: '10xGraph concepts: graphs, state, agents, tools', blurb: 'How the engine works: graphs, state and messages, agents and tools, routing, interrupts, streaming, injection, context, errors, remote tools, media and extension points.' },
   'Build agents': { slug: 'guides', title: 'Build agents with 10xGraph: Python guides', blurb: 'Task guides for the Python library: agents and graphs, prebuilt agents and tools, MCP, memory, multi-agent flows, streaming, safety and observability.' },
   'API server': { slug: 'server', title: 'The 10xGraph API server: run, secure, deploy', blurb: 'Run your graph as a production API: configuration, auth, rate limits, streaming, WebSockets, AG-UI, files, observability and deployment.' },
   'TypeScript client': { slug: 'client', title: '10xGraph TypeScript client: call agents from apps', blurb: 'Call a 10xGraph server from TypeScript: invoke, stream, threads, remote tools, files, memory, realtime audio, errors and Next.js.' },

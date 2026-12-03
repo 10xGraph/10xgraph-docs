@@ -62,3 +62,4 @@ Then run the [production checklist](/docs/server/production-checklist) and the [
 - [Kubernetes](/docs/server/kubernetes): manifest contents, security defaults, scaling and rollout checks.
 - [Graceful shutdown](/docs/guides/graceful-shutdown): signals, draining and `aclose()`.
 - [ID generators for many replicas](/docs/guides/configure-id-generator): built-in and custom generators.
+- [Production checklist](/docs/server/production-checklist): what to check before go-live.

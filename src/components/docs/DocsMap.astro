@@ -2,7 +2,7 @@
 // Docs navigation drawn as a graph: each page is a node on its section's line. Only the current
 // section is open; the others collapse to a row of progress dots. Visited nodes are filled in by
 // scripts/docs-reader.ts from localStorage. Native <details>, so it works without JS.
-import { DOC_SECTIONS, MAP_HIDDEN, SECTION_INFO } from '../../lib/site';
+import { DOC_PARTS, DOC_SECTIONS, MAP_HIDDEN, SECTION_INFO } from '../../lib/site';
 import { docHref, type Doc } from '../../lib/content';
 
 interface Props {
@@ -17,6 +17,11 @@ const mapDocs = docs.filter((d) => !MAP_HIDDEN.includes(d.data.section));
 const groups = DOC_SECTIONS.filter((s) => !MAP_HIDDEN.includes(s))
   .map((s) => ({ section: s, items: mapDocs.filter((d) => d.data.section === s) }))
   .filter((g) => g.items.length > 0);
+// Sections under their part label, in DOC_PARTS order. Sections in no part render last, unlabelled.
+const parts = [
+  ...DOC_PARTS.map((p) => ({ label: p.label as string | undefined, groups: p.sections.flatMap((s) => groups.filter((g) => g.section === s)) })),
+  { label: undefined, groups: groups.filter((g) => !DOC_PARTS.some((p) => p.sections.includes(g.section))) },
+].filter((p) => p.groups.length > 0);
 // Pages are split into runs by their `group` frontmatter. A section with two or more groups shows
 // each group as a collapsible sub-list (open when it holds the current page); a section with one
 // group keeps a flat list under a label.
@@ -39,7 +44,10 @@ const DOT_LIMIT = 12;
     <span class="map-progress" data-map-progress data-total={mapDocs.length}>{mapDocs.length} pages</span>
   </div>
   <div class="map-sections">
-    {groups.map((g) => {
+    {parts.map((part, pi) => (
+      <div class="map-part" role={part.label ? 'group' : undefined} aria-labelledby={part.label ? `map-part-${pi}` : undefined}>
+        {part.label && <p class="map-part-label" id={`map-part-${pi}`}>{part.label}</p>}
+        {part.groups.map((g) => {
       const here = g.section === openSection;
       return (
         <details class="map-section" open={here}>
@@ -89,6 +97,8 @@ const DOT_LIMIT = 12;
         </details>
       );
     })}
+      </div>
+    ))}
   </div>
   <p class="map-keys" aria-hidden="true"><kbd>[</kbd> <kbd>]</kbd> previous and next page</p>
 </nav>

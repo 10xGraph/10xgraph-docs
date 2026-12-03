@@ -28,6 +28,8 @@ Running your graph behind `10xgraph-api` gives you these guarantees without code
 
 For the reasoning behind these and the limits of what the server protects, read [Production readiness](/docs/production), the [security model](/docs/production/security-model) and [what 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect).
 
+For how the server loads and runs your graph, read [Serving agents](/docs/concepts/serving-agents).
+
 ## API routes by function
 
 The server organizes its endpoints into logical groups. Here is the complete route map:
