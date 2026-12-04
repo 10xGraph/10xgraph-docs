@@ -1,7 +1,7 @@
 ---
 title: Client authentication
 seoTitle: "Client authentication in 10xGraph TypeScript SDK"
-description: "Bearer, Basic, and header authentication options for the 10xGraph TypeScript client, with WebSocket auth details."
+description: "Authenticate TenxGraphClient with a bearer token, HTTP Basic or a custom header using bearerAuth, basicAuth and headerAuth, and see how WebSocket auth works."
 section: Reference
 group: "TypeScript client"
 order: 550

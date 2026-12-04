@@ -1,7 +1,7 @@
 ---
 title: Remote tools
 seoTitle: "Run client-side tools from the TypeScript SDK"
-description: Execute client-side tools from the agent graph, handling geolocation, clipboard, and other browser capabilities.
+description: "Run agent tools in the browser: declare remote_tools schemas in 10xgraph.json, register handlers in the TypeScript client for geolocation or clipboard."
 section: "TypeScript client"
 group: "Features"
 order: 60

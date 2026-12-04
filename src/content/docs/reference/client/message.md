@@ -1,7 +1,7 @@
 ---
 title: "Message"
 seoTitle: "Message class in the TypeScript client"
-description: Reference for the Message class, its factory methods and all 12 content block types in the 10xGraph TypeScript client.
+description: "Build user, assistant, system and tool messages with the Message class of the 10xGraph TypeScript client: its factory methods, fields and all 12 content blocks."
 section: Reference
 group: "TypeScript client"
 order: 480

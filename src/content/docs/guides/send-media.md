@@ -1,7 +1,7 @@
 ---
 title: Send media to models
 seoTitle: 'Send images, audio and documents to LLM models'
-description: Send images, audio, and documents to your models from Python using content blocks, MediaRef, and storage backends.
+description: "Send images, audio, video and documents to a model from Python using ImageBlock and other content blocks, MediaRef, multimodal_config and storage backends."
 section: "Build agents"
 group: "Streaming, media and realtime"
 order: 290

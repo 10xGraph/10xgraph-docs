@@ -1,7 +1,7 @@
 ---
 title: Agents and Tools
 seoTitle: "Agent and ToolNode concepts"
-description: "How Agent wraps a model, why ToolNode is needed, parallel tool dispatch, and error handling."
+description: "How Agent wraps a model call with prompts, retries and fallbacks, why ToolNode is needed to run tools and MCP, and how parallel tool dispatch and errors work."
 section: Concepts
 order: 40
 group: "Foundations"

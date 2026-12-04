@@ -1,6 +1,6 @@
 ---
 title: Playground Troubleshooting
-description: Symptoms, causes, and fixes for hosted playground connection issues when using 10xgraph dev.
+description: "Fix hosted playground problems when using 10xgraph dev: connection failures, a wrong backendUrl, and the message that your browser blocked the local server."
 section: Troubleshooting
 order: 60
 updated: "2026-11-10"

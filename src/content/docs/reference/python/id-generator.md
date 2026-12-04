@@ -1,7 +1,7 @@
 ---
 title: ID Generator
 seoTitle: "ID generator API reference (Python)"
-description: "BaseIDGenerator, IDType and the built-in generators: control the format of the thread IDs, run IDs and message IDs that 10xGraph creates."
+description: "Choose or write the ID format for threads, runs and messages: pass UUIDGenerator, ShortIDGenerator or your own BaseIDGenerator to StateGraph(id_generator=...)."
 section: Reference
 group: "Python library"
 order: 170

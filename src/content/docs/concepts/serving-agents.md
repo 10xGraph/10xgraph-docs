@@ -1,7 +1,7 @@
 ---
 title: Serving Agents
 seoTitle: "Serving agents with 10xgraph.json"
-description: How the API server loads your compiled graph, what a request passes through, and where each server setting is documented.
+description: "How the 10xGraph API server loads your compiled graph once at startup, reads 10xgraph.json, and passes each request through rate limiting, auth and its route."
 section: "API server"
 order: 5
 updated: "2026-11-25"

@@ -1,7 +1,7 @@
 ---
 title: Use the memory API
 seoTitle: "Use the agent memory API in TypeScript"
-description: "Store, search, and manage long-term memories across agent conversations with the 10xGraph TypeScript client."
+description: "Store, search, update and delete long-term memories with the TypeScript client, using storeMemory() and similarity search with a score threshold for context."
 section: "TypeScript client"
 group: "Features"
 order: 80

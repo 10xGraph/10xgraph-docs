@@ -1,7 +1,7 @@
 ---
 title: Serve and inspect
 seoTitle: "Serve your agent over HTTP"
-description: "Start the 10xGraph API server, test with curl, and use the playground to inspect your agent's behavior."
+description: "Start the 10xGraph API server with 10xgraph dev, test it with curl, read thread state over REST and inspect your agent's behavior in the hosted playground."
 group: "Tutorial"
 section: "Get started"
 order: 80

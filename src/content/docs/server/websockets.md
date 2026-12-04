@@ -1,6 +1,6 @@
 ---
 title: "WebSocket streaming and realtime"
-description: "Bidirectional WebSocket endpoints for turn-based agent streaming and realtime audio."
+description: "Use the /v1/graph/ws endpoint for turn-based agent streaming and /v1/graph/live for realtime audio, with bearer auth through the 10xgraph-bearer subprotocol."
 order: 70
 group: "Interfaces"
 section: "API server"

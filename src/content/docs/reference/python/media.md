@@ -1,7 +1,7 @@
 ---
 title: Media
 seoTitle: "Media API reference (Python)"
-description: "Handle images, audio, video, and documents in agent messages. Offload large blobs, validate content, process images, cache uploads."
+description: "Handle images, audio, video and documents in messages: offload base64 blobs to graph://media refs with ensure_media_offloaded and MediaOffloadPolicy."
 section: Reference
 group: "Python library"
 order: 230

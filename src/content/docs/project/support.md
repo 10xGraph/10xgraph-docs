@@ -1,7 +1,7 @@
 ---
 title: Getting help
 seoTitle: "Getting help with 10xGraph"
-description: Where to ask questions, how to file a good bug report for 10xGraph, and what information to collect before you do.
+description: "Find where to ask 10xGraph questions, which troubleshooting page matches your symptom, and what to collect before you file a bug report on GitHub."
 section: Project
 order: 50
 label: Support

@@ -1,7 +1,7 @@
 ---
 title: Production Deployment Checklist
 seoTitle: "Production hardening checklist for 10xGraph"
-description: "Security, persistence, scaling, and monitoring checklist before shipping your 10xGraph API to production."
+description: "Check what the 10xGraph server does for you in production and what you still own: auth, secrets, ORIGINS, a durable checkpointer, rate limits and scaling."
 section: "Deploy"
 order: 50
 label: Production checklist

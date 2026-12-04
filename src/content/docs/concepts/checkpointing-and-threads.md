@@ -1,6 +1,6 @@
 ---
 title: Checkpointing and Threads
-description: How checkpointers save and restore conversation state across calls using thread IDs.
+description: "How a checkpointer saves graph state and reloads it for the same thread_id, how the config dict identifies a thread, and how to pass one to graph.compile()."
 section: "Data and state"
 order: 5
 group: "Threads and state"

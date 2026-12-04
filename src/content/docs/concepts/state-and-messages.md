@@ -1,7 +1,7 @@
 ---
 title: State and Messages
 seoTitle: "AgentState and messages in 10xGraph"
-description: How AgentState holds conversation history, how Message carries multimodal content blocks, and how reducers and ToolResult update state.
+description: "How AgentState holds conversation history, how Message carries multimodal content blocks, and how add_messages and custom state subclasses update state."
 section: Concepts
 order: 30
 group: "Foundations"

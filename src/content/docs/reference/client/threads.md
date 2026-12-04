@@ -1,7 +1,7 @@
 ---
 title: Threads
 seoTitle: "Thread methods in the TypeScript client"
-description: "Reference for listing, inspecting, updating and deleting conversation threads, state and messages with the 10xGraph TypeScript client."
+description: "List, read, update and delete conversation threads with TenxGraphClient methods such as threads, threadState, threadMessages and deleteThread, with HTTP routes."
 section: Reference
 group: "TypeScript client"
 order: 520

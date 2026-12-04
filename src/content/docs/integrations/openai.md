@@ -1,7 +1,7 @@
 ---
 title: OpenAI
 seoTitle: "OpenAI provider: GPT models"
-description: "Configure the OpenAI provider in 10xGraph to run GPT and reasoning models, including the install extra, API key, and model settings."
+description: "Configure the OpenAI provider in 10xGraph to run GPT and reasoning models, including the install extra, OPENAI_API_KEY, model settings and prompt caching."
 section: Integrations
 group: "Models"
 order: 30

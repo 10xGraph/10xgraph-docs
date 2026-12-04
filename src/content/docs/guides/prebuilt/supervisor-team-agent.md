@@ -1,6 +1,6 @@
 ---
 title: SupervisorTeamAgent
-description: Route tasks from a supervisor LLM to specialized worker agents, each independently configured with their own model and tools.
+description: "SupervisorTeamAgent lets a supervisor LLM route each turn to specialist worker agents, each with its own model and tools, until it says FINISH or max_rounds."
 section: "Build agents"
 group: "Prebuilt agents"
 order: 120

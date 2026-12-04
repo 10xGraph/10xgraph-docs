@@ -1,7 +1,7 @@
 ---
 title: Write custom nodes
 seoTitle: "Write custom graph nodes in Python"
-description: "Build nodes as plain Python functions with auto-injected state, config, and framework services. Route dynamically with Command."
+description: "Write graph nodes as plain Python functions, receive state, config and injected services with Inject, and route at runtime by returning a Command with goto."
 section: "Build agents"
 group: "Agents and graphs"
 order: 50

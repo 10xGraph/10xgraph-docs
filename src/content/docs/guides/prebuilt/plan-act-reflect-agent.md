@@ -1,6 +1,6 @@
 ---
 title: PlanActReflectAgent
-description: Plan-act-reflect loops add an evaluation phase to prevent incomplete answers, making agents iterate until they finish the task.
+description: "PlanActReflectAgent loops a planner, tools and a reflector until the reflector replies [DONE] or max_iterations is reached, so agents finish the task."
 section: "Build agents"
 group: "Prebuilt agents"
 order: 100

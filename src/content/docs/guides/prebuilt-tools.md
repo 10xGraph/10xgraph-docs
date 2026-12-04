@@ -1,7 +1,7 @@
 ---
 title: Use prebuilt tools
 seoTitle: "Prebuilt tools for Python AI agents"
-description: Handoff and memory tools, and the deprecated calculator, fetch, search and file tools.
+description: "Use create_handoff_tool and the memory tools in a ToolNode, and see which calculator, fetch, search and file tools are deprecated in 1.1.0 and removed in 2.0."
 section: "Build agents"
 group: "Tools and MCP"
 order: 170

@@ -1,7 +1,7 @@
 ---
 title: "Response adapters"
 seoTitle: "Python LLM response adapters reference"
-description: "Convert LLM responses from OpenAI, Google GenAI, and Anthropic to 10xGraph Message format."
+description: "Convert OpenAI, Google GenAI and Anthropic responses into 10xGraph Message objects with OpenAIConverter and related classes, or subclass BaseConverter."
 order: 200
 group: "Python library"
 section: Reference

@@ -1,7 +1,7 @@
 ---
 title: Streaming
 seoTitle: "Agent execution modes and streaming"
-description: "Why and how to stream agent responses. Python execution modes, StreamChunk, ResponseGranularity, and transport options."
+description: "Why and how to stream agent responses in Python: invoke versus stream, the StreamChunk model, ResponseGranularity, astream(), stopping a stream, transports."
 section: Concepts
 order: 90
 group: "Foundations"

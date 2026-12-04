@@ -1,7 +1,7 @@
 ---
 title: "Logs and server telemetry"
 seoTitle: "Agent server logging, metrics and tracing"
-description: "Set up structured logging, metrics collection, error tracking with Sentry, and inspect runs via the observability API."
+description: "Set up structured JSON logs, log levels, metrics, Sentry error tracking and run inspection on the 10xGraph API server, and see what each setting writes."
 section: "Observability"
 order: 10
 label: Logs and server telemetry

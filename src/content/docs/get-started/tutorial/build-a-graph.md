@@ -1,7 +1,7 @@
 ---
 title: Build a graph by hand
 seoTitle: Build a 10xGraph agent with tools and routing
-description: Build a 10xGraph agent with a tool by hand, route between the agent and tool nodes, then compare it with ReactAgent.
+description: "Build a 10xGraph agent by hand with an Agent node, a ToolNode and a conditional edge that loops until done, then rebuild it with ReactAgent."
 section: Get started
 group: Tutorial
 order: 62

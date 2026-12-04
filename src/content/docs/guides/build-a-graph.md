@@ -1,7 +1,7 @@
 ---
 title: Build a graph
 seoTitle: "Build a StateGraph agent workflow in Python"
-description: Create a StateGraph with nodes and routing, compile it, and run it with invoke.
+description: "Build a StateGraph agent in Python: add Agent and ToolNode nodes, connect them with edges and conditional routing, compile the graph and run it with invoke."
 section: "Build agents"
 group: "Agents and graphs"
 order: 20

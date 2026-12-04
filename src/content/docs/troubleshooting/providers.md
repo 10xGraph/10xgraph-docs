@@ -1,6 +1,6 @@
 ---
 title: "Provider errors"
-description: "Fix LLM provider errors: missing SDK extras, API keys, model names, rate limits, Vertex AI and Bedrock setup, and timeouts."
+description: "Fix LLM provider errors in 10xGraph: missing SDK extras, API keys, model names, 429 rate limits, Vertex AI and Bedrock setup, and timeouts with RetryConfig."
 seoTitle: "LLM provider troubleshooting"
 label: "Providers"
 section: Troubleshooting

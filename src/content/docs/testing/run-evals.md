@@ -1,7 +1,7 @@
 ---
 title: Run Evaluations
 seoTitle: "Run agent evaluations from the CLI"
-description: "Run agent evaluations with 10xgraph eval: covers parallel execution, eval file protocols, EvalPresets, and CI integration."
+description: "Run agent evaluations with 10xgraph eval, including parallel runs, eval file protocols, EvalPresets, pass-rate thresholds and CI gates for your merges."
 section: "Testing and evaluation"
 group: "Evaluation"
 order: 100

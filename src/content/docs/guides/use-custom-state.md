@@ -1,7 +1,7 @@
 ---
 title: Use custom state
 seoTitle: "Custom agent state and reducers in Python"
-description: "Extend AgentState with application-specific fields and understand state reducers for controlled field updates."
+description: "Extend AgentState with typed fields such as a ticket ID or sentiment, pass the class to StateGraph, and control how field updates merge with state reducers."
 section: "Build agents"
 group: "Agents and graphs"
 order: 40

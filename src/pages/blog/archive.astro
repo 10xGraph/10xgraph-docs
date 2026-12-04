@@ -17,7 +17,7 @@ const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
 // While the blog is small the archive repeats the blog index, so it stays out of search until
 // there are enough posts for it to add something.
 const MIN_ARCHIVE_POSTS = 10;
-const description = `All ${posts.length} posts from the 10xGraph engineering blog, newest first, grouped by year and month.`;
+const description = `All ${posts.length} posts from the 10xGraph blog, newest first and grouped by year and month: tutorials, papers, engineering notes, releases and project news.`;
 const jsonLd = [
   {
     '@context': 'https://schema.org',

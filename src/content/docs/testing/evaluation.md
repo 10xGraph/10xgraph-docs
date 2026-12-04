@@ -1,7 +1,7 @@
 ---
 title: Evaluation
 seoTitle: "Evaluating AI agents with 10xGraph"
-description: "Run evaluations to measure agent quality: correct tool usage, accurate responses, and safety."
+description: "Measure agent quality by running an EvalSet through AgentEvaluator and scoring tool usage, response accuracy and safety with criteria into an EvalReport."
 section: "Testing and evaluation"
 group: "Evaluation"
 order: 40

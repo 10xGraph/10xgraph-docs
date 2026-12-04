@@ -1,7 +1,7 @@
 ---
 title: "realtime()"
 seoTitle: "realtime() audio session in the TS client"
-description: Reference for TenxGraphClient.realtime() and RealtimeSession, the transport-only audio-to-audio client for the /v1/graph/live WebSocket.
+description: "Open an audio-to-audio session with client.realtime() and RealtimeSession over the /v1/graph/live WebSocket: RealtimeInit options, PCM16 streaming and events."
 section: Reference
 group: "TypeScript client"
 order: 510

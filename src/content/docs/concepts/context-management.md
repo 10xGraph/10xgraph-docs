@@ -1,7 +1,7 @@
 ---
 title: Context management
 seoTitle: "Context window management for AI agents"
-description: Manage model context window by trimming or summarizing message history as conversations grow.
+description: "Keep the model context window in check as conversations grow: trim history with MessageContextManager or summarize it with SummaryContextManager, and pick one."
 section: Concepts
 order: 130
 group: "Reliability"

@@ -1,6 +1,6 @@
 ---
 title: Metrics with Prometheus and Grafana
-description: Export request, task and LLM metrics from the 10xGraph API server and worker to Prometheus or Grafana, by OTLP push or by scrape.
+description: "Export request, task and LLM metrics from the 10xGraph API server and worker to Prometheus and Grafana by OTLP push or scrape, using the metrics config block."
 section: "Observability"
 group: "Metrics"
 order: 20

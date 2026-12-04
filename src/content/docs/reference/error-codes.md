@@ -1,6 +1,6 @@
 ---
 title: Error Codes Reference
-description: Every 10xGraph exception, its error code, whether it is retryable, the HTTP status the API server returns, and how to handle it in code.
+description: "Look up every 10xGraph exception by error code, such as GRAPH_000 or NODE_TIMEOUT_001, with its retryable flag, the API's HTTP status and how to handle it."
 group: "Errors"
 section: Reference
 order: 570

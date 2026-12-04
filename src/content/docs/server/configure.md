@@ -1,6 +1,6 @@
 ---
 title: Configure 10xgraph.json
-description: Task guide for setting the common 10xgraph.json keys, wiring a checkpointer, store and auth, and keeping separate configs per environment.
+description: "Set the common 10xgraph.json keys: point agent at your compiled graph, wire a checkpointer, store and auth, and keep a separate config for each environment."
 section: "API server"
 group: "Basics"
 order: 30

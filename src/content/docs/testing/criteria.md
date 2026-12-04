@@ -1,6 +1,6 @@
 ---
 title: Evaluation Criteria
-description: "Score agent outputs with deterministic criteria or LLM judges: tools, nodes, ROUGE, accuracy, safety."
+description: "Score agent outputs with deterministic criteria such as tool_trajectory_avg_score and rouge_match, or LLM judges for factual accuracy, hallucinations, safety."
 section: "Testing and evaluation"
 group: "Evaluation"
 order: 60

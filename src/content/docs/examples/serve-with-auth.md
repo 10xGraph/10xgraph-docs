@@ -1,7 +1,7 @@
 ---
 title: Serve an agent with auth, from init to Docker
 seoTitle: "Serve a 10xGraph agent with JWT auth"
-description: Scaffold the Full setup, run it with JWT auth, call it with curl and TenxGraphClient, then generate Docker files with 10xgraph build.
+description: "Scaffold the Full setup with 10xgraph init, run it with JWT auth, call it with curl and TenxGraphClient, then generate Docker files with 10xgraph build."
 section: Examples
 group: Production
 order: 20

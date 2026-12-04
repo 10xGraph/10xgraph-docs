@@ -1,6 +1,6 @@
 ---
 title: "CORS and security headers"
-description: "Configure cross-origin requests, security headers, request size limits, and trusted proxies."
+description: "Configure CORS origins and credentials, security headers, request size limits and trusted proxies on the 10xGraph API server, and avoid unsafe wildcards."
 seoTitle: "CORS, Security Headers, and Request Limits"
 label: "CORS and security headers"
 order: 50

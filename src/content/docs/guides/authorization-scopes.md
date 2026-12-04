@@ -1,6 +1,6 @@
 ---
 title: "Authorization scopes"
-description: "Read the caller's identity and check permissions inside graph nodes and tools with get_identity, can and Identity."
+description: "Read the caller's identity with get_identity and check resource:action permissions with can and the Identity model inside graph nodes and tools in 10xGraph."
 order: 20
 group: "Identity and roles"
 section: "Security and access"

@@ -1,7 +1,7 @@
 ---
 title: Memory stores
 seoTitle: "Memory stores API reference (Python)"
-description: "Reference for BaseStore, PgVectorStore, QdrantStore, embedding classes, MemoryConfig, the agent memory system prompt and store factories."
+description: "Keep long-term agent memory across threads with BaseStore, PgVectorStore, QdrantStore, embedding classes, MemoryConfig and ReadMode, with install extras."
 section: Reference
 group: "Python library"
 order: 220

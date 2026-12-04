@@ -1,6 +1,6 @@
 ---
 title: Stream graph responses
-description: 'Stream token-by-token output using astream(), handle StreamChunk events, and pause with interrupts'
+description: "Stream token-by-token output from a compiled graph with astream(), handle StreamChunk events and delta messages, and pause a streaming run with interrupts."
 section: "Build agents"
 group: "Streaming, media and realtime"
 order: 280

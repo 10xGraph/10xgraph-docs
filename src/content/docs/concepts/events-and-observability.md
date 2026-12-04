@@ -1,6 +1,6 @@
 ---
 title: Events and observability
-description: How 10xGraph emits structured events, publishes them to external systems, and exposes metrics and tracing for production monitoring.
+description: "How 10xGraph emits structured EventModel events from a run, publishes them to Kafka, Redis, RabbitMQ or OTEL via publishers, and exposes metrics and tracing."
 updated: "2026-11-27"
 order: 5
 section: "Observability"

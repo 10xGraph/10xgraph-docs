@@ -1,7 +1,7 @@
 ---
 title: "Exceptions"
 seoTitle: "Python exceptions reference for agent graphs"
-description: "Exception hierarchy for graph execution, storage, timeouts, and media validation errors."
+description: "Python reference for the 10xGraph exception hierarchy in tenxgraph.core.exceptions: GraphError, NodeError, storage, timeout and media errors with codes."
 order: 120
 group: "Python library"
 section: Reference

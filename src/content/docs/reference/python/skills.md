@@ -1,7 +1,7 @@
 ---
 title: Skills
 seoTitle: "Skills API reference (Python)"
-description: "SkillConfig, SkillMeta, SkillDiagnostic, SkillResourceError and SkillsRegistry. Load Agent Skills into agents."
+description: "Give agents on-demand instructions with SkillConfig, SkillMeta and SkillsRegistry, load SKILL.md directories, and handle SkillDiagnostic and SkillResourceError."
 section: Reference
 group: "Python library"
 order: 90

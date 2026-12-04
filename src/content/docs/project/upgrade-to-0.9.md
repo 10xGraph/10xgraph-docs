@@ -2,7 +2,7 @@
 slug: project/upgrade-to-0.9
 title: Upgrade to 0.9
 seoTitle: "Upgrade 10xGraph to 0.9: breaking changes"
-description: Migration guide from 10xGraph 0.8 to 0.9, covering the four breaking changes and the new defaults that change runtime behaviour.
+description: "Migrate from 10xGraph 0.8 to 0.9. Covers the four breaking changes, including the anonymous default user_id, and the new defaults that change runtime behavior."
 section: Project
 order: 21
 label: Upgrade to 0.9

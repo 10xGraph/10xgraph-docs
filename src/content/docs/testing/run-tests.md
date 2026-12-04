@@ -1,7 +1,7 @@
 ---
 title: Run Tests
 seoTitle: "Run your agent test suite from the CLI"
-description: Run your 10xGraph project's test suite with 10xgraph test. Configure coverage thresholds and CI gates via 10xgraph.json.
+description: "Run your project's pytest suite with 10xgraph test, set coverage thresholds and test paths once in 10xgraph.json, and enforce them as a CI gate."
 section: "Testing and evaluation"
 group: "Unit tests"
 order: 30

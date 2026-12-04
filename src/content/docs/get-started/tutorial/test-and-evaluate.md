@@ -1,7 +1,7 @@
 ---
 title: "Test and evaluate"
 seoTitle: "Test and evaluate a 10xGraph agent"
-description: "Write a unit test with a mocked model, then run a small evaluation set against your weather agent with the 10xgraph eval command."
+description: "Write an offline unit test with a mocked TestAgent model, then run a small evaluation set against your weather agent with the 10xgraph eval command."
 updated: "2026-11-25"
 order: 110
 group: "Tutorial"

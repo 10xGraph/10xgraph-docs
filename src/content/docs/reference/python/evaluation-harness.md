@@ -1,7 +1,7 @@
 ---
 title: Evaluation harness
 seoTitle: "Evaluation harness API reference (Python)"
-description: "Pytest helpers, data models, batch runners and reporters for evaluating 10xGraph agents."
+description: "Run agent evaluations from pytest with QuickEval, batch runners, reporters and result models in tenxgraph.qa.evaluation, with signatures and examples."
 section: Reference
 group: "Python library"
 order: 290

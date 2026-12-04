@@ -1,7 +1,7 @@
 ---
 title: Evaluation Reports
 seoTitle: "Evaluation reports: HTML, JSON, JUnit"
-description: How 10xGraph evaluation reports work, HTML dashboard, JSON output, JUnit XML for CI, ReporterConfig, and how to interpret results.
+description: "Read 10xGraph evaluation reports: the HTML dashboard, JSON output, JUnit XML for CI, ReporterConfig options, and how to interpret pass rates and failures."
 section: "Testing and evaluation"
 group: "Evaluation"
 order: 90

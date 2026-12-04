@@ -1,7 +1,7 @@
 ---
 title: stream()
 seoTitle: stream() in the TypeScript client
-description: "Reference for TenxGraphClient.stream(): send messages and receive StreamChunk objects in real time, with options, event types and examples."
+description: "Stream agent output with TenxGraphClient.stream(): iterate StreamChunk objects as they arrive, with options such as on_busy and resume, and StreamEventType."
 section: Reference
 group: TypeScript client
 order: 500

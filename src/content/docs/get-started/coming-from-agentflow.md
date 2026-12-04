@@ -1,6 +1,6 @@
 ---
 title: Coming from agentflow
-description: Migrate from the old Agentflow package, import, command, config and environment variable names to 10xGraph, step by step.
+description: "Migrate from Agentflow to 10xGraph step by step: the new package, import, 10xgraph command, 10xgraph.json config and environment variable names."
 updated: "2026-11-25"
 order: 130
 group: "Next steps"

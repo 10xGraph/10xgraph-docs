@@ -1,7 +1,7 @@
 ---
 title: "Add human approval with interrupt()"
 seoTitle: "Pause for human approval: interrupt()"
-description: "Pause a graph mid-execution for human approval, correction, or choice from inside a node or tool. Resume when the decision is made."
+description: "Pause a running graph for human approval, correction or choice with interrupt() inside a node or tool, then resume the thread with a resume value."
 section: "Build agents"
 group: "Control flow"
 order: 260

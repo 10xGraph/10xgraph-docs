@@ -1,6 +1,6 @@
 ---
 title: Data and state
-description: "Where your agent state lives: threads, memory and shared server state, on Postgres and Redis in production."
+description: "Where 10xGraph keeps agent state: checkpoints for threads, long-term memory and shared server state, and how Postgres and Redis back each in production."
 section: "Data and state"
 order: 0
 updated: "2026-11-10"

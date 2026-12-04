@@ -1,7 +1,7 @@
 ---
 title: Checkpointers
 seoTitle: "Checkpointers API reference (Python)"
-description: Checkpointer implementations for state persistence. BaseCheckpointer, InMemoryCheckpointer, PgCheckpointer, SqliteCheckpointer.
+description: "Persist graph state, messages and threads with BaseCheckpointer, InMemoryCheckpointer, PgCheckpointer and SqliteCheckpointer, with import paths and extras."
 section: Reference
 group: "Python library"
 order: 210

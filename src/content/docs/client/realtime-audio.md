@@ -1,6 +1,6 @@
 ---
 title: Build a realtime audio conversation
-description: Capture microphone input, stream it to a live agent with client.realtime(), receive PCM16 audio output, and play it back in the browser.
+description: "Stream microphone audio to a LiveAgent with client.realtime(): capture PCM16 at 16 kHz, play the agent's PCM16 reply in the browser, and match the audio rates."
 section: "TypeScript client"
 group: "Features"
 order: 100
