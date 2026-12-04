@@ -74,7 +74,7 @@ What this command gives you with no other flags:
 - tests and evals scaffolded;
 - no worker, no tracing, no AG-UI.
 
-Always pass \`--storage postgres\` with \`--mode full\`: in full mode storage defaults to \`memory\`, which loses threads on restart. \`--yes --non-interactive\` stops \`init\` from asking again what you already asked.
+Always pass \`--storage postgres\` with \`--mode full\`: full mode defaults to \`postgres\` (Postgres checkpointer and a Redis cache store), and \`memory\` would lose threads on restart. \`--yes --non-interactive\` stops \`init\` from asking again what you already asked.
 
 What \`init\` writes for coding agents:
 - \`AGENTS.md\` with the 10xGraph rules block (between \`<!-- 10xgraph:start -->\` and \`<!-- 10xgraph:end -->\`). It carries the same rules as this file, and every agent reads it on every session.
@@ -483,6 +483,7 @@ Read before you write the frontend code:
 1. Look in the docs index (https://10xgraph.com/llms.txt) for the 10xGraph way.
 2. If there is none, tell the user before you write anything.
 3. Then write the simplest code inside the layout above. Never patch the framework from the app, and never invent a framework-level workaround.
+4. For what the framework handles and what your app must handle (auth on, secrets, CORS, TLS, tool policy, idempotency), read https://10xgraph.com/docs/production/shared-responsibility.md.
 
 ---
 

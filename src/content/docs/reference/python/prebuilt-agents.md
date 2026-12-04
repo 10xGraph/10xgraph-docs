@@ -59,6 +59,8 @@ def __init__(
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
     fallback_models: list[str | tuple[str, str]] | None = None,
+    model_registry: dict[str, dict[str, Any]] | None = None,
+    model_config_key: str = "model",
     multimodal_config: MultimodalConfig | None = None,
     output_schema: Any | None = None,
     main_node_name: str = "MAIN",
@@ -89,11 +91,13 @@ def __init__(
 | `memory` | `MemoryConfig \| None` | `None` | Long-term memory store configuration. |
 | `retry_config` | `Any` | `True` | Retry policy for transient LLM errors. |
 | `fallback_models` | `list[str \| tuple] \| None` | `None` | Fallback models if primary fails. |
+| `model_registry` | `dict[str, dict[str, Any]] \| None` | `None` | Named model configs. `model` names an entry when set. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `model_config_key` | `str` | `"model"` | Key in `config` that selects a registry entry per call. |
 | `multimodal_config` | `MultimodalConfig \| None` | `None` | Image/audio input/output handling. |
 | `output_schema` | `Any` | `None` | Pydantic BaseModel or TypedDict for structured output. |
 | `main_node_name` | `str` | `"MAIN"` | Graph node name for the agent. |
 | `tool_node_name` | `str` | `"TOOL"` | Graph node name for tool execution. |
-| `**agent_kwargs` | `Any` | `{}` | Additional arguments forwarded to the internal `Agent`, including `model_registry` and `model_config_key`. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `**agent_kwargs` | `Any` | `{}` | Additional arguments forwarded to the internal `Agent`. |
 
 **Returns:** `ReactAgent[StateT]`: a configured but uncompiled agent. Call `.compile()` to get a runnable `CompiledGraph`.
 
@@ -174,7 +178,7 @@ def __init__(
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `store` | `BaseStore` | required | Vector store (e.g. QdrantStore) containing the knowledge base. |
-| `agent` | `BaseAgent` | required | Pre-built agent for answer synthesis (e.g. `Agent(model="gpt-4o")`). |
+| `agent` | `BaseAgent` | required | Pre-built agent for answer synthesis (e.g. `Agent(model="gpt-4o")`). To offer several models, give this Agent a `model_registry`; RAGAgent has no registry parameter of its own. |
 | `reranker` | `BaseReranker \| None` | `None` | Optional reranker to improve precision. |
 | `top_k` | `int` | `5` | Number of candidates to retrieve from the store. Increase when using a reranker. |
 | `top_n` | `int` | `3` | Number of documents to forward to the LLM after reranking. Ignored if no reranker. |
@@ -224,6 +228,27 @@ async def main() -> None:
     )
 
 asyncio.run(main())
+```
+
+**Example with a model registry:**
+
+`RAGAgent` has no registry of its own: give it to the `agent=` Agent. The run config then picks the model for the SYNTHESIZE step, and graph info lists the names under that node:
+
+```python
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+rag = RAGAgent(
+    store=store,
+    agent=Agent(model="fast", model_registry=MODELS),
+    top_k=5,
+)
+app = rag.compile()
+
+# Answer this question with "smart"; other runs keep the default "fast".
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "smart"})
 ```
 
 ---
@@ -337,6 +362,8 @@ def __init__(
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
     fallback_models: list[str | tuple[str, str]] | None = None,
+    model_registry: dict[str, dict[str, Any]] | None = None,
+    model_config_key: str = "model",
     multimodal_config: MultimodalConfig | None = None,
     **agent_kwargs: Any,
 )
@@ -354,7 +381,7 @@ def __init__(
 | `publisher` | `BasePublisher \| list \| None` | `None` | Event publisher. |
 | `id_generator` | `BaseIDGenerator` | `DefaultIDGenerator()` | ID generator. |
 | `container` | `InjectQ \| None` | `None` | DI container. |
-| `plan_model` | `str \| None` | `None` | Override model for the planner (falls back to `model`). With a `model_registry` in `agent_kwargs`, an entry name. |
+| `plan_model` | `str \| None` | `None` | Override model for the planner (falls back to `model`). With a `model_registry`, an entry name. |
 | `reflect_model` | `str \| None` | `None` | Override model for the reflector. With a `model_registry`, an entry name. |
 | `plan_reasoning_config` | `dict \| bool \| None` | `None` | Override reasoning config for planner. |
 | `reflect_reasoning_config` | `dict \| bool \| None` | `None` | Override reasoning config for reflector. |
@@ -369,8 +396,10 @@ def __init__(
 | `memory` | `MemoryConfig \| None` | `None` | Memory config. |
 | `retry_config` | `Any` | `True` | Retry policy. |
 | `fallback_models` | `list[str \| tuple] \| None` | `None` | Fallback models. |
+| `model_registry` | `dict[str, dict[str, Any]] \| None` | `None` | Named model configs. `model`, `plan_model` and `reflect_model` name entries when set. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `model_config_key` | `str` | `"model"` | Key in `config` that selects a registry entry per call. |
 | `multimodal_config` | `MultimodalConfig \| None` | `None` | Multimodal config. |
-| `**agent_kwargs` | `Any` | `{}` | Additional Agent kwargs, including `model_registry` and `model_config_key`. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `**agent_kwargs` | `Any` | `{}` | Additional Agent kwargs. |
 
 **Returns:** `PlanActReflectAgent[StateT]`: call `.compile()` for a `CompiledGraph`.
 
@@ -437,6 +466,8 @@ def __init__(
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
     fallback_models: list[str | tuple[str, str]] | None = None,
+    model_registry: dict[str, dict[str, Any]] | None = None,
+    model_config_key: str = "model",
     multimodal_config: MultimodalConfig | None = None,
     **agent_kwargs: Any,
 )
@@ -467,8 +498,10 @@ def __init__(
 | `memory` | `MemoryConfig \| None` | `None` | Memory config. |
 | `retry_config` | `Any` | `True` | Retry policy. |
 | `fallback_models` | `list[str \| tuple] \| None` | `None` | Fallback models. |
+| `model_registry` | `dict[str, dict[str, Any]] \| None` | `None` | Named model configs. `model` names an entry when set. The Gemini two-step path (schema and tools in separate calls) is chosen from the default entry when the graph is built, so a run that switches to a Gemini entry does not use it. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `model_config_key` | `str` | `"model"` | Key in `config` that selects a registry entry per call. |
 | `multimodal_config` | `MultimodalConfig \| None` | `None` | Multimodal config. |
-| `**agent_kwargs` | `Any` | `{}` | Additional Agent kwargs, including `model_registry` and `model_config_key`. The Gemini two-step path (schema and tools in separate calls) is chosen from the default entry when the graph is built, so a run that switches to a Gemini entry does not use it. |
+| `**agent_kwargs` | `Any` | `{}` | Additional Agent kwargs. |
 
 **Returns:** `StructuredOutputAgent[StateT]`: call `.compile()` for a `CompiledGraph`.
 
@@ -539,6 +572,9 @@ def __init__(
     publisher: BasePublisher | list[BasePublisher] | None = None,
     id_generator: BaseIDGenerator = DefaultIDGenerator(),
     container: InjectQ | None = None,
+    *,
+    model_registry: dict[str, dict[str, Any]] | None = None,
+    model_config_key: str = "model",
     **supervisor_kwargs: Any,
 )
 ```
@@ -554,7 +590,11 @@ def __init__(
 | `publisher` | `BasePublisher \| list \| None` | `None` | Event publisher. |
 | `id_generator` | `BaseIDGenerator` | `DefaultIDGenerator()` | ID generator. |
 | `container` | `InjectQ \| None` | `None` | DI container. |
-| `**supervisor_kwargs` | `Any` | `{}` | Extra kwargs for the supervisor Agent, including `model_registry` and `model_config_key`. With a registry, `supervisor_model` is an entry name. |
+| `model_registry` | `dict[str, dict[str, Any]] \| None` | `None` | Named model configs for the supervisor and respond agents. `supervisor_model` names an entry when set. Workers carry their own registry on their own Agent. See [Model registry](/docs/reference/python/agent#model-registry). |
+| `model_config_key` | `str` | `"model"` | Run config key that picks a registry entry. |
+| `**supervisor_kwargs` | `Any` | `{}` | Extra kwargs for the supervisor Agent only. |
+
+Each worker Agent takes its own `model_registry`. All Agents read the same config key (`"model"`) by default, so a run config name must exist in every registry. Give each Agent its own `model_config_key` (for example `"researcher_model"`) to pick models per agent.
 
 **Raises:** `ValueError` if no workers provided, or if a worker is named `"SUPERVISOR"`.
 
@@ -592,6 +632,67 @@ app = agent.compile()
 
 # Run inside an async function: the supervisor delegates to workers until done.
 # result = await app.ainvoke({"messages": [Message.text_message("Find the latest Python release.")]}, config={"thread_id": "t1"})
+```
+
+**Example with a model registry:**
+
+`model_registry` on `SupervisorTeamAgent` covers the agents it builds (the supervisor and the reply agent), and `supervisor_model` names an entry. Each worker's `Agent` takes its own registry. With the default config key, one run config name picks the model for all of them:
+
+```python
+from tenxgraph.core.graph import Agent
+from tenxgraph.prebuilt.agent import SupervisorTeamAgent
+from tenxgraph.prebuilt.agent.supervisor_team import WorkerConfig
+
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+team = SupervisorTeamAgent(
+    supervisor_model="smart",
+    model_registry=MODELS,
+    workers={
+        "RESEARCHER": WorkerConfig(
+            agent=Agent(model="fast", model_registry=MODELS),
+            description="Searches the web for information.",
+        ),
+        "CODER": WorkerConfig(
+            agent=Agent(model="smart", model_registry=MODELS),
+            description="Writes and runs Python code.",
+        ),
+    },
+)
+app = team.compile()
+
+# The supervisor and every worker run on "fast" for this call.
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "fast"})
+```
+
+To pick a model per agent, give each one its own `model_config_key`. An agent whose key is not in the run config uses its default model:
+
+```python
+team = SupervisorTeamAgent(
+    supervisor_model="smart",
+    model_registry=MODELS,
+    model_config_key="lead_model",
+    workers={
+        "RESEARCHER": WorkerConfig(
+            agent=Agent(model="fast", model_registry=MODELS, model_config_key="researcher_model"),
+            description="Searches the web for information.",
+        ),
+        "CODER": WorkerConfig(
+            agent=Agent(model="smart", model_registry=MODELS, model_config_key="coder_model"),
+            description="Writes and runs Python code.",
+        ),
+    },
+)
+app = team.compile()
+
+# Supervisor on "fast", RESEARCHER on "smart", CODER keeps its default "smart".
+# result = await app.ainvoke(
+#     state,
+#     config={"thread_id": "t1", "lead_model": "fast", "researcher_model": "smart"},
+# )
 ```
 
 ---
@@ -646,6 +747,8 @@ def __init__(
 
 **Returns:** `SwarmAgent[StateT]`: call `.compile()` for a `CompiledGraph`.
 
+Each member Agent takes its own `model_registry`. All Agents read the same config key (`"model"`) by default, so a run config name must exist in every registry. Give each Agent its own `model_config_key` (for example `"researcher_model"`) to pick models per agent.
+
 **Example:**
 
 ```python
@@ -683,6 +786,62 @@ app = swarm.compile()
 
 # Run inside an async function: TRIAGE receives the message first.
 # result = await app.ainvoke({"messages": [Message.text_message("Write a short report on Qdrant.")]}, config={"thread_id": "t1"})
+```
+
+**Example with a model registry:**
+
+The registry goes on each member's `Agent`, not on `SwarmAgent`. With the default config key, one run config name picks the model for every member:
+
+```python
+from tenxgraph.core.graph import Agent
+from tenxgraph.prebuilt.agent import SwarmAgent
+from tenxgraph.prebuilt.agent.swarm import SwarmMemberConfig
+
+MODELS = {
+    "fast": {"model": "gpt-5-mini"},
+    "smart": {"provider": "anthropic", "model": "claude-opus-5-5"},
+}
+
+swarm = SwarmAgent(
+    members={
+        "TRIAGE": SwarmMemberConfig(
+            agent=Agent(model="fast", model_registry=MODELS),
+            can_handoff_to=["RESEARCHER"],
+            description="Routes requests.",
+        ),
+        "RESEARCHER": SwarmMemberConfig(
+            agent=Agent(model="smart", model_registry=MODELS),
+            description="Performs research.",
+        ),
+    },
+    entry="TRIAGE",
+)
+app = swarm.compile()
+
+# Every member runs on "smart" for this call.
+# result = await app.ainvoke(state, config={"thread_id": "t1", "model": "smart"})
+```
+
+To pick a model per member, give each `Agent` its own `model_config_key`. A member whose key is not in the run config uses its default `model`:
+
+```python
+triage = Agent(model="fast", model_registry=MODELS, model_config_key="triage_model")
+researcher = Agent(model="smart", model_registry=MODELS, model_config_key="researcher_model")
+
+swarm = SwarmAgent(
+    members={
+        "TRIAGE": SwarmMemberConfig(agent=triage, can_handoff_to=["RESEARCHER"]),
+        "RESEARCHER": SwarmMemberConfig(agent=researcher),
+    },
+    entry="TRIAGE",
+)
+app = swarm.compile()
+
+# TRIAGE on "smart", RESEARCHER on "fast" for this call.
+# result = await app.ainvoke(
+#     state,
+#     config={"thread_id": "t1", "triage_model": "smart", "researcher_model": "fast"},
+# )
 ```
 
 ---

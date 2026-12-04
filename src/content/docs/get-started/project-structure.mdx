@@ -8,7 +8,7 @@ order: 120
 updated: "2026-11-25"
 faq:
   - q: Which setup should I start from?
-    a: "Use Quick to try an idea, since it writes a graph, an env example and 10xgraph.json. Use Full when the agent will be deployed, because it adds a state class, a tool, a prompt-injection validator, lifecycle hooks, evals, tests, ruff and pre-commit setup, and the recommended config: JWT auth with owner-only data, a cache store with rate limiting and token revocation, and an audit log. The cache store is memory with the default memory storage and Redis with Postgres storage or a worker."
+    a: "Use Quick to try an idea, since it writes a graph, an env example and 10xgraph.json. Use Full when the agent will be deployed, because it adds a state class, a tool, a prompt-injection validator, lifecycle hooks, evals, tests, ruff and pre-commit setup, and the recommended config: JWT auth with owner-only data, a cache store with rate limiting and token revocation, and an audit log. The default Full storage is Postgres with a Redis cache store; `--storage memory` or `sqlite` use a memory cache store."
   - q: Does init overwrite my existing files?
     a: No. If a file already exists, init stops with an error unless you pass --force. A 10xgraph.json that was already in the directory is protected by the same rule.
   - q: Can I add rate limiting without auth?
@@ -19,7 +19,7 @@ faq:
 
 ## Generate the project
 
-Run init with the Full setup. The interactive command asks only the agent name, setup and AI provider, then writes the recommended setup. The command below writes a JWT-protected project with in-memory storage and a memory cache store, rate limiting and token revocation, and skips all prompts. Add `--storage postgres` for a Redis cache store.
+Run init with the Full setup. The interactive command asks only the agent name, setup and AI provider, then writes the recommended setup. The command below writes a JWT-protected project with Postgres storage and a Redis cache store, rate limiting and token revocation, and skips all prompts. `--storage postgres` is the Full default, so passing it is optional.
 
 ```bash
 # Scaffold a production project in the current directory without prompts
@@ -34,8 +34,8 @@ Without `--yes` or `--non-interactive`, init asks the three questions interactiv
 |---|---|---|---|
 | `--mode` | `quick`, `full` | `quick` | Which project to scaffold. Quick is a minimal graph with no auth. `--template quick-start\|production` is an alias. |
 | `--auth` | `none`, `jwt`, `custom` | `jwt` | Authentication scheme. Needs `--mode full`. |
-| `--storage` | `memory`, `sqlite`, `postgres`, `postgres-memory` | `memory` | Checkpointer and store preset. Needs `--mode full`. |
-| `--cache-store` | `memory`, `redis` | Follows `--storage`: `memory` for `memory` and `sqlite`, `redis` for `postgres` and `postgres-memory`; `redis` with a worker | Cache store type. Needs `--mode full`. |
+| `--storage` | `memory`, `sqlite`, `postgres`, `postgres-memory` | `postgres` | Checkpointer and store preset. Needs `--mode full`. |
+| `--cache-store` | `memory`, `redis` | Follows `--storage` (`redis` for `postgres`): `memory` for `memory` and `sqlite`, `redis` for `postgres` and `postgres-memory`; `redis` with a worker | Cache store type. Needs `--mode full`. |
 | `--rate-limit` / `--no-rate-limit` | flag | on | Adds or leaves out `cache_store.rate_limit`. Needs `--mode full`. |
 | `--token-revocation` / `--no-token-revocation` | flag | on with auth | Adds or leaves out `cache_store.token_revocation`. Ignored with `--auth none`. |
 | `--websocket` / `--no-websocket` | flag | off | Writes `websocket.enabled`. |
@@ -230,7 +230,7 @@ Init builds `10xgraph.json` from your answers and writes it after the template f
 | `ag_ui` | Always | `{"enabled": false}`, the AG-UI endpoint is off. Full adds `"allow_client_tools": false` |
 | `thread_name_generator` | Always | unset for Quick, `first_message` for Full; `module:attr` for your own class |
 | `injectq` | Full | `graph.agent:container`, defined in `graph/agent.py` |
-| `cache_store` | Full | `{"type": "memory", ...}` with the default memory storage and with `sqlite`; `{"type": "redis", ...}` with `postgres`, `postgres-memory` or a worker, and then there is no `url`, so Redis comes from `REDIS_URL`. It holds `rate_limit` (100 requests per 60 seconds, by `user`, `fail_open` false) and `token_revocation` (`true` with auth). `--cache-store` overrides the choice (a worker refuses `memory`); `--no-rate-limit` and `--no-token-revocation` leave those two out |
+| `cache_store` | Full | `{"type": "redis", ...}` with the default `postgres` storage, `postgres-memory` or a worker; `{"type": "memory", ...}` with `--storage memory` and `sqlite`. A Redis cache store has no `url`, so Redis comes from `REDIS_URL`. It holds `rate_limit` (100 requests per 60 seconds, by `user`, `fail_open` false) and `token_revocation` (`true` with auth). `--cache-store` overrides the choice (a worker refuses `memory`); `--no-rate-limit` and `--no-token-revocation` leave those two out |
 | `websocket` | Always | `{"enabled": false}`, or `true` with `--websocket` |
 | `remote_tools` | Full | `[]`, where frontend tools are declared |
 | `audit` | Full | `{"enabled": true, "sinks": ["log"], "include_reads": true}`, JSON lines on stdout |
@@ -245,7 +245,7 @@ There is no `checkpointer` key (it is refused at startup): the server uses the c
 
 <Callout type="tip" title="Switch to a durable checkpointer">
 
-The template uses `InMemoryCheckpointer`, so threads and state vanish when the server restarts. Choose a durable checkpointer before deploying: see [Set up checkpointing](/docs/guides/set-up-checkpointing) and [Checkpointing and threads](/docs/concepts/checkpointing-and-threads).
+The Quick template and Full with `--storage memory` use `InMemoryCheckpointer`, so threads and state vanish when the server restarts. Full with the default `--storage postgres` uses `PgCheckpointer`. Choose a durable checkpointer before deploying: see [Set up checkpointing](/docs/guides/set-up-checkpointing) and [Checkpointing and threads](/docs/concepts/checkpointing-and-threads).
 
 </Callout>
 
