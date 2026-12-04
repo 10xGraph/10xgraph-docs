@@ -1,7 +1,7 @@
 ---
 title: Files
 seoTitle: "File upload and media in the TS client"
-description: "Upload, retrieve, and manage multimodal files with the 10xGraph TypeScript client."
+description: "Upload files with TenxGraphClient.uploadFile, then use getFile, getFileInfo and getFileAccessUrl, and place the returned file_id and url in a MediaRef block."
 section: Reference
 group: "TypeScript client"
 order: 540

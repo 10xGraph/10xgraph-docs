@@ -1,6 +1,6 @@
 ---
 title: Roadmap and known gaps
-description: What 10xGraph does not do yet, which surfaces are incomplete, and where dated release planning actually lives.
+description: "A list of what 10xGraph does not do yet, such as per-tool permissions and A2A serving, plus where dated planning lives on GitHub issues and releases."
 section: Project
 order: 30
 label: Roadmap

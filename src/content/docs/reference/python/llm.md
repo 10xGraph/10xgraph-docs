@@ -1,7 +1,7 @@
 ---
 title: LLM Utilities
 seoTitle: "LLM utilities API reference (Python)"
-description: "Provider detection, LLM client creation, and timeout controls from tenxgraph.core.llm."
+description: "Make single-turn calls to Google, OpenAI or Anthropic outside a graph with call_llm, and detect the provider with resolve_provider_and_model."
 section: Reference
 group: "Python library"
 order: 80

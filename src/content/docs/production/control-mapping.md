@@ -1,7 +1,7 @@
 ---
 title: SOC 2, ISO 27001 and GDPR control mapping
 seoTitle: "SOC 2, ISO 27001 and GDPR control mapping"
-description: "The technical controls 10xGraph builds in for SOC 2, ISO 27001 and GDPR reviews, what is on by default, and what your organization brings."
+description: "Map the controls 10xGraph builds in to SOC 2, ISO 27001 and GDPR reviews, see what the default Full setup turns on, and what your own organization must supply."
 section: "Platform"
 order: 60
 label: Control mapping

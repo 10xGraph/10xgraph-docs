@@ -1,6 +1,6 @@
 ---
 title: Run work in the background
-description: Launch fire-and-forget async tasks from a node without blocking the response using BackgroundTaskManager.
+description: "Run fire-and-forget work from a node without blocking the response by injecting BackgroundTaskManager and calling create_task, and see how shutdown treats them."
 section: "Background jobs"
 order: 30
 label: "In-process tasks"

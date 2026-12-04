@@ -1,7 +1,7 @@
 ---
 title: Manage threads
 seoTitle: "Manage threads in the TypeScript client"
-description: List, inspect, update, and delete conversation threads and messages from the TypeScript client.
+description: "List, filter by name, paginate, inspect, update and delete conversation threads and their messages with TenxGraphClient, backed by your graph's checkpointer."
 section: "TypeScript client"
 group: "Basics"
 order: 50

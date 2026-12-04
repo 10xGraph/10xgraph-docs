@@ -1,7 +1,7 @@
 ---
 title: Testing
 seoTitle: "Testing API reference (Python)"
-description: "TestAgent, QuickTest, TestContext, QuickEval, and mocks for unit tests and evaluations without LLM API calls."
+description: "Test graphs without LLM calls using TestAgent, QuickTest, TestContext and mocks from tenxgraph.qa.testing, and run quick evaluations with QuickEval."
 section: Reference
 group: "Python library"
 order: 260

@@ -1,6 +1,6 @@
 ---
 title: Handle files and multimodal input
-description: Enable clients to upload images, audio, and documents to your agent via the file API.
+description: "Let clients upload images, audio and documents to your 10xGraph agent via POST /v1/files/upload, then send a file_id the server resolves before model calls."
 section: API server
 group: Interfaces
 order: 90

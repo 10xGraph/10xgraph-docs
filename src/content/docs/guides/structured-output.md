@@ -1,6 +1,6 @@
 ---
 title: "Structured output"
-description: "Get typed output from LLMs with automatic validation and repair. Use output_schema with Agent or StructuredOutputAgent."
+description: "Get typed output from LLMs with output_schema on an Agent, or use StructuredOutputAgent to validate the reply and ask the model again, up to max_attempts."
 seoTitle: "Structured LLM output"
 label: "Structured output"
 updated: "2026-11-26"

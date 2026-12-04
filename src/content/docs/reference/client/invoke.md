@@ -1,7 +1,7 @@
 ---
 title: "invoke()"
 seoTitle: "invoke() in the TypeScript client"
-description: "Reference for TenxGraphClient.invoke(): send messages to the agent graph, run remote tools automatically, and get the final result."
+description: "Call TenxGraphClient.invoke() with Message objects to run the agent graph, run remote tool handlers automatically, and read the final InvokeResult."
 section: Reference
 group: "TypeScript client"
 order: 490

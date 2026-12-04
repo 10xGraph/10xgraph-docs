@@ -1,6 +1,6 @@
 ---
 title: Deploy on Kubernetes
-description: "Generate a Kubernetes Deployment and Service with 10xgraph build --k8s, tuned for long-running agent operations."
+description: "Generate a Kubernetes Deployment and Service with 10xgraph build --k8s, with grace periods and probes tuned so long agent runs finish during rolling deploys."
 section: "Deploy"
 order: 20
 label: Kubernetes

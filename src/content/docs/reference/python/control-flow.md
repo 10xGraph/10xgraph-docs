@@ -1,7 +1,7 @@
 ---
 title: Control flow
 seoTitle: "Control flow API reference (Python)"
-description: "Reference for Command, interrupt(), Interrupt, GraphInterrupt, pending_interrupt, create_handoff_tool and is_handoff_tool in 10xGraph."
+description: "Steer a graph from inside nodes: Command for state updates and routing, interrupt() to pause for human input, and create_handoff_tool for agent handoffs."
 section: Reference
 group: "Python library"
 order: 130

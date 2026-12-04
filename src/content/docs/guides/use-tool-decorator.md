@@ -1,6 +1,6 @@
 ---
 title: "How to use the @tool decorator"
-description: "Mark Python functions as agent tools with metadata, parameter schemas, error handling, and dependency injection using the @tool decorator."
+description: "Mark Python functions as agent tools with the @tool decorator: set the description and tags, shape parameter schemas, and receive injected config and emit."
 section: "Build agents"
 group: "Tools and MCP"
 order: 160

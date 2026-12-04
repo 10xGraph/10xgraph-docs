@@ -1,6 +1,6 @@
 ---
 title: "Security and access"
-description: "The layers that protect a 10xGraph server and its agents in request order, what each one does by default, and what the Full setup turns on."
+description: "The security layers of a 10xGraph server in request order: TLS, CORS, rate limits, JWT auth, revocation, RBAC and tenant isolation, and the Full setup."
 section: "Security and access"
 order: 0
 updated: "2026-11-25"

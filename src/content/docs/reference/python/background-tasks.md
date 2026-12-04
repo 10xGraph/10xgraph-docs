@@ -1,6 +1,6 @@
 ---
 title: Background Task Manager
-description: "Reference for BackgroundTaskManager: create, track, wait for, cancel and shut down fire-and-forget asyncio tasks from node functions."
+description: "Run fire-and-forget async work from a node with BackgroundTaskManager: inject it, then create, track, wait for, cancel and shut down tasks, with a timeout."
 section: Reference
 group: "Python library"
 order: 160

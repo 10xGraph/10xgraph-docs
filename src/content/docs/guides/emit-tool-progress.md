@@ -1,6 +1,6 @@
 ---
 title: Emit tool progress updates
-description: Learn how to send live progress, errors, and status updates from tools during streaming execution.
+description: "Send live progress updates from tools during streaming with an emit parameter of type StreamEmitter and emit.progress, which is None under invoke."
 section: "Build agents"
 group: "Tools and MCP"
 order: 220

@@ -1,6 +1,6 @@
 ---
 title: Use MCP tools in agents
-description: Connect 10xGraph agents to MCP servers and mix local Python tools with remote MCP tools in a single graph.
+description: "Connect 10xGraph agents to MCP servers with fastmcp.Client over a config dict, stdio or URL, and mix remote MCP tools with local Python tools in one graph."
 section: "Build agents"
 group: "Tools and MCP"
 order: 210

@@ -1,6 +1,6 @@
 ---
 title: Durability and concurrency
-description: "Handle StaleStateError from optimistic concurrency when several processes advance one thread, and tune the per-step durable checkpoint."
+description: "Handle StaleStateError when several processes advance one thread, retry safely, and tune the per-step durable checkpoint PgCheckpointer saves after each node."
 section: "Data and state"
 group: "Threads and state"
 order: 20

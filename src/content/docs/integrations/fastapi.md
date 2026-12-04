@@ -1,6 +1,6 @@
 ---
 title: Embed a graph in FastAPI
-description: Run a 10xGraph agent directly in your FastAPI service with shared auth, streaming, and dependency injection.
+description: "Run a 10xGraph agent inside your own FastAPI service or behind the 10xgraph-api sidecar, with shared auth, streaming, lifespan resources and injection."
 section: Integrations
 group: Frameworks
 order: 60

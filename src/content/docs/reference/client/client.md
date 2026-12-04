@@ -1,7 +1,7 @@
 ---
 title: "TenxGraphClient"
 seoTitle: "TenxGraphClient reference (TypeScript)"
-description: "Complete reference for the TenxGraphClient class, constructor config, method list, and exports."
+description: "Reference for TenxGraphClient in 10xgraph-client: npm install, the TenxGraphConfig constructor fields, its methods for invoke, stream and threads, and exports."
 section: Reference
 group: "TypeScript client"
 order: 460

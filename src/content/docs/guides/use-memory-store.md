@@ -1,6 +1,6 @@
 ---
 title: How to use the memory store
-description: Guide to using PgVectorStore and QdrantStore for long-term memory, factory helpers, and enabling agent-level memory with MemoryConfig.
+description: "Set up PgVectorStore or QdrantStore for long-term memory, use the factory helpers, and turn on agent-level memory by passing a MemoryConfig to your agents."
 section: "Data and state"
 group: "Long-term memory"
 order: 30

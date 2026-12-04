@@ -1,7 +1,7 @@
 ---
 title: Rate Limiting
 seoTitle: "cache_store.rate_limit reference"
-description: "Fields, headers and errors of the cache_store.rate_limit block in 10xgraph.json."
+description: "Configure the cache_store.rate_limit block in 10xgraph.json: requests, window, bucket keys (ip, user, global), trusted proxies, exclude_paths and fail_open."
 section: Reference
 group: "CLI and configuration"
 order: 450

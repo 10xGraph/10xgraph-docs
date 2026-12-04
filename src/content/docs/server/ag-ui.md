@@ -1,7 +1,7 @@
 ---
 title: Serve your agent over AG-UI
 seoTitle: "Serve a 10xGraph agent over AG-UI (CopilotKit)"
-description: "Enable AG-UI support in 10xGraph to connect chat frontends like CopilotKit, test the endpoint, configure for production."
+description: "Enable the AG-UI endpoint at /v1/ag-ui with the ag-ui extra and the ag_ui key in 10xgraph.json, then test it with curl and connect frontends like CopilotKit."
 section: "API server"
 group: "Interfaces"
 order: 80

@@ -1,6 +1,6 @@
 ---
 title: Integrations
-description: Connect 10xGraph agents to your existing stack. Guides for LLM providers, frameworks, storage, and observability backends.
+description: "Connect 10xGraph agents to your existing stack with guides for LLM providers (OpenAI, Google, Anthropic), FastAPI, Postgres, Redis and observability backends."
 section: Integrations
 order: 10
 label: Overview

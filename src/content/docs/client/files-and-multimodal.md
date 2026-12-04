@@ -1,6 +1,6 @@
 ---
 title: "Work with files and multimodal messages"
-description: "Upload images, documents, and audio; reference them in messages with file_id for secure, efficient multimodal input."
+description: "Upload images, documents and audio with uploadFile() in the TypeScript client, check limits with getMultimodalConfig(), and reference files by file_id."
 section: "TypeScript client"
 group: "Features"
 order: 70

@@ -1,7 +1,7 @@
 ---
 title: RAGAgent
 seoTitle: "RAGAgent: retrieval-augmented agent"
-description: RAGAgent retrieves relevant documents from a knowledge base, optionally reranks them, then answers questions grounded in that context.
+description: "RAGAgent retrieves documents from a vector store, optionally reranks them with top_k and top_n, then answers the question grounded in the retrieved context."
 section: "Build agents"
 group: "Prebuilt agents"
 order: 130

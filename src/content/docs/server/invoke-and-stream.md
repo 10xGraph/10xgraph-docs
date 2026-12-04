@@ -1,6 +1,6 @@
 ---
 title: "Invoke and stream over REST"
-description: "Call your graph over HTTP: synchronous invoke, streaming with NDJSON, thread management, stop and fix operations."
+description: "Call your graph over HTTP with POST /v1/graph/invoke, stream results as NDJSON, manage per-user threads, and stop or fix runs on the 10xGraph API server."
 order: 60
 group: "Interfaces"
 section: "API server"

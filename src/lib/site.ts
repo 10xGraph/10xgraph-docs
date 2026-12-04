@@ -30,10 +30,10 @@ export const NAV = [
 // Blog categories. Every post has exactly one `kind`; each kind with posts gets /blog/kind/<kind>.
 // Rules for what belongs in each: CONTENT_GUIDE.md at the repo root.
 export const BLOG_KINDS = {
-  tutorial: { label: 'Tutorials', blurb: 'Problem-first builds with 10xGraph: real use cases, working code, tested end to end.' },
-  paper: { label: 'Papers', blurb: 'Research papers on agents, implemented in 10xGraph and run, with results, costs and limits.' },
-  engineering: { label: 'Engineering', blurb: 'How 10xGraph works inside and why: failure modes, storage, auth and the runtime.' },
-  release: { label: 'Releases', blurb: 'What changed in notable 10xGraph releases and how to upgrade. Every version is in the changelog.' },
+  tutorial: { label: 'Tutorials', blurb: 'Problem-first builds with 10xGraph: real use cases for AI agents, with complete working code you can run yourself, each one tested end to end.' },
+  paper: { label: 'Papers', blurb: 'Research papers on AI agents, implemented in 10xGraph and actually run, with the results we measured, what each run cost, and the limits we hit along the way.' },
+  engineering: { label: 'Engineering', blurb: 'How 10xGraph works inside and why: engineering notes on failure modes, storage, auth and the agent runtime, and the reasoning behind each design.' },
+  release: { label: 'Releases', blurb: 'What changed in notable 10xGraph releases of the core, API server and TypeScript client, and how to upgrade. Every published version is in the changelog.' },
   news: { label: 'News', blurb: 'Project announcements from the 10xGraph team: the rename from Agentflow, new packages, the GitHub org move and roadmap updates.' },
 } as const;
 export type BlogKind = keyof typeof BLOG_KINDS;
@@ -83,19 +83,19 @@ export const SECTION_INFO: Record<DocSection, { slug: string; title: string; blu
   'Data and state': { slug: 'data', title: 'Data and state: threads, memory and your databases', blurb: 'Checkpointing, durability, long-term memory, the cache store, Postgres and Redis, your own database, and backup and restore.' },
   'Background jobs': { slug: 'jobs', title: 'Background jobs: worker, scheduler and tasks', blurb: 'Run Python tasks on a TaskIQ worker with schedules, progress and cancel, as the user who queued them, or in process for small jobs.' },
   Observability: { slug: 'observability', title: 'Observability: logs, metrics, traces and events', blurb: 'JSON logs and request ids, Prometheus metrics, OpenTelemetry traces to Phoenix, Logfire, LangSmith or OTLP, and event publishers.' },
-  Deploy: { slug: 'deploy', title: 'Deploy 10xGraph: Docker, Compose and Kubernetes', blurb: 'Generate Docker, Compose and Kubernetes files, run many replicas safely, and shut down without losing runs.' },
-  Concepts: { slug: 'concepts', title: '10xGraph concepts: graphs, state, agents, tools', blurb: 'How the engine works: graphs, state and messages, agents and tools, routing, interrupts, streaming, injection, context, errors, remote tools, media and extension points.' },
+  Deploy: { slug: 'deploy', title: 'Deploy 10xGraph: Docker, Compose and Kubernetes', blurb: 'Generate Docker, Compose and Kubernetes files with 10xgraph build, run many replicas safely, set ID generators, and shut down without losing runs.' },
+  Concepts: { slug: 'concepts', title: '10xGraph concepts: graphs, state, agents, tools', blurb: 'How the engine works: graphs, state, messages, agents, tools, routing, interrupts, streaming, injection, context, errors, remote tools, media and extensions.' },
   'Build agents': { slug: 'guides', title: 'Build agents with 10xGraph: Python guides', blurb: 'Task guides for the Python library: agents and graphs, prebuilt agents and tools, MCP, memory, multi-agent flows, streaming, safety and observability.' },
   'API server': { slug: 'server', title: 'The 10xGraph API server: run, secure, deploy', blurb: 'Run your graph as a production API: configuration, auth, rate limits, streaming, WebSockets, AG-UI, files, observability and deployment.' },
   'TypeScript client': { slug: 'client', title: '10xGraph TypeScript client: call agents from apps', blurb: 'Call a 10xGraph server from TypeScript: invoke, stream, threads, remote tools, files, memory, realtime audio, errors and Next.js.' },
-  'Testing and evaluation': { slug: 'testing', title: 'Testing and evaluating AI agents with 10xGraph', blurb: 'Unit tests with mocked models, evaluation sets, criteria, simulated users, reports and quality gates in CI.' },
+  'Testing and evaluation': { slug: 'testing', title: 'Testing and evaluating AI agents with 10xGraph', blurb: 'Test AI agents with 10xGraph: unit tests with mocked models, evaluation sets, criteria, simulated users, pytest evals, reports and quality gates in CI.' },
   Integrations: { slug: 'integrations', title: '10xGraph integrations: models, frameworks, storage', blurb: 'Use 10xGraph with OpenAI, Google and Anthropic models, FastAPI, CopilotKit, Postgres and Redis, and AI coding assistants.' },
   Examples: { slug: 'examples', title: '10xGraph examples: walkthroughs and use cases', blurb: 'Walkthroughs of the examples in the repository, from a single tool agent to MCP and multi-agent systems, plus complete use cases.' },
-  Reference: { slug: 'reference', title: '10xGraph reference: Python, REST API, CLI, TS client', blurb: 'Exact details: the Python library, the REST API, the CLI and configuration, the TypeScript client and error codes.' },
-  Troubleshooting: { slug: 'troubleshooting', title: 'Troubleshooting 10xGraph: install, server, client', blurb: 'Fixes for common problems with installation, providers, the API server, deployments, the client and the playground.' },
+  Reference: { slug: 'reference', title: '10xGraph reference: Python, REST API, CLI, TS client', blurb: 'Exact signatures and options for the 10xGraph Python library, the REST API, the CLI and 10xgraph.json configuration, the TypeScript client and error codes.' },
+  Troubleshooting: { slug: 'troubleshooting', title: 'Troubleshooting 10xGraph: install, server, client', blurb: 'Symptoms, causes and fixes for 10xGraph problems with installation, model providers, the API server, deployments, the TypeScript client and the playground.' },
   Glossary: { slug: 'glossary', title: 'AI agent glossary: key terms, explained', blurb: 'Plain definitions of AI agent terms: agents, ReAct, state graphs, memory, MCP, RAG, streaming, durable execution and idempotent tool calls.' },
-  Compare: { slug: 'compare', title: '10xGraph compared with other agent frameworks', blurb: 'How 10xGraph compares with LangGraph, CrewAI, AutoGen, LlamaIndex agents and Google ADK, and when to pick each.' },
-  Project: { slug: 'project', title: '10xGraph project: roadmap, security, upgrades', blurb: 'How the 10xGraph project is run: roadmap, security policy, upgrade guides, maintainers, support and contributing.' },
+  Compare: { slug: 'compare', title: '10xGraph compared with other agent frameworks', blurb: 'How 10xGraph compares with LangGraph, CrewAI, AutoGen, LlamaIndex agents and Google ADK, side by side, and when each one is the better pick for your agents.' },
+  Project: { slug: 'project', title: '10xGraph project: roadmap, security, upgrades', blurb: 'How the 10xGraph project is run: roadmap, security policy, stability and versioning, upgrade guides to 1.0 and 1.1, maintainers, support and contributing.' },
 };
 
 // Project policies linked from the footer: the license file, plus the docs pages for contributing and security.

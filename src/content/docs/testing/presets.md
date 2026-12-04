@@ -1,6 +1,6 @@
 ---
 title: Evaluation Presets and Configuration
-description: "Ready-made evaluation presets for common scenarios and how to build custom EvalConfig for specific needs."
+description: "Use EvalPresets such as tool_usage, response_quality and safety_check for common evaluation scenarios, and build a custom EvalConfig when presets do not fit."
 section: "Testing and evaluation"
 group: "Evaluation"
 order: 70

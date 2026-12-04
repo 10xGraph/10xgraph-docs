@@ -1,7 +1,7 @@
 ---
 title: Evaluation
 seoTitle: "Evaluation API reference (Python)"
-description: "The evaluation API: classes for datasets, criteria, execution and results."
+description: "Score a 10xGraph agent on labelled datasets with EvalSet, EvalConfig, EvalPresets and AgentEvaluator, and wire a TrajectoryCollector to a compiled graph."
 section: Reference
 group: "Python library"
 order: 270

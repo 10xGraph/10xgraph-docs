@@ -1,6 +1,6 @@
 ---
 title: API Server Troubleshooting
-description: Symptoms, causes, and fixes for 10xGraph API server problems at startup, at request time, and in production deployments.
+description: "Find symptoms, causes and fixes for 10xGraph API server problems at startup, at request time or in production, from a bad 10xgraph.json to unreachable backends."
 section: Troubleshooting
 order: 40
 updated: "2026-11-10"

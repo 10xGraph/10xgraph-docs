@@ -1,7 +1,7 @@
 ---
 title: Tools
 seoTitle: "ToolNode API reference (Python)"
-description: "ToolNode, ToolResult, and utilities for tool registration and execution."
+description: "Register Python functions and MCP tools with ToolNode, build JSON schemas from type annotations, run calls in parallel, and use ToolResult and @tool."
 section: Reference
 group: "Python library"
 order: 40

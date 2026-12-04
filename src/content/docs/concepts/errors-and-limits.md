@@ -1,7 +1,7 @@
 ---
 title: Errors and limits
 seoTitle: "Errors, limits and retries in graph runs"
-description: "Exception taxonomy, execution limits, retry behavior, and error recovery in graph execution."
+description: "The 10xGraph exception taxonomy, including GraphError, NodeError and storage errors, plus node timeouts, recursion limits, retries and what clients see."
 updated: "2026-11-25"
 order: 150
 group: "Reliability"

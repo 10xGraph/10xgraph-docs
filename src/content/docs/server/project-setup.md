@@ -1,6 +1,6 @@
 ---
 title: Initialize a Project
-description: "Scaffold a 10xGraph project with interactive prompts or CLI flags, and understand what each setup generates."
+description: "Scaffold a 10xGraph project with 10xgraph init using interactive prompts or flags like --mode, --provider and --storage, and see what each setup generates."
 section: "API server"
 group: "Basics"
 order: 40

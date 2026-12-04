@@ -1,6 +1,6 @@
 ---
 title: Emit events from your graph
-description: "Forward structured events to observability systems using Redis, Kafka, RabbitMQ and more."
+description: "Forward run, node and tool events to Kafka, Redis, RabbitMQ or the console with publishers, and write a custom publisher by subclassing BasePublisher."
 section: "Observability"
 group: "Events"
 order: 60

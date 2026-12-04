@@ -1,7 +1,7 @@
 ---
 title: Coding assistants
 seoTitle: "10xGraph skills for Codex, Claude, Copilot"
-description: Install the bundled 10xGraph skill for Codex, Claude, or GitHub Copilot so they understand the framework and write correct code.
+description: "Install the bundled 10xGraph skill with 10xgraph skills so Claude Code, Codex or GitHub Copilot understand the framework and write correct code."
 section: Integrations
 group: "Coding assistants"
 order: 80

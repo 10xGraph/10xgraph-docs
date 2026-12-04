@@ -1,7 +1,7 @@
 ---
 title: Google
 seoTitle: "Google provider: Gemini models"
-description: Configure the Google provider to run Gemini models via Google AI Studio or Vertex AI.
+description: "Configure the Google provider in 10xGraph to run Gemini models through Google AI Studio or Vertex AI, with context caching, thinking and structured output."
 section: Integrations
 group: "Models"
 order: 40

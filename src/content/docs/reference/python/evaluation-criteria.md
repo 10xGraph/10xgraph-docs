@@ -1,6 +1,6 @@
 ---
 title: Evaluation criteria
-description: "Signatures, parameters, and behaviour of every evaluation criterion class"
+description: "Signatures, constructor parameters and report names of every evaluation criterion class in tenxgraph.qa.evaluation, plus how to write one with BaseCriterion."
 section: Reference
 group: "Python library"
 order: 280

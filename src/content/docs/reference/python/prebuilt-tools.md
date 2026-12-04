@@ -1,7 +1,7 @@
 ---
 title: "Prebuilt tools"
 seoTitle: "Prebuilt tools reference for Python"
-description: "Reference for 10xGraph prebuilt tools: web fetch, file operations, web and semantic search, safe calculator, and long-term memory tools."
+description: "Reference for the 10xGraph prebuilt tools safe_calculator, fetch_url, google_web_search, vertex_ai_search and file tools, with signatures and deprecation notes."
 order: 250
 group: "Python library"
 section: Reference

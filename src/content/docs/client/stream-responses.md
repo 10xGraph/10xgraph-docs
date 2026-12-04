@@ -1,7 +1,7 @@
 ---
 title: Stream responses
 seoTitle: "Stream agent responses in TypeScript"
-description: Process agent responses token-by-token with client.stream() and client.wsStream().
+description: "Process agent output as it arrives with client.stream() and client.wsStream(): iterate StreamChunk events with for await, handling message, state and error."
 section: "TypeScript client"
 group: "Basics"
 order: 40

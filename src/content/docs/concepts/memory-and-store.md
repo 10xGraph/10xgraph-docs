@@ -1,7 +1,7 @@
 ---
 title: Long-term Memory
 seoTitle: "Long-term memory in 10xGraph"
-description: How to build agents that learn and remember across conversations using semantic memory storage and retrieval.
+description: "Give agents long-term memory across threads: how the memory store differs from the checkpointer, and the no_retrieval, preload and postload modes."
 section: "Data and state"
 order: 25
 group: "Long-term memory"

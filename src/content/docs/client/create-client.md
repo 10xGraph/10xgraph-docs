@@ -1,6 +1,6 @@
 ---
 title: Create and configure the client
-description: Install the TypeScript client and configure authentication to communicate with a 10xGraph API server securely.
+description: "Install 10xgraph-client and create a TenxGraphClient with bearer, Basic or custom-header auth, set a timeout and debug logging, and verify the connection."
 section: "TypeScript client"
 group: "Basics"
 order: 20

@@ -1,7 +1,7 @@
 ---
 title: "Runtime utilities"
 seoTitle: "Python runtime utilities reference"
-description: "Shutdown, logging, async helpers, message conversion, tool metadata, and metrics instrumentation."
+description: "Use tenxgraph.utils helpers: GracefulShutdownManager for SIGINT and SIGTERM, secret redaction for logs, sync or async calling, message conversion and metrics."
 order: 180
 group: "Python library"
 section: Reference

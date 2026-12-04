@@ -1,7 +1,7 @@
 ---
 title: CLI Overview
 seoTitle: "10xGraph CLI commands reference"
-description: "Quick reference for 10xGraph CLI commands: scaffold, serve, test, and deploy agents."
+description: "Quick reference for the 10xgraph CLI from the 10xgraph-api package: init, dev, build, worker, scheduler, test, eval, config and audit, and what each does."
 section: "API server"
 group: "Basics"
 order: 50

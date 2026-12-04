@@ -1,7 +1,7 @@
 ---
 title: Anthropic
 seoTitle: "Anthropic provider: Claude models"
-description: Configure the Anthropic provider to run Claude models via the Claude API, Google Cloud Vertex AI, or Amazon Bedrock.
+description: "Configure the Anthropic provider in 10xGraph to run Claude models through the Claude API, Google Cloud Vertex AI or Amazon Bedrock, with thinking and caching."
 section: Integrations
 group: "Models"
 order: 50

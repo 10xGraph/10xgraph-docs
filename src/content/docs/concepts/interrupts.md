@@ -1,6 +1,6 @@
 ---
 title: "Interrupts: human-in-the-loop"
-description: "Pause graph execution from inside a node or tool to request human input, then resume with an answer."
+description: "Pause a graph with interrupt() inside a node or tool to ask a human for approval or input, inspect the paused thread, then resume it with the answer."
 order: 70
 group: "Foundations"
 section: Concepts

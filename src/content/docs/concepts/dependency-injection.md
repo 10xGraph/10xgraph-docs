@@ -1,7 +1,7 @@
 ---
 title: Dependency Injection
 seoTitle: "Dependency injection concepts (InjectQ)"
-description: How dependency injection decouples your code from the framework and manages service lifecycles in nodes and tools.
+description: "How 10xGraph injects framework parameters and your own services, such as database clients, the store and the checkpointer, into nodes and tools."
 section: Concepts
 order: 80
 group: "Foundations"

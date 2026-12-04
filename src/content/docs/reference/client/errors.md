@@ -1,7 +1,7 @@
 ---
 title: "Error handling"
 seoTitle: "Error handling reference (TypeScript)"
-description: "Every error class exported by the TypeScript client, its status and error code, when it is thrown, and how to handle it."
+description: "Look up each TypeScript client error class, such as TenxGraphError, GraphRecursionError and RateLimitError, how it maps from the error code or HTTP status."
 section: Reference
 group: "TypeScript client"
 order: 560

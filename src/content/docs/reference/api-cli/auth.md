@@ -1,7 +1,7 @@
 ---
 title: Authentication
 seoTitle: "API server authentication and authorization"
-description: Configure JWT, custom BaseAuth classes, roles, permissions and reach for the 10xGraph API server.
+description: "Set up 10xGraph API authentication: open by default, JWT with JWT_SECRET_KEY and JWT_ALGORITHM, custom BaseAuth classes, plus roles, permissions and reach."
 section: Reference
 group: "CLI and configuration"
 order: 440

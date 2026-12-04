@@ -1,6 +1,6 @@
 ---
 title: Manage conversation context
-description: "Keep message history within your LLM's context window using trimming and summarization."
+description: "Keep message history inside the LLM context window by trimming with MessageContextManager or summarizing with SummaryContextManager, and when to pick each."
 section: "Build agents"
 group: "Context and dependencies"
 order: 230

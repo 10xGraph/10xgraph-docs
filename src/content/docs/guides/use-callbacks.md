@@ -1,6 +1,6 @@
 ---
 title: Use Callbacks and Hooks
-description: "Hook into graph execution to log, validate, trace, and respond to events at two levels"
+description: "Use CallbackManager to run before_invoke, after_invoke and on_error callbacks on LLM, tool and MCP calls, plus hooks such as on_graph_start and on_checkpoint."
 section: "Build agents"
 group: "Control flow"
 order: 270

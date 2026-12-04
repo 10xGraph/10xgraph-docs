@@ -1,6 +1,6 @@
 ---
 title: Routing, Command and callbacks
-description: Route execution with conditional edges, Command, or callbacks. Validate and transform invocations. Monitor and coordinate your graph.
+description: "Choose between conditional edges, Command and callbacks: route by state or dynamically, and use a CallbackManager to validate and log LLM and tool calls."
 section: Concepts
 order: 60
 group: "Foundations"

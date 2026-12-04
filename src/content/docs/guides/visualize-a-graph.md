@@ -1,6 +1,6 @@
 ---
 title: "Visualize a graph"
-description: "Inspect and visualize your compiled graph structure to understand agent flow and debug routing."
+description: "Call generate_graph() on a compiled graph or GET /v1/graph on the server to get nodes and edges as JSON, then render them as a diagram to debug routing."
 order: 70
 group: "Agents and graphs"
 section: "Build agents"

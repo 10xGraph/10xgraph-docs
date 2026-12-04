@@ -1,7 +1,7 @@
 ---
 title: Playground
 seoTitle: "Playground for testing agents locally"
-description: Test your agent with the 10xGraph playground, a hosted UI for interactive development and debugging.
+description: "Run 10xgraph dev to open the hosted playground, allow Chrome to reach your local server, and chat with your agent and inspect its threads and runs."
 section: "API server"
 group: "Tools"
 order: 110

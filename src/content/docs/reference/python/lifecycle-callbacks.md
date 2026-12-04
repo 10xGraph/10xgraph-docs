@@ -1,6 +1,6 @@
 ---
 title: Lifecycle Callbacks
-description: GraphLifecycleHook, GraphLifecycleContext - hook into graph-level events (start, end, error, interrupt, resume, checkpoint, state update).
+description: "Run code at graph start, end, error, interrupt, resume, checkpoint and state update by subclassing GraphLifecycleHook, with GraphLifecycleContext fields."
 section: Reference
 group: "Python library"
 order: 150

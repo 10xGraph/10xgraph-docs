@@ -1,6 +1,6 @@
 ---
 title: Observability endpoints
-description: Reference for the GET /v1/observability/{thread_id} endpoint that reconstructs a run trace with spans, events, and token usage.
+description: "Call GET /v1/observability/{thread_id} to get a reconstructed run trace: span tree, event list, token usage and call counts, with limits and empty results."
 section: Reference
 group: "REST API"
 order: 380

@@ -1,7 +1,7 @@
 ---
 title: Extension points
 seoTitle: "Extending 10xGraph with base classes"
-description: "Abstract base classes in 10xGraph let you customize storage, auth, LLM integration, and event publishing without changing graph logic."
+description: "Customize 10xGraph by subclassing base classes such as BaseCheckpointer and BaseStore for storage, auth, LLM calls, IDs and events, leaving graph logic alone."
 section: Concepts
 order: 220
 group: "Tools, media and extension"

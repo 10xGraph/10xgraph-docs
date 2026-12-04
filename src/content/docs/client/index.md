@@ -1,6 +1,6 @@
 ---
 title: TypeScript client
-description: "Connect browser and Node.js apps to 10xGraph over REST, streaming, and WebSockets with the typed SDK."
+description: "10xgraph-client is the typed TypeScript SDK for a 10xGraph server in browser and Node.js: invoke, HTTP and WebSocket streaming, threads, memory and realtime."
 section: "TypeScript client"
 order: 10
 updated: "2026-11-26"

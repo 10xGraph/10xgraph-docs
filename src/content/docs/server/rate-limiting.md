@@ -1,6 +1,6 @@
 ---
 title: Configure Rate Limiting
-description: How to enable and configure the built-in sliding-window rate limiter in the 10xGraph API.
+description: "Turn on the built-in sliding-window rate limiter in the 10xGraph API: set requests, window and by, exclude paths, and share a Redis cache store across workers."
 section: "Security and access"
 group: "Protect the server"
 order: 40
