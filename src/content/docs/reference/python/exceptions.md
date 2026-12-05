@@ -700,7 +700,7 @@ except MetricsError:
 
 Raised when a provider or model cannot accept a given media input; inherits from Exception.
 
-This error is raised before the provider call when the target model does not support the media type or no viable transport path exists. If you omit `message`, one is built from the other parameters and ends with a suggestion, such as using a vision-capable model for images or uploading the file first for URLs.
+This error is raised before the provider call when the provider does not support the media type or no viable transport path exists. If you omit `message`, one is built from the other parameters and ends with a suggestion, such as using a vision-capable model for images or uploading the file first for URLs.
 
 **Signature**
 

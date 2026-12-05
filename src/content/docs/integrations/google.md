@@ -260,13 +260,10 @@ config = EvalConfig(
 ## Thinking Models
 
 Gemini thinking models support extended thinking. Control it via `reasoning_config`
-(the default is effort `"low"`, which is `thinking_budget=512`; pass a dict for more). Thinking is not applied when `output_schema` is set
-or `output_type` is not text or json.
+(left unset, nothing is sent and Gemini thinks dynamically). Thinking is not applied when
+`output_type` is not text or json. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
 
 ```python
-# Enable with defaults
-agent = Agent(model="gemini-2.5-flash", reasoning_config=True)
-
 # Set token budget explicitly (Gemini 2.5 style)
 agent = Agent(
     model="gemini-2.5-flash",
@@ -285,8 +282,8 @@ agent = Agent(
     reasoning_config={"effort": "medium"},  # "low" | "medium" | "high"
 )
 
-# Disable
-agent = Agent(model="gemini-2.5-flash", reasoning_config=False)
+# Turn thinking off (Gemini 2.5 Flash; other models differ, see Google's docs)
+agent = Agent(model="gemini-2.5-flash", reasoning_config={"thinking_budget": 0})
 ```
 
 Effort-to-budget mapping used internally:

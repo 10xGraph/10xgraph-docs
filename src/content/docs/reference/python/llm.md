@@ -42,7 +42,7 @@ async def call_llm(
     *,
     system_prompt: str | None = None,
     max_tokens: int = 1024,
-    temperature: float = 0.3,
+    temperature: float | None = None,
     json_mode: bool = False,
     use_vertex_ai: bool = False,
     api_style: Literal["responses", "chat"] = "responses",
@@ -58,13 +58,11 @@ Single-turn call with provider auto-detection. The provider and model name are r
 | `prompt` | `str` | **required** | The user-turn content. |
 | `system_prompt` | `str \| None` | `None` | System instruction prepended to the request. |
 | `max_tokens` | `int` | `1024` | Maximum tokens to generate. |
-| `temperature` | `float` | `0.3` | Sampling temperature. |
+| `temperature` | `float \| None` | `None` | Sampling temperature. Sent only when set; `None` leaves the model's own default. Some models (OpenAI reasoning models, newer Claude models) reject it. |
 | `json_mode` | `bool` | `False` | Ask for JSON output. Google and OpenAI use their native JSON modes. Anthropic has no equivalent, so an instruction is appended to the system prompt. |
 | `use_vertex_ai` | `bool` | `False` | Use the Google Vertex AI client for Google models. Claude model names still resolve to Anthropic. |
 | `api_style` | `"responses" \| "chat"` | `"responses"` | OpenAI only. `"responses"` uses `client.responses.create`. Use `"chat"` for models that only support the legacy Chat Completions endpoint. |
 | `**llm_kwargs` | any | none | Provider-specific parameters forwarded to the underlying API call. `anthropic_backend` is consumed here to pick the Anthropic backend. |
-
-For Anthropic, `temperature` is dropped for current Claude models that reject it, so it has no effect there.
 
 **Returns:** the plain tuple `(text, input_tokens, output_tokens, cache_read_tokens)`. Token counts are `0` when the provider does not report them.
 

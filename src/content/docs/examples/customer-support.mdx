@@ -329,7 +329,7 @@ Two `MemoryConfig` objects over the same store. Memory is keyed by `config["user
         system_prompt=prompts.TRIAGE,
         tool_node=ToolNode([lookup_customer]),
         memory=preload,
-        reasoning_config=None,  # routing is easy; skip thinking tokens
+        reasoning_config={"thinking_budget": 0},  # routing is easy; Gemini 2.5 Flash thinking off
     )
     billing = Agent(
         model="gpt-5-mini",
@@ -345,7 +345,7 @@ Two `MemoryConfig` objects over the same store. Memory is keyed by `config["user
     )
 ```
 
-Three ordinary `Agent` objects. Each has its own model string, system prompt, `ToolNode` and memory mode. Triage sets `reasoning_config=None` because routing is easy and thinking tokens would only add cost. The provider is detected from the model string, so nothing else in the code names a company.
+Three ordinary `Agent` objects. Each has its own model string, system prompt, `ToolNode` and memory mode. Triage sets `reasoning_config={"thinking_budget": 0}`, which turns thinking off on Gemini 2.5 Flash, because routing is easy and thinking tokens would only add cost. Other models use different off values; see [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration). The provider is detected from the model string, so nothing else in the code names a company.
 
 ```python
     return SwarmAgent(
@@ -591,7 +591,7 @@ def build_swarm(store: QdrantStore) -> SwarmAgent:
         system_prompt=prompts.TRIAGE,
         tool_node=ToolNode([lookup_customer]),
         memory=preload,
-        reasoning_config=None,  # routing is easy; skip thinking tokens
+        reasoning_config={"thinking_budget": 0},  # routing is easy; Gemini 2.5 Flash thinking off
     )
     billing = Agent(
         model="gpt-5-mini",

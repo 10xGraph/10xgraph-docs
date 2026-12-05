@@ -493,7 +493,7 @@ resolver = resolver.with_cache(my_cache, expiration_seconds=7200)
 
 ### `resolve_for_openai(ref: MediaRef, model: str | None = None) -> dict[str, Any]`
 
-Convert a `MediaRef` to an OpenAI-style content part. If `model` is provided, checks the capability matrix and raises `UnsupportedMediaInputError` for text-only models.
+Convert a `MediaRef` to an OpenAI-style content part. If `model` is provided, checks the provider's media capabilities (not per model) and raises `UnsupportedMediaInputError` when the provider does not support the media type. A model that cannot take an image is rejected by the provider itself.
 
 **Returns:** A dict like `{"type": "image_url", "image_url": {"url": "..."}}`
 

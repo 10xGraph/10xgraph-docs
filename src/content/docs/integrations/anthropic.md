@@ -125,7 +125,7 @@ agent = Agent(
 
 ## Extended thinking and reasoning
 
-Claude supports extended thinking (internal reasoning before responding) through the `reasoning_config` parameter. It is on by default at effort `"low"` (the lowest); pass a dict such as `{"effort": "medium"}` for more, or pass `None` or `False` to turn it off:
+Claude supports extended thinking (internal reasoning before responding) through the `reasoning_config` parameter. Left unset, no `thinking` is sent: Opus 4.7 and 4.8 then do not think, and models that think by default return no thinking summary. Pass a dict to turn it on:
 
 ```python
 agent = Agent(
@@ -134,9 +134,9 @@ agent = Agent(
 )
 ```
 
-Internally, 10xGraph translates `reasoning_config={"effort": "high"}` to Anthropic's `thinking={"type": "adaptive"}` plus `output_config={"effort": "high"}`. This enables longer, more deliberate reasoning for complex problems.
+10xGraph translates `reasoning_config={"effort": "high"}` to Anthropic's `thinking={"type": "adaptive", "display": "summarized"}` plus `output_config={"effort": "high"}`. Any dict gets the `summarized` display, so the thinking summary is returned; set `display` in the dict to change it. A `thinking=` provider kwarg always wins over what `reasoning_config` would send.
 
-The parameters `budget_tokens` and `thinking_budget` are not used. Newer Claude models reject these with a 400 error when combined with the model's adaptive reasoning control. 10xGraph detects these and logs a warning without sending them. Use the `effort` setting (`"low"`, `"medium"`, or `"high"`) to control reasoning depth.
+Claude models before 4.6 need their own setting. Pass `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg. `budget_tokens` and `thinking_budget` inside `reasoning_config` are not sent; 10xGraph logs a warning. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration) for the shared rules.
 
 ### Thinking blocks are kept and replayed
 
@@ -154,7 +154,7 @@ Error code: 400 - invalid_request_error: messages.1.content.2: Invalid `signatur
 
 The check is enforced by default for Anthropic accounts created on or after 2026-08-31 (Claude Fable 5.1, Opus 5.5, Sonnet 5.5). Older accounts are not enforced unless the request sets the field below.
 
-No 10xGraph code change is needed. `Agent` (and `ReactAgent`, which forwards them) sends unknown keyword arguments straight to `client.messages.create`, and `reasoning_config` keeps a `thinking` value you pass (effort still comes from `reasoning_config`):
+No 10xGraph code change is needed. `Agent` (and `ReactAgent`, which forwards them) sends unknown keyword arguments straight to `client.messages.create`, and a `thinking` value you pass wins over the one `reasoning_config` would send (effort still comes from `reasoning_config`):
 
 ```python
 agent = Agent(
@@ -199,11 +199,7 @@ agent = Agent(
 
 ## Sampling parameters on newer models
 
-Several recent Claude models (`claude-fable-5`, `claude-mythos-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-opus-4-7`, and `claude-sonnet-5`) reject the traditional sampling parameters `temperature`, `top_p`, and `top_k` with a 400 error. 10xGraph automatically detects these models and strips those parameters before sending the request, logging a warning so you know it happened.
-
-Older Claude models still accept these parameters, so they are stripped per-model rather than globally. The Bedrock model ID prefix (`anthropic.`) is stripped before checking the model name.
-
-If your code passes sampling parameters and you see them silently dropped, switch to using `reasoning_config` with the `effort` parameter to control the model's reasoning depth, or use `temperature` on older models that accept it.
+The `anthropic` SDK 1.x has no `temperature`, `top_p` or `top_k` parameters, so 10xGraph drops them with a warning on every Claude model. Use `reasoning_config` with `effort` to control reasoning depth.
 
 ## Provider-specific settings
 

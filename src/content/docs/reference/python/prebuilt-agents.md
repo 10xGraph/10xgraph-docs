@@ -54,7 +54,7 @@ def __init__(
     extra_messages: list[Message] | None = None,
     trim_context: bool = False,
     tools_tags: set[str] | None = None,
-    reasoning_config: dict[str, Any] | bool | None = True,
+    reasoning_config: dict[str, Any] | None = None,
     skills: SkillConfig | None = None,
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
@@ -86,7 +86,7 @@ def __init__(
 | `extra_messages` | `list[Message] \| None` | `None` | Additional messages sent after the history on every call. Text supports `{field}` state placeholders. See [Per-request context and prompt caching](/docs/guides/configure-agent#per-request-context-and-prompt-caching). |
 | `trim_context` | `bool` | `False` | Enable automatic context message trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag (only if tools come from Skills). |
-| `reasoning_config` | `dict \| bool \| None` | `True` | Extended thinking config (provider-dependent). |
+| `reasoning_config` | `dict \| None` | `None` | Extended thinking config. `None` sends nothing, so the model's own default applies. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration). |
 | `skills` | `SkillConfig \| None` | `None` | Agent Skills configuration. |
 | `memory` | `MemoryConfig \| None` | `None` | Long-term memory store configuration. |
 | `retry_config` | `Any` | `True` | Retry policy for transient LLM errors. |
@@ -349,15 +349,15 @@ def __init__(
     *,
     plan_model: str | None = None,
     reflect_model: str | None = None,
-    plan_reasoning_config: dict[str, Any] | bool | None = None,
-    reflect_reasoning_config: dict[str, Any] | bool | None = None,
+    plan_reasoning_config: dict[str, Any] | None = None,
+    reflect_reasoning_config: dict[str, Any] | None = None,
     client: Any = None,
     pass_user_info_to_mcp: bool = False,
     mcp_auth: Any = None,
     extra_messages: list[Message] | None = None,
     trim_context: bool = False,
     tools_tags: set[str] | None = None,
-    reasoning_config: dict[str, Any] | bool | None = True,
+    reasoning_config: dict[str, Any] | None = None,
     skills: SkillConfig | None = None,
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
@@ -383,15 +383,15 @@ def __init__(
 | `container` | `InjectQ \| None` | `None` | DI container. |
 | `plan_model` | `str \| None` | `None` | Override model for the planner (falls back to `model`). With a `model_registry`, an entry name. |
 | `reflect_model` | `str \| None` | `None` | Override model for the reflector. With a `model_registry`, an entry name. |
-| `plan_reasoning_config` | `dict \| bool \| None` | `None` | Override reasoning config for planner. |
-| `reflect_reasoning_config` | `dict \| bool \| None` | `None` | Override reasoning config for reflector. |
+| `plan_reasoning_config` | `dict \| None` | `None` | Override reasoning config for planner. |
+| `reflect_reasoning_config` | `dict \| None` | `None` | Override reasoning config for reflector. |
 | `client` | `Any` | `None` | MCP client. |
 | `pass_user_info_to_mcp` | `bool` | `False` | Send the caller as unsigned MCP request metadata (`meta["user"]`: the run's `Identity`, or `{"user_id": ...}`). The server cannot verify it; use it only for a trusted internal server. For per-user or per-tenant access control use `mcp_auth`. Never sent as a tool argument. |
 | `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/guides/use-mcp#authenticate-each-call-with-mcp_auth). |
 | `extra_messages` | `list[Message] \| None` | `None` | Messages sent after the history. Text supports `{field}` state placeholders. |
 | `trim_context` | `bool` | `False` | Enable automatic trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag. |
-| `reasoning_config` | `dict \| bool \| None` | `True` | Reasoning config for all phases. |
+| `reasoning_config` | `dict \| None` | `None` | Reasoning config for all phases. |
 | `skills` | `SkillConfig \| None` | `None` | Skills config. |
 | `memory` | `MemoryConfig \| None` | `None` | Memory config. |
 | `retry_config` | `Any` | `True` | Retry policy. |
@@ -461,7 +461,7 @@ def __init__(
     extra_messages: list[Message] | None = None,
     trim_context: bool = False,
     tools_tags: set[str] | None = None,
-    reasoning_config: dict[str, Any] | bool | None = True,
+    reasoning_config: dict[str, Any] | None = None,
     skills: SkillConfig | None = None,
     memory: MemoryConfig | None = None,
     retry_config: Any = True,
@@ -493,7 +493,7 @@ def __init__(
 | `extra_messages` | `list[Message] \| None` | `None` | Messages sent after the history. Text supports `{field}` state placeholders. |
 | `trim_context` | `bool` | `False` | Enable automatic trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag. |
-| `reasoning_config` | `dict \| bool \| None` | `True` | Reasoning config. |
+| `reasoning_config` | `dict \| None` | `None` | Reasoning config. |
 | `skills` | `SkillConfig \| None` | `None` | Skills config. |
 | `memory` | `MemoryConfig \| None` | `None` | Memory config. |
 | `retry_config` | `Any` | `True` | Retry policy. |

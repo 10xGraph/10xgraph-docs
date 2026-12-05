@@ -217,16 +217,16 @@ Here `app` is your compiled graph.
 
 Some models include explicit reasoning or thinking capabilities:
 
-`reasoning_config` is on by default at each provider's lowest effort (OpenAI `"minimal"`, Anthropic `"low"`, Google `"low"`). Pass a dict such as `{"effort": "medium"}` for more, or pass `None` or `False` to turn it off.
+`reasoning_config` is a dict, or `None` (the default), which sends nothing so the model's own default applies. `{"effort": "low" | "medium" | "high"}` works on every provider; other keys pass through as given. `True` and `False` raise `TypeError`. The full rules, the Claude `display` behavior and how to lower or turn off thinking per provider are in [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
 
-- **OpenAI:** `effort` is sent as `reasoning_effort` (Chat Completions) or `reasoning` (Responses API).
-- **Anthropic:** `effort` becomes `thinking={"type": "adaptive"}` plus `output_config={"effort": ...}`.
+- **OpenAI:** `effort` is sent as `reasoning_effort` (Chat Completions) or `reasoning.effort` (Responses API).
+- **Anthropic:** `effort` becomes adaptive `thinking` plus `output_config={"effort": ...}`.
 - **Google:** `effort` maps to a `thinking_budget`; you can also pass `thinking_budget` or `thinking_level`.
 
 ```python
 agent = Agent(model="o4-mini", reasoning_config={"effort": "high"})
 agent = Agent(model="claude-opus-5", reasoning_config={"effort": "high"})
-agent = Agent(model="gemini-2.5-flash", reasoning_config=None)  # off
+agent = Agent(model="gemini-2.5-flash", reasoning_config={"thinking_budget": 0})  # off on 2.5 Flash
 ```
 
 ### Prompt caching

@@ -42,10 +42,10 @@ The samples are generated in `sample_media.py` (a small PNG and a one second WAV
 | PDF by URL | Yes, with `api_style="responses"` | Yes, downloaded under the policy |
 | Audio | Not covered here | Yes, inline base64 |
 | Video | No | Yes, inline base64, or URL under a policy that allows video |
-| Media-store reference (`graph://media/...`) | Not supported for `gpt-5-mini` (see below) | Yes |
+| Media-store reference (`graph://media/...`) | Images only (see below) | Yes |
 
-<Callout type="warning" title="Known limits in the current library">
-The capability table behind media-store resolution has no entry for `gpt-5-mini`, so a `graph://media/...` reference sent to it raises `UnsupportedMediaInputError`. Use URL or base64 with OpenAI, and the media store with Gemini. Audio references into a media store are not resolved either, so send audio as base64.
+<Callout type="warning" title="Known limits">
+Capabilities are set per provider, so a `graph://media/...` image reference works for any OpenAI model, `gpt-5-mini` included. Audio references into a media store are not resolved, so send audio as base64. Whether a model accepts a media type is up to the provider, which returns its own error.
 </Callout>
 
 ## Run it

@@ -160,7 +160,7 @@ See `/docs/guides/use-context-manager` for more control over trimming and summar
 
 ### Extended reasoning (thinking)
 
-Enable extended reasoning for complex tasks (available on models that support it).
+Set `reasoning_config` for complex tasks on models that support it. Left unset, nothing is sent and the model uses its own default. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
 
 ```python
 agent = ReactAgent(

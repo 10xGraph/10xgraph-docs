@@ -240,7 +240,7 @@ Do not catch it in node code or in a broad `except Exception` around `invoke`, o
 
 ## Media errors
 
-`UnsupportedMediaInputError` is raised before the provider call when the model does not support the media type or no transport path exists. It has no error code.
+`UnsupportedMediaInputError` is raised before the provider call when the provider does not support the media type or no transport path exists. It has no error code.
 
 | Attribute | Type | Description |
 |---|---|---|
@@ -319,7 +319,7 @@ Start from what you see and jump to the code that explains it.
 | New message sent to a thread paused at `interrupt()` | `INTERRUPT_004` | Resume with `{"resume": value}` |
 | `409 thread is busy` from the API server | none (not a core error) | Wait for the running run, or send `on_busy: "cancel"` |
 | User input rejected | `ValidationError` | Inspect `violation_type`, tune the validator |
-| Media input rejected | `UnsupportedMediaInputError` | Use a model that supports the media type |
+| Media input rejected | `UnsupportedMediaInputError` | Use a provider that supports the media type |
 | A tool or node raised | `NODE_000` | Read the tool error in the logs, test the tool alone |
 
 Run limits are run-config keys, not `compile()` arguments:

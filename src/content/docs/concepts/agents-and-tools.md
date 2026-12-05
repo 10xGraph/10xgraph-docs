@@ -47,7 +47,7 @@ A missing field stays as written and the rest is still filled. `extra_messages` 
 
 Retries are on by default (`retry_config=True`) and `fallback_models` takes over when they are exhausted. A plain model string inherits the agent's provider; use a `(model, provider)` tuple for another provider. See [Retry and fallback behavior](/docs/concepts/errors-and-limits#retry-and-fallback-behavior).
 
-Reasoning is on by default at each provider's lowest effort; pass `reasoning_config=None` to turn it off or a dict for more. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
+`reasoning_config` is `None` by default, which sends nothing so the model's own default applies; pass a dict such as `{"effort": "high"}` for more. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
 
 ## ToolNode
 

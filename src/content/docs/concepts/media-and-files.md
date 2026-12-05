@@ -103,14 +103,14 @@ agent = Agent(
 
 ## Provider capability matrix and fallback
 
-10xGraph maintains an internal capability matrix (`tenxgraph.storage.media.capabilities`) that maps each provider and model to what it supports. When your agent sends media, the system tries transports from a per-model list (the order varies by model). The possible modes are:
+10xGraph maintains an internal capability matrix (`tenxgraph.storage.media.capabilities`) that maps each provider to what it supports. Capabilities are per provider, not per model name: every OpenAI model gets OpenAI's entry and every Google model gets Google's, and a model that cannot take an image is rejected by the provider. When your agent sends media, the system tries transports from the provider's list. The possible modes are:
 
 1. **remote_url**: Send a public or signed HTTPS URL directly.
 2. **provider_file**: Use the provider's native file upload API (e.g., Google Files API, OpenAI file search).
 3. **inline_bytes**: Embed as base64 data URI.
 4. **unsupported**: The provider does not support this media type.
 
-The capability matrix lists a transport order per provider, model and media type, and the resolver tries each in turn, moving to the next when one fails.
+The capability matrix lists a transport order per provider and media type, and the resolver tries each in turn, moving to the next when one fails.
 
 ## Which URLs the server downloads
 

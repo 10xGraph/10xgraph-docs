@@ -237,39 +237,51 @@ Multiple tags are supported; the agent can call any tool matching at least one t
 
 ## Reasoning configuration
 
-10xGraph provides a unified `reasoning_config` across all providers that support reasoning. By default, reasoning is enabled at each provider's lowest effort for models that support it (OpenAI `"minimal"`, Anthropic `"low"`, Google `"low"`; pass a dict such as `{"effort": "medium"}` for more) (like OpenAI's o-series, Google's Gemini, and Anthropic's Claude).
+`reasoning_config` is `dict | None` and defaults to `None`. `True` and `False` are not accepted and raise `TypeError`.
 
-You can control reasoning mode with the `effort` key, which applies consistently across providers. Each provider translates this to its native settings. For providers without reasoning support, this parameter is safely ignored.
+**Omitted or `None` sends nothing.** Every provider then applies the model's own default:
+
+- OpenAI reasoning models use their default effort (`medium` on gpt-5).
+- Gemini thinks dynamically.
+- Claude gets no `thinking` setting. Opus 4.7 and 4.8 then do not think, and models that think by default return no thinking summary.
+
+Pass a dict to control reasoning. `{"effort": "low" | "medium" | "high"}` is the one key that works on every provider; any other key is passed through as given.
 
 ```python
-# Default: lowest effort per provider (ON for reasoning models)
+# Nothing sent: the model's own default applies
 agent = Agent(model="o4-mini")
 
-# High effort reasoning
+# High effort on any provider
 agent = Agent(model="o4-mini", reasoning_config={"effort": "high"})
+agent = Agent(model="claude-opus-5", reasoning_config={"effort": "high"})
+agent = Agent(model="gemini-2.5-flash", reasoning_config={"effort": "high"})
 
-# Disable reasoning entirely
-agent = Agent(model="gpt-4o", reasoning_config=None)
-
-# OpenAI: low effort with auto-generated summary
+# OpenAI: low effort with an auto-generated summary
 agent = Agent(model="o4-mini", reasoning_config={"effort": "low", "summary": "auto"})
 
-# Google: exact thinking budget override
+# Google: exact thinking budget
 agent = Agent(model="gemini-2.5-flash", reasoning_config={"thinking_budget": 5000})
-
-# Anthropic (uses adaptive thinking)
-agent = Agent(model="claude-opus-5", reasoning_config={"effort": "high"})
 ```
 
-**How effort translates to provider-specific settings:**
+**How `effort` translates:**
 
 | `effort` | OpenAI | Google `thinking_budget` | Anthropic |
 |---|---|---|---|
-| `"low"` | Low effort | 512 | Adaptive (conservative) |
-| `"medium"` | Medium effort | 8192 | Adaptive (balanced) |
-| `"high"` | High effort | 24576 | Adaptive (thorough) |
+| `"low"` | `reasoning.effort` `low` | 512 | Adaptive thinking, `output_config.effort` `low` |
+| `"medium"` | `reasoning.effort` `medium` | 8192 | Adaptive thinking, `output_config.effort` `medium` |
+| `"high"` | `reasoning.effort` `high` | 24576 | Adaptive thinking, `output_config.effort` `high` |
 
-When you pass `effort`, Google's equivalent `thinking_budget` is computed automatically. The `summary` key (OpenAI-only) controls how extended thinking is summarized in the response.
+Keys other than `effort` are not translated. Examples: `summary` (OpenAI), `thinking_budget` and `thinking_level` (Google), `display` (Claude). On Google, `thinking_level` wins over `thinking_budget`, which wins over `effort`.
+
+**Claude.** Any dict gets `thinking={"type": "adaptive", "display": "summarized"}`, so the thinking summary comes back. Set `display` in the dict to change that. A `thinking=` provider kwarg on the Agent always wins. Claude models before 4.6 need `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg; `budget_tokens` inside `reasoning_config` is ignored.
+
+**Lowering or turning off thinking is your choice, per provider.** 10xGraph has no model lists, so it does not pick a value for you. The framework never turns reasoning off on its own, and it does not retry a request that the model rejected for its reasoning setting. For a model that does not reason, leave `reasoning_config` unset.
+
+| Provider | Lower or turn off |
+|---|---|
+| OpenAI | Set a lower `effort`. The lowest value a model accepts differs by model; see OpenAI's docs. |
+| Google | Gemini 2.5 Flash: `{"thinking_budget": 0}`. Gemini 3: `{"thinking_level": ...}`; see Google's docs for the levels each model accepts. |
+| Anthropic | Leave `reasoning_config` unset, so 10xGraph sends no `thinking`. For a model that thinks by default, set `thinking` as a provider kwarg; see Anthropic's docs for the values. |
 
 ## Retry configuration
 
@@ -561,7 +573,7 @@ agent = Agent(
 )
 ```
 
-Newer Claude models such as `claude-opus-5` reject `temperature`, `top_p` and `top_k`, so 10xGraph strips them before the request is sent.
+`temperature`, `top_p` and `top_k` are passed to the provider SDK as given. Some models reject them (for example OpenAI reasoning models), so leave them unset for those. On Claude they are dropped with a warning, because the `anthropic` SDK 1.x has no sampling parameters.
 
 Check the provider SDK documentation (OpenAI, Google GenAI, Anthropic) for the full set of supported parameters.
 

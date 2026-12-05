@@ -246,30 +246,26 @@ cache still fires automatically when the judge prompt prefix is stable (same rub
 
 ## Reasoning Models
 
-Reasoning models such as `o4-mini` are controlled via `reasoning_config`. The default is
-effort `"minimal"` (the lowest); pass a dict for more.
+Reasoning models such as `o4-mini` are controlled via `reasoning_config`. Left unset, nothing is
+sent and the model uses its own default effort (`medium` on gpt-5). See
+[Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration) for the rules.
 
 ```python
-# Enable with defaults (effort="minimal")
-agent = Agent(model="o4-mini", reasoning_config=True)
-
 # Set effort level
 agent = Agent(
     model="o4-mini",
     reasoning_config={"effort": "high"},  # "low" | "medium" | "high"
 )
 
-# Disable
-agent = Agent(model="o4-mini", reasoning_config=False)
+# Lower effort with a summary
+agent = Agent(model="o4-mini", reasoning_config={"effort": "low", "summary": "auto"})
 ```
 
 On Chat Completions, `effort` is sent as `reasoning_effort`; on the Responses API the whole
-dict is sent as `reasoning` (so `summary` is also allowed). When reasoning is on and you set no
-`summary`, the Responses request asks for `summary: "auto"`. If the reasoning came from the default
-and the model answers with a 400 that names the reasoning parameter (for example `gpt-4o`), the
-call is retried once without it and the model is remembered for the process. An explicit
-`reasoning_config` dict is never dropped and still raises, so pass `reasoning_config=None` for a
-model that does not accept reasoning parameters.
+dict is sent as `reasoning` (so `summary` is also allowed). When you set a dict and no
+`summary`, the Responses request asks for `summary: "auto"`. 10xGraph does not retry without
+`reasoning` when a model rejects it: leave `reasoning_config` unset for a model that does not
+accept reasoning parameters, and see OpenAI's docs for the lowest effort each model accepts.
 
 ---
 

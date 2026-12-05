@@ -15,7 +15,7 @@ faq:
   - q: "How do I use Gemini through Vertex AI?"
     a: "Pass use_vertex_ai=True and set GOOGLE_CLOUD_PROJECT, and optionally GOOGLE_CLOUD_LOCATION. Authentication uses application default credentials instead of an API key."
   - q: "Do reasoning options work the same on every provider?"
-    a: "reasoning_config is a single dict. effort applies to OpenAI, Google and Anthropic, summary is OpenAI only, and thinking_budget is Google only and overrides effort."
+    a: "reasoning_config is a single dict, or None to send nothing. effort applies to OpenAI, Google and Anthropic, summary is OpenAI only, thinking_budget and thinking_level are Google only and win over effort, and display is Claude only."
   - q: "Can one agent switch between OpenAI, Gemini and Claude per message?"
     a: "Yes. Give the agent a model_registry of named models and pass config={\"model\": name} on each run. The thread and its history stay the same while the model changes."
 ---
@@ -33,7 +33,7 @@ The same weather-tool ReactAgent running on nine provider setups, chosen by a co
 - `use_vertex_ai=True`: Gemini on Vertex AI.
 - `anthropic_backend="vertex"` or `"bedrock"`: Claude on Vertex AI or Amazon Bedrock.
 - `base_url` and `api_key`: any OpenAI-compatible server, such as DeepSeek or Ollama.
-- `reasoning_config`: `effort`, `summary` (OpenAI), `thinking_budget` (Google).
+- `reasoning_config`: `effort`, `summary` (OpenAI), `thinking_budget` and `thinking_level` (Google), `display` (Claude).
 - `GoogleGenAIConverter`, `OpenAIConverter`: turn raw SDK responses into a `Message`.
 
 ## Run it

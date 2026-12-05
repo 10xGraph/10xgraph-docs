@@ -157,7 +157,7 @@ agent = PlanActReflectAgent(
     model="gpt-4o-mini",          # default for both phases
     plan_model="gpt-4o",          # stronger planner
     plan_reasoning_config={"effort": "high"},
-    reflect_reasoning_config=False,  # no extended reasoning for the reflector
+    reflect_reasoning_config={"effort": "low"},  # less reasoning for the reflector
     tools=[search_web],
 )
 ```

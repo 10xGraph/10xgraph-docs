@@ -167,9 +167,6 @@ These work differently after the upgrade, with no code change. Check each one ag
     under `astream` too.
   - Gemini: non-streaming calls report tokens, response id and model. Large media uploads use the
     Agent's own client (`base_url`, `api_key`, Vertex settings, `http_client`).
-  - Claude: Haiku 4.5, Sonnet 4.5, Opus 4.5 and older models no longer get a 400 on the default
-    reasoning config. `temperature`, `top_p` and `top_k` are removed for Bedrock cross-region
-    ids and Vertex ids with an `@date` suffix when the model rejects them.
   - MCP: tool schemas from a fastmcp 4 server load, and `tools_tags` reads tags under
     `meta["fastmcp"]`.
   - Realtime tool calls honour `tool_timeout`, record tool metrics, and run in their own task.
@@ -232,6 +229,40 @@ These work differently after the upgrade, with no code change. Check each one ag
 - **`SummaryContextManager.trim_context` is async.** It was a sync method wrapping `asyncio.run`;
   it is now `async def`, so call it with `await`. `atrim_context` still works but is deprecated
   (see Deprecations). `MessageContextManager.trim_context` stays sync.
+- **Reasoning and sampling are set by you, not by model lists.** Core no longer keeps lists of
+  model names, so a new model needs no framework update. This breaks the deprecation policy on
+  purpose: the removed values chose behavior from lists that went stale.
+  - `reasoning_config` is `dict | None`. `True` and `False` raise `TypeError`. Replace `True`
+    with `{"effort": "medium"}` (or the effort you want). Replace `False` with the provider's
+    own off value, such as `{"thinking_budget": 0}` on Gemini 2.5 Flash, or omit it.
+  - Omitted `reasoning_config` now sends nothing, so each model's own default applies. OpenAI
+    reasoning models use their default effort (`medium` on gpt-5, which can cost more than
+    before), Gemini thinks dynamically, and Claude gets no `thinking` (Opus 4.7 and 4.8 do not
+    think, and models that think by default return no summary).
+  - `{"effort": "low" | "medium" | "high"}` works on every provider. Other keys pass through as
+    given. On Claude, any dict gets `thinking={"type": "adaptive", "display": "summarized"}`
+    unless it sets `display`, and a `thinking=` provider kwarg always wins. Claude models before
+    4.6 need `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg. See
+    [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration).
+  - `temperature`, `top_p` and `top_k` are passed to the provider SDK as given (on Claude the
+    `anthropic` SDK 1.x has none, so they are dropped with a warning), and OpenAI requests are no longer retried without `reasoning` when the model rejects it.
+    Leave them unset for models that reject them. `call_llm` and the eval judge no longer set a
+    temperature of their own (`call_llm` defaulted to 0.3), and the user simulator no longer
+    defaults to 0.7. A temperature is sent only when you set one.
+  - `ModelEntry.reasoning_mode` is removed. Set `reasoning_config` on the entry; it wins over the
+    Agent's.
+  - `web_search_tool()` and `web_fetch_tool()` no longer take `model`. They return the
+    dynamic-filtering versions by default; pass `basic=True` for pre-4.6 Claude, Vertex AI and
+    Azure Foundry.
+  - Media capabilities are per provider, not per model name. Images stored as `graph://media/...`
+    now work for every OpenAI and Google model (gpt-5, gpt-4.1, o4-mini and newer Gemini
+    releases were missing before).
+  - Removed from `tenxgraph.core.graph.agent_internal`: `REASONING_DEFAULT`,
+    `DEFAULT_REASONING_EFFORT_BY_PROVIDER`, `REASONING_REJECTED_MODELS`,
+    `ANTHROPIC_NO_SAMPLING_MODELS`, the `ANTHROPIC_LEGACY_*` tables,
+    `ANTHROPIC_MIN_THINKING_BUDGET`, `GOOGLE_LOWEST_THINKING` and the helpers `reasoning_mode`,
+    `default_reasoning_config`, `is_default_reasoning`, `reasoning_for`, `rejects_sampling` and
+    `is_reasoning_rejected`.
 
 ### API
 
