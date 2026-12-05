@@ -24,6 +24,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - name: Test IndexNow submission logic
+        run: node --test scripts/indexnow.test.mjs
 
       - name: Typecheck
         run: npm run check
