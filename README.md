@@ -27,6 +27,10 @@ For bigger changes, run the site locally with the commands below, and start a th
 
 ## Commands
 
+The production GitHub Actions deploy notifies [IndexNow](https://www.indexnow.org/documentation) after Cloudflare Pages publishes the site. The first run sends the [PR #45 URL list](scripts/indexnow-pr45.txt), filtered to pages in the deployed sitemap. Later runs compare sitemap page hashes with the last accepted submission and send added, changed, and removed URLs. The verification file lives in `public/` and ships with the site, so no Bing Webmaster Tools credentials are required.
+
+If IndexNow rejects the request, the deploy log records the error and keeps the previous baseline so retrying the workflow can submit the changes again. The baseline artifact expires after 90 days. A deployment with no saved baseline uses the PR #45 list again and establishes a fresh baseline. IndexNow acceptance means the request was received.
+
 | Command | What it does |
 |---|---|
 | `npm install` | Install dependencies (Node 22.12+) |
