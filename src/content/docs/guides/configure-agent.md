@@ -273,7 +273,7 @@ agent = Agent(model="gemini-2.5-flash", reasoning_config={"thinking_budget": 500
 
 Keys other than `effort` are not translated. Examples: `summary` (OpenAI), `thinking_budget` and `thinking_level` (Google), `display` (Claude). On Google, `thinking_level` wins over `thinking_budget`, which wins over `effort`.
 
-**Claude.** Any dict gets `thinking={"type": "adaptive", "display": "summarized"}`, so the thinking summary comes back. Set `display` in the dict to change that. A `thinking=` provider kwarg on the Agent always wins. Claude models before 4.6 need `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg; `budget_tokens` inside `reasoning_config` is ignored.
+**Claude.** Any dict gets `thinking={"type": "adaptive", "display": "summarized"}`, so a thinking summary comes back whenever the model thinks. Set `display` in the dict to change that. Adaptive thinking means the model decides whether to think. On an easy question, or at `low` effort, it often does not think, and then there is no summary. Use a higher `effort` when you want it to think more often. A `thinking=` provider kwarg on the Agent always wins. Claude models before 4.6 need `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg; `budget_tokens` inside `reasoning_config` is ignored.
 
 **Lowering or turning off thinking is your choice, per provider.** 10xGraph has no model lists, so it does not pick a value for you. The framework never turns reasoning off on its own, and it does not retry a request that the model rejected for its reasoning setting. For a model that does not reason, leave `reasoning_config` unset.
 

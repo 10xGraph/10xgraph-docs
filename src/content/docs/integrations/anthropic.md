@@ -134,7 +134,7 @@ agent = Agent(
 )
 ```
 
-10xGraph translates `reasoning_config={"effort": "high"}` to Anthropic's `thinking={"type": "adaptive", "display": "summarized"}` plus `output_config={"effort": "high"}`. Any dict gets the `summarized` display, so the thinking summary is returned; set `display` in the dict to change it. A `thinking=` provider kwarg always wins over what `reasoning_config` would send.
+10xGraph translates `reasoning_config={"effort": "high"}` to Anthropic's `thinking={"type": "adaptive", "display": "summarized"}` plus `output_config={"effort": "high"}`. Any dict gets the `summarized` display, so a thinking summary is returned whenever the model thinks; set `display` in the dict to change it. Adaptive thinking means the model decides whether to think. On an easy question, or at `low` effort, it often does not think, and then there is no summary. Use a higher `effort` when you want it to think more often. A `thinking=` provider kwarg always wins over what `reasoning_config` would send.
 
 Claude models before 4.6 need their own setting. Pass `thinking={"type": "enabled", "budget_tokens": N}` as a provider kwarg. `budget_tokens` and `thinking_budget` inside `reasoning_config` are not sent; 10xGraph logs a warning. See [Reasoning configuration](/docs/guides/configure-agent#reasoning-configuration) for the shared rules.
 
