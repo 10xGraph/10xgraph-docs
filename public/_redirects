@@ -1,5 +1,11 @@
+# Retired docs URLs still known to search engines.
+/docs/how-to/api-cli /docs/server/cli 301
+/docs/how-to/api-cli.html /docs/server/cli 301
+/docs/guides/batch-llm-calls /docs/troubleshooting/providers#handle-rate-limits-and-transient-errors 301
+/docs/guides/batch-llm-calls.html /docs/troubleshooting/providers#handle-rate-limits-and-transient-errors 301
+
 # Old Agentflow docs URLs (agentflow.10xscale.ai, forwarded here with the path kept) -> 10xGraph pages.
-# Paths that exist on this site or in src/redirects.json are left out on purpose.
+# The Agentflow mappings omit paths already served by this site or src/redirects.json.
 /Agentflow /docs 301
 /Agentflow.html /docs 301
 /Agentflow/Callbacks /docs/examples/callbacks 301
