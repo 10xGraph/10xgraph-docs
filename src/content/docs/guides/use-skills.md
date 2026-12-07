@@ -221,6 +221,24 @@ graph = StateGraph(TenantState())
 
 Set `active_skill` in the initial `state` of each invoke (for example `"state": {"active_skill": "invoice-review"}`).
 
+### Preload several skills and skill files
+
+`state.<preload_from>` can also be a list. Each entry is either a skill name, which preloads that skill's `SKILL.md`, or `"<skill-name>/<relative/path>"`, which preloads one text file from inside that skill's folder, wrapped as `<skill_resource skill=".." path="..">...</skill_resource>`. This saves the `read_skill_resource` round trip for files you know the session needs.
+
+```python
+class TenantState(AgentState):
+    SKILLS: list[str] = []
+
+# in the initial state of each invoke
+{"state": {"SKILLS": ["software-engineering", "software-engineering/subdomains/backend.md"]}}
+```
+
+- Entries are injected in list order after the system prompts, each as its own system message. Duplicates are dropped.
+- A missing skill or file, a directory, or a binary file is skipped with a warning. The other entries still load.
+- Paths must stay inside the skill folder: `..`, absolute paths and symlinks out of it are rejected. `max_resource_bytes` applies to each file.
+- The output is byte-identical for the same list and files, so provider prefix caching works.
+- With `hot_reload`, `SKILL.md` changes are picked up. Resource files are read fresh on every call.
+
 `activate_skill` isn't registered in this mode. `read_skill_resource` is still registered when the skill has bundled files and the agent has a `ToolNode`.
 
 ---
