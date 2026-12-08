@@ -120,6 +120,8 @@ skills=SkillConfig(
 ),
 ```
 
+The field can also be a `list[str]` to preload several skills, or single files inside a skill as `"<skill-name>/<relative/path>"`. See [Use skills](/docs/guides/use-skills).
+
 Each request sets the field through the partial `state` input:
 
 ```python

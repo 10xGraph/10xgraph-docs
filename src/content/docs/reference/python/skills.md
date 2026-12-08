@@ -135,7 +135,7 @@ agent = Agent(
 | `max_resource_bytes` | `int` | `262144` | Largest number of bytes `read_skill_resource` returns for one file. Longer files are truncated with a note. |
 | `include_skill_path` | `bool` | `False` | Show the absolute skill directory to the model on activation. Turn this on when the agent has its own shell or file tools and should run bundled scripts directly. Off by default so server paths stay private. |
 | `mode` | `"on-demand" \| "session"` | `"on-demand"` | Activation strategy. See below. |
-| `preload_from` | `str \| None` | `None` | Name of the `AgentState` field holding the skill to preload. Required when `mode="session"`. |
+| `preload_from` | `str \| None` | `None` | Name of the `AgentState` field to read the preload entries from. The field's value is a `str` or a `list[str]`. Required when `mode="session"`. |
 
 The `skill_dirs` property returns `skills_dir` as a list.
 
@@ -143,7 +143,7 @@ The `skill_dirs` property returns `skills_dir` as a list.
 
 `mode="on-demand"` is the default. The catalog is added to the system prompt, and the model calls `activate_skill()` when it decides a skill applies.
 
-`mode="session"` pins one skill per call. The framework reads `state.<preload_from>` at the start of every call and injects that skill as a system message. No catalog and no `activate_skill` tool are added, which suits multi-tenant agents where each session has a fixed persona or domain. `read_skill_resource` is still registered when the skill bundles files and the agent has a `ToolNode`.
+`mode="session"` pins skills per call. The framework reads `state.<preload_from>` at the start of every call and injects each entry as its own system message, in list order, after the system prompts. No catalog and no `activate_skill` tool are added, which suits multi-tenant agents where each session has a fixed persona or domain. `read_skill_resource` is still registered when the skill bundles files and the agent has a `ToolNode`.
 
 ```python
 from tenxgraph.core.graph import Agent
@@ -163,6 +163,17 @@ agent = Agent(
     ),
 )
 ```
+
+`state.<preload_from>` is a `str` (one skill name) or a `list[str]`. An entry `"<skill-name>"` preloads that skill's `SKILL.md`. An entry `"<skill-name>/<relative/path>"` preloads one text file from the skill folder, wrapped as `<skill_resource skill=".." path="..">...</skill_resource>`.
+
+```python
+class DevState(AgentState):
+    SKILLS: list[str] = []
+
+# state.SKILLS = ["software-engineering", "software-engineering/subdomains/backend.md"]
+```
+
+Duplicates are dropped. A missing skill or file, a directory or a binary file is skipped with a warning. Paths cannot leave the skill folder, and `max_resource_bytes` applies. The output is byte-identical for the same list and files, so provider prefix caching works. `hot_reload` covers `SKILL.md`; resource files are read fresh on every call.
 
 ### Keeping skills in context
 
