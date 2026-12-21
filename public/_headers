@@ -1,0 +1,16 @@
+# Point plain-markdown AI twins to their canonical HTML pages without blocking AI crawlers.
+/docs/*.md
+  Link: <https://10xgraph.com/docs/:splat>; rel="canonical"
+
+/blog/*.md
+  Link: <https://10xgraph.com/blog/:splat>; rel="canonical"
+
+/build/*.md
+  Link: <https://10xgraph.com/build/:splat>; rel="canonical"
+
+# XML feeds should not appear as indexed search results.
+/rss.xml
+  X-Robots-Tag: noindex
+
+/changelog.xml
+  X-Robots-Tag: noindex

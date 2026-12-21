@@ -79,6 +79,35 @@ const postBuild = {
         const xml = readFileSync(path, 'utf8').replace(/<url><loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (m, loc) => (noindex.includes(loc) ? '' : m));
         writeFileSync(path, xml);
       }
+      // Emit real HTTP 301 rules for src/redirects.json into dist/_redirects (Cloudflare Pages
+      // applies _redirects before static HTML files, so legacy URLs return 301 instead of HTTP 200
+      // meta-refresh + noindex pages). Deduplicate against rules already in public/_redirects.
+      const redirectsPath = join(out, '_redirects');
+      const existingRaw = readFileSync(redirectsPath, 'utf8');
+      const existingSources = new Set(
+        existingRaw
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith('#'))
+          .map((l) => l.split(/\s+/)[0]),
+      );
+      const generated = [];
+      for (const [from, to] of Object.entries(redirects)) {
+        const target = typeof to === 'string' ? to : to.destination;
+        for (const source of [from, `${from}.html`]) {
+          if (!existingSources.has(source)) {
+            generated.push(`${source} ${target} 301`);
+            existingSources.add(source);
+          }
+        }
+      }
+      if (generated.length > 0) {
+        const sep = existingRaw.endsWith('\n') ? '' : '\n';
+        writeFileSync(
+          redirectsPath,
+          `${existingRaw}${sep}\n# Generated from src/redirects.json (HTTP 301 on Cloudflare Pages)\n${generated.join('\n')}\n`,
+        );
+      }
     },
   },
 };
