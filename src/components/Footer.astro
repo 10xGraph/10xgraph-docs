@@ -1,9 +1,26 @@
 ---
 import Logo from './Logo.astro';
-import { POLICIES, SECTION_INFO, SITE, type DocSection } from '../lib/site';
+import { SECTION_INFO, SITE, type DocSection } from '../lib/site';
 
 const year = new Date().getFullYear();
 const docLinks: DocSection[] = ['Start', 'Build', 'Serve & operate', 'Client', 'Test & evaluate', 'Examples', 'Reference'];
+// Machine-readable entry points for coding agents and LLM tools.
+const aiFiles = ['/prompt.md', '/skill.md', '/llms.txt', '/llms-full.txt'];
+const projectLinks = [
+  { label: 'About the project', href: '/docs/project' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Maintainers', href: '/maintainers' },
+  { label: 'Contributing', href: '/docs/project/contributing' },
+  { label: 'Playground', href: SITE.playground },
+];
+const smallLinks = [
+  { label: 'GitHub', href: SITE.github },
+  { label: 'Issues', href: `${SITE.github}/issues` },
+  { label: 'Feedback', href: `${SITE.github}/discussions/new?category=feedback` },
+  { label: 'Security', href: '/docs/project/security' },
+  { label: 'RSS', href: '/rss.xml' },
+  { label: 'Sitemap', href: '/sitemap-index.xml' },
+];
 ---
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -11,41 +28,31 @@ const docLinks: DocSection[] = ['Start', 'Build', 'Serve & operate', 'Client', '
       <Logo />
       <p>Open-source, self-hosted infrastructure for AI applications: API server, access control, state, jobs and deploy files.</p>
       <a class="footer-version" href="/changelog">v{SITE.version} <span>Changelog</span></a>
+      <div class="footer-ai">
+        <h2>For AI agents</h2>
+        <ul>
+          {aiFiles.map((f) => <li><a href={f}>{f.slice(1)}</a></li>)}
+        </ul>
+      </div>
     </div>
     <nav aria-label="Docs">
       <h2>Docs</h2>
-      <ul>
+      <ul class="footer-cols">
         {docLinks.map((s) => <li><a href={`/docs/${SECTION_INFO[s].slug}`}>{s}</a></li>)}
         <li><a href="/docs/map">Docs map</a></li>
       </ul>
     </nav>
-    <nav aria-label="Community">
-      <h2>Community</h2>
+    <nav aria-label="Project">
+      <h2>Project</h2>
       <ul>
-        <li><a href="/docs/project">About the project</a></li>
-        <li><a href={SITE.playground}>Playground</a></li>
-        <li><a href="/blog">Blog</a></li>
-        <li><a href="/maintainers">Maintainers</a></li>
-        <li><a href={`${SITE.github}/issues`}>Issues</a></li>
-        <li><a href={`${SITE.github}/discussions/new?category=feedback`}>Feedback</a></li>
-        <li><a href={SITE.github}>Star on GitHub</a></li>
-        {POLICIES.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
-      </ul>
-    </nav>
-    <nav aria-label="AI and feeds">
-      <h2>AI and feeds</h2>
-      <ul>
-        <li><a href="/prompt.md">prompt.md</a></li>
-        <li><a href="/skill.md">skill.md</a></li>
-        <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/llms-full.txt">llms-full.txt</a></li>
-        <li><a href="/rss.xml">RSS feed</a></li>
-        <li><a href="/sitemap-index.xml">Sitemap</a></li>
+        {projectLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
   </div>
   <div class="wrap legal">
-    <span>&copy; {year} <a href={SITE.org.url}>{SITE.org.name}</a>. {SITE.name} is open source under the MIT license.</span>
-    <span>Formerly {SITE.formerName}</span>
+    <span>&copy; {year} <a href={SITE.org.url}>{SITE.org.name}</a> · <a href={`${SITE.github}/blob/main/LICENSE`}>MIT license</a> · Formerly {SITE.formerName}</span>
+    <nav aria-label="More links">
+      {smallLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
   </div>
 </footer>

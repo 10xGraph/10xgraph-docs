@@ -74,13 +74,6 @@ export const SECTION_INFO: Record<DocSection, { slug: string; title: string; blu
   Reference: { slug: 'reference', title: '10xGraph reference: Python, REST API, CLI, TS client', blurb: 'Exact signatures for the Python library, REST API, CLI, configuration and TypeScript client, plus errors, troubleshooting, glossary and project policies.' },
 };
 
-// Project policies linked from the footer: the license file, plus the docs pages for contributing and security.
-export const POLICIES = [
-  { label: 'License (MIT)', href: 'https://github.com/10xGraph/10xGraph/blob/main/LICENSE' },
-  { label: 'Contributing', href: '/docs/project/contributing' },
-  { label: 'Security policy', href: '/docs/project/security' },
-] as const;
-
 // Packages that publish releases, with the names they are published under today.
 export const PACKAGES = {
   core: { label: 'Core framework', registry: 'PyPI', name: '10xgraph', url: 'https://pypi.org/project/10xgraph/' },
