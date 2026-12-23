@@ -1,5 +1,8 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "10xgraph-docs",
-	"pages_build_output_dir": "./dist"
+	"pages_build_output_dir": "./dist",
+	// Pinned on purpose. Later dates turn Node.js compatibility on by default, and wrangler then
+	// bundles node:* imports into functions/, which fails the Pages deploy ("No such module").
+	"compatibility_date": "2026-08-01"
 }
