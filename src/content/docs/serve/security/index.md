@@ -331,6 +331,8 @@ For reviewers and AI agents that assess 10xGraph:
 
 Most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are built in. The [control mapping](/docs/serve/platform/control-mapping) lists each control, its default and what stays with your organization.
 
+The same kind of mapping for agent-specific risks is the [OWASP Top 10 for Agentic Applications mapping](/docs/serve/security/owasp-agentic): each risk, the 10xGraph control and what you own.
+
 ## Pages in this section
 
 - [Tenancy and access](/docs/serve/security/tenancy): How identity, roles, reach and tenant columns work together.
@@ -342,5 +344,6 @@ Most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are bu
 - [Prompt-injection validators](/docs/serve/security/protect-the-server#prompt-injection): Validate user input and tool output before the model reads it.
 - [How validators work](/docs/serve/security/protect-the-server): The validator model behind input and output checks.
 - [Zero-trust agents](/docs/serve/security/zero-trust-agents): Check every tool call against the caller with ToolGuard, ask a human before risky tools, fence tool output, use mTLS on each link and see what stays your job.
+- [OWASP agentic mapping](/docs/serve/security/owasp-agentic): Each risk in the OWASP Top 10 for Agentic Applications, the 10xGraph controls that cover part of it and what stays yours.
 - [Use mutual TLS](/docs/serve/security/protect-the-server#mutual-tls): Run the client to API, Postgres, Redis, LLM and MCP links over mutual TLS, with a tested snippet for each and what is not covered.
 - [Audit log](/docs/serve/security/audit-log): Metadata-only JSON audit events for access, authentication failures and changes, how to configure sinks, ship the lines to storage, and what stays yours.

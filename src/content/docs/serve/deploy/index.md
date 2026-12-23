@@ -86,6 +86,7 @@ Then run the [production checklist](/docs/serve/deploy/production-checklist) and
 - [Graceful shutdown](#graceful-shutdown): signals, draining and `aclose()`, with a [worked example](#graceful-shutdown-example).
 - [ID generators for many replicas](#id-generators): built-in and custom generators.
 - [Production checklist](/docs/serve/deploy/production-checklist): what to check before go-live.
+- [Self-host walkthrough](/docs/serve/deploy/self-host): from a graph on your laptop to an authenticated API on your own VPS, step by step.
 
 <a id="docker-and-kubernetes"></a>
 ## Docker and Compose

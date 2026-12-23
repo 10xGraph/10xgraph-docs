@@ -177,6 +177,7 @@ Not in place:
 ## See also
 
 - [Audit log](/docs/serve/security/audit-log)
+- [OWASP agentic mapping](/docs/serve/security/owasp-agentic)
 - [Security model](/docs/serve/security#security-model)
 - [Production checklist](/docs/serve/deploy/production-checklist)
 - [Observability](/docs/serve/observability)

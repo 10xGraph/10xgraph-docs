@@ -61,7 +61,7 @@ The logic lives in `tenxgraph/core/graph/utils/tool_runtime.py` and `tool_runner
 
 This provides at-most-once protection for recorded calls, not a global exactly-once guarantee. Gaps exist:
 
-- **A crash before the tool returns.** If the process dies while the tool is running, nothing is recorded and the tool runs again on resume. The external side effect may have already happened.
+- **A crash before the tool returns.** If the process dies while the tool is running, nothing is recorded. On resume, 10xGraph closes the unfinished call with an error result ("tool call did not finish: the run was interrupted") instead of running it again, so the model may call the tool a second time. The external side effect may have already happened.
 - **The gap after return.** A short window exists between the tool returning and the record being written. A crash inside it can run the tool again.
 - **A failed record write.** If the checkpointer cannot store the record, 10xGraph logs an error but continues. A replay may then execute the call a second time.
 - **A failed ledger read.** If the ledger cannot be read, the tool runs again with a warning logged. 10xGraph treats an unreadable entry as "no record" because skipping a tool that never ran is worse.
@@ -266,8 +266,8 @@ Point `10xgraph.json` at it with `"agent": "graph.agent:app"`. The server uses t
 
 - **Pause, then answer.** The run stops at `interrupt()`. Your frontend shows the request, and the person answers minutes or days later. The pause is stored in the checkpoint, so a server restart in between loses nothing. The tool then runs again from its first line, `interrupt()` returns the answer, and the charge happens once.
 - **Crash after a sibling tool finished.** The execution loop saves the current node before it runs and advances only after it completes, so a killed process runs that node again on resume. Tool calls already in the ledger are returned from the record and not called again. This was checked in a run with two tool calls in one node: one needed approval, the other finished first; after the answer, the finished one ran once (its result came from the ledger) and the charge ran once.
-- **Crash after the charge, before the node finished.** If the record was written, the resumed node reuses it. If the process died inside the window between the provider charging and the record write, the tool runs again and the provider returns the first charge because the key is the same.
-- **Crash while the tool was running.** Nothing is recorded, so the tool runs again. Same protection: the idempotency key.
+- **Crash after the charge, before the node finished.** If the record was written, the resumed node reuses it. If the process died inside the window between the provider charging and the record write, the call is closed with an error result; if the model calls the tool again, the provider returns the first charge because the key is the same.
+- **Crash while the tool was running.** Nothing is recorded, so the call is closed with an error result and the model may call the tool again. Same protection: the idempotency key.
 
 Limits you should know: the ledger check runs on the invoke and the streaming tool path alike (`astream` and `/v1/graph/stream` use it too). A tool that exceeds `tool_timeout` is cancelled with nothing recorded. `InMemoryCheckpointer` supports the ledger but loses it on restart; `SqliteCheckpointer` and `PgCheckpointer` keep it in the database. Details in [What does it not guarantee?](#what-does-it-not-guarantee).
 
@@ -295,6 +295,7 @@ Replay safety works alongside two other mechanisms that handle related failure m
 
 ## Related pages
 
+- [Durable execution](/docs/build/durable-execution), how replay-safe tools fit with checkpoints, interrupts and crash recovery.
 - [Your agent charged the card twice](/blog/your-agent-charged-the-card-twice), the engineering write-up.
 - [What is durable execution for AI agents?](/docs/glossary#durable-execution)
 - [What is an idempotent tool call?](/docs/glossary#idempotent-tool-call)

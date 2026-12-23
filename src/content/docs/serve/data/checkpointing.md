@@ -1400,6 +1400,7 @@ Change `model`, and remove `base_url` and `api_key`. For example `model="gpt-5-m
 ## Related concepts
 
 - [Interrupts](/docs/build/human-approval): pause a run for human review, saved in a checkpoint
+- [Durable execution](/docs/build/durable-execution): how checkpoints, replay-safe tools and interrupts together let a run survive a crash
 - [Multi-tenant data](/docs/serve/security/tenancy#tenant-data): tenant and extra columns, reach, filters
 - [Memory and store](/docs/build/memory): long-term memory vs. short-term thread state
 - [State and messages](/docs/build/graphs#state-and-messages): what is stored in a checkpoint
