@@ -24,9 +24,11 @@ faq:
     answer: "No. TLS and mTLS between your callers and the API end at your proxy or service mesh. For the links the app opens (Postgres, Redis, LLM, MCP) you give the client a certificate."
   - question: "Why do Python 3.13 and later reject my test certificate?"
     answer: "Python 3.13 turned on strict certificate checks. A certificate without the Authority Key Identifier and Subject Key Identifier extensions fails with 'Missing Authority Key Identifier'. Generate your certificates with both."
+  - question: "How do I block prompt injection in my agent's input?"
+    answer: "Register PromptInjectionValidator on the graph's CallbackManager with register_input_validator. It checks messages entering the graph before the model reads them and raises ValidationError to reject unsafe input. It is off until you add it; the Full setup registers it in strict mode."
 ---
 
-This page covers the protections between a request and your model: input validators and prompt-injection checks, CORS and security headers, request size limits, rate limiting, and mutual TLS on each network link. Read the concept sections first, then the how-to section for the protection you are setting up.
+This page shows how to protect an agent API with the checks between a request and your model: input validators and prompt-injection checks, CORS and security headers, request size limits, rate limiting, and mutual TLS on each network link. Read the concept sections first, then the how-to section for the protection you are setting up.
 
 Validators are checks that run on incoming messages before a graph executes them. A validator subclasses `BaseValidator`, is registered on a `CallbackManager`, and raises `ValidationError` to reject unsafe input. Authorization defines who can call which endpoints and which scopes a caller has inside the graph. Together, they form a two-layer security model. For the full list of what the server enforces and what it leaves to you, see the [Security model](/docs/serve/security#security-model).
 

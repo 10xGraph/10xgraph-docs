@@ -7,9 +7,14 @@ group: "Prebuilt agents"
 order: 130
 label: PlanActReflectAgent
 updated: "2026-11-26"
+faq:
+  - q: "How do I stop a plan-act-reflect agent from looping forever?"
+    a: "The loop ends when the reflector's reply contains [DONE] or when max_iterations is reached for the current turn (default 3). Tell the reflector in reflect_system_prompt when to write [DONE]."
+  - q: "Why does PlanActReflectAgent stop before the task is done?"
+    a: "The run ends when max_iterations is reached, even without [DONE]. Raise max_iterations, or check that the reflector prompt does not lead it to write [DONE] too early."
 ---
 
-PlanActReflectAgent runs a planner, the planner's tools and a reflector in a loop. The reflector reviews the work after each round and ends the run with `[DONE]`; otherwise the planner gets another round, up to `max_iterations` per turn.
+PlanActReflectAgent implements the plan-act-reflect agent pattern: it runs a planner, the planner's tools and a reflector in a loop. The reflector reviews the work after each round and ends the run with `[DONE]`; otherwise the planner gets another round, up to `max_iterations` per turn.
 
 **Import path:** `from tenxgraph.prebuilt.agent import PlanActReflectAgent`
 

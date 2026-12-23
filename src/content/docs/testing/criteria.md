@@ -7,9 +7,12 @@ group: "Evaluation"
 order: 44
 label: "Criteria"
 updated: "2026-12-23"
+faq:
+  - q: "Why does my agent eval fail when the agent calls an extra tool?"
+    a: "A trajectory criterion with the default CriterionConfig uses MatchType.EXACT, where extra or missing tools fail the case. Set match_type to IN_ORDER to allow extra tools between the expected ones, or ANY_ORDER to ignore order and extras."
 ---
 
-Each `EvalCase` is scored against one or more criteria. A criterion receives the agent's execution trajectory and final response, then returns a score between `0.0` (fail) and `1.0` (pass). A case passes when every enabled criterion meets its threshold. Choose from deterministic criteria (free, instant) that check tool sequences and token overlap, or LLM-judge criteria (cost API calls) that assess semantic quality, factual accuracy, safety, and custom requirements.
+Each `EvalCase` is scored against one or more criteria, such as a trajectory check on the tools the agent called or an LLM judge on its answer. A criterion receives the agent's execution trajectory and final response, then returns a score between `0.0` (fail) and `1.0` (pass). A case passes when every enabled criterion meets its threshold. Choose from deterministic criteria (free, instant) that check tool sequences and token overlap, or LLM-judge criteria (cost API calls) that assess semantic quality, factual accuracy, safety, and custom requirements.
 
 The built-in criteria split into two groups: **no-LLM** (deterministic, free, instant) and **LLM-judge** (semantic, costs API calls). Each heading below is the criterion's reported name, the key you will see in the report and in `EvalSummary.criterion_stats`.
 

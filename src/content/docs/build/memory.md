@@ -14,9 +14,11 @@ faq:
     a: "User memory is private to a user_id and the model can both search and write it. Agent memory is shared by all users, owned by system_user_id(agent_id), and the model can only search it."
   - q: "Do memory writes block the response?"
     a: "No. Writes run as background tasks so streaming is not delayed. Call aclose() on the compiled graph to flush pending writes before the process exits."
+  - q: "How do I make an agent remember a user across conversations?"
+    a: "Pass memory=MemoryConfig(...) to the Agent or ReactAgent with a store such as PgVectorStore or QdrantStore, and send the same user_id in the run config for every thread. The model saves facts with the remember action of user_memory_tool, and they can be found from any later thread for that user_id."
 ---
 
-This page covers long-term, cross-thread memory: what the memory store is, how an agent reads and writes it, how to set up `QdrantStore` or `PgVectorStore`, how to keep data apart, and a runnable example. It is not about thread state: for how `PgCheckpointer` stores threads in Redis and PostgreSQL, see [Hot and cold state: how PgCheckpointer stores threads](/docs/serve/data/checkpointing#hot-and-cold-state).
+This page covers long-term memory for AI agents, memory that spans threads: what the memory store is, how an agent reads and writes it, how to set up `QdrantStore` or `PgVectorStore`, how to keep data apart, and a runnable example. It is not about thread state: for how `PgCheckpointer` stores threads in Redis and PostgreSQL, see [Hot and cold state: how PgCheckpointer stores threads](/docs/serve/data/checkpointing#hot-and-cold-state).
 
 The memory store keeps facts that outlive one thread, such as a user's preferences, and lets an agent search them by meaning from any later thread. Use it when an agent should remember a user, or share knowledge, across conversations.
 

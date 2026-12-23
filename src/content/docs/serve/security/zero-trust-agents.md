@@ -12,9 +12,11 @@ faq:
     answer: "No. A model can still name a hidden tool, by mistake or because an injected text told it to. Hiding (mcp_include, tool tags) only shapes the tool list. ToolGuard is what blocks the call."
   - question: "What does the model see when a tool call is denied?"
     answer: "A failed tool result with the text 'Denied by policy: <tool>. <reason>'. The tool does not run, on_error recovery is skipped, and the run continues so the model can tell the user."
+  - question: "How do I stop an AI agent from calling a tool the user is not allowed to use?"
+    answer: "Register a ToolGuard. It checks every local and MCP tool call against an allow list, the caller's tools:<name> permission and an argument check before the tool runs. A denied call does not run and returns \"Denied by policy\" to the model."
 ---
 
-Zero trust for an agent means one thing in practice: the model never gets more power than the person it acts for. Every tool call is checked against the caller's identity at the moment it runs, risky actions wait for a human, and text that comes back from tools is treated as data, not as instructions.
+Zero-trust AI agents follow one rule in practice: the model never gets more power than the person it acts for. Every tool call is checked against the caller's identity at the moment it runs, risky actions wait for a human, and text that comes back from tools is treated as data, not as instructions.
 
 10xGraph gives you these controls in the framework; the policy (which tools, which permissions, who approves) is yours.
 

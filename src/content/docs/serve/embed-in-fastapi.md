@@ -7,9 +7,12 @@ group: "Run and call"
 order: 40
 label: with FastAPI
 updated: "2026-10-27"
+faq:
+  - q: "How do I add an AI agent to an existing FastAPI app?"
+    a: "Import your compiled graph and call await compiled_graph.ainvoke(...) or compiled_graph.astream(...) from your own route, with a thread_id in the config. Set up and close shared resources in the FastAPI lifespan. If you want a separate service instead, run 10xgraph-api as a sidecar and proxy to it."
 ---
 
-Use `10xgraph-api` when you want the full server (`10xgraph dev` locally, the image from `10xgraph build` in production). If you already run a FastAPI service with its own auth, middleware and routes, embed the graph in it instead. Embedding 10xGraph directly into that service lets you share business logic, authentication, and database connections without HTTP hops.
+Use `10xgraph-api` when you want the full server (`10xgraph dev` locally, the image from `10xgraph build` in production). If you already run a FastAPI service with its own auth, middleware and routes, embed the graph in it instead. Running the AI agent inside your FastAPI service lets you share business logic, authentication, and database connections without HTTP hops.
 
 This guide covers both approaches, how to stream responses, manage resources with FastAPI lifespan, and test your embedded routes.
 

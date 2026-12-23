@@ -19,9 +19,11 @@ faq:
     a: Not when the call was recorded. The charge result is written to the checkpointer ledger as soon as the tool returns, and a resumed run reuses it. A crash in the short window between the provider acting and that write can still run the tool again, which is why the tool also sends an idempotency key to the payment provider.
   - q: Why is interrupt() the first line of the tool and the charge the last?
     a: On resume the tool runs again from the top, so any code before interrupt() runs twice. Everything with a side effect goes after it.
+  - q: "Why did my AI agent send the email twice?"
+    a: "Usually the run resumed after a crash and the email tool ran again. A call recorded in the checkpointer's ledger is not re-run, but a call that never finished is closed with an error result on resume and the model may call the tool again. Send an idempotency key derived from stable inputs to the email provider to cover that case."
 ---
 
-Replay-safe tools prevent duplicate execution when a run resumes after a crash. Each finished tool call is recorded in the checkpointer as soon as it returns, so replayed runs use the recorded result instead of calling the tool again.
+Replay-safe tools help keep tool calls idempotent when a run resumes after a crash. Each finished tool call is recorded in the checkpointer as soon as it returns, so replayed runs use the recorded result instead of calling the tool again.
 
 This page covers the failure it prevents, how it works, its limits, how to enable and maintain the ledger, and a payment tool example that combines approval, the ledger and an idempotency key.
 

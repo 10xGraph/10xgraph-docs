@@ -30,9 +30,11 @@ faq:
     a: "No. With --auth jwt the generated 10xgraph.json sets \"auth\": \"jwt\" and the server needs JWT_SECRET_KEY. If you set \"auth\": null and MODE=production, the server starts open and nothing refuses it, so configure auth yourself."
   - q: Why replace InMemoryCheckpointer before deploying?
     a: The generated image starts Gunicorn with WEB_CONCURRENCY=2, and an in-memory checkpointer lives inside one process. Use PgCheckpointer so threads, ownership and the tool ledger survive a restart and are shared between workers.
+  - q: "How do I add JWT authentication to an AI agent API?"
+    a: "Install 10xgraph-api[jwt], set JWT_SECRET_KEY (and JWT_ALGORITHM, which defaults to HS256) in the environment, and set \"auth\": \"jwt\" in 10xgraph.json. Clients then send Authorization: Bearer <token> with a token that carries exp and user_id claims."
 ---
 
-Authentication answers "who is calling the API?" Authorization answers "what may they do, and whose data may they see?" In 10xGraph both live under one `auth` key in `10xgraph.json`. This page covers JWT and custom auth, roles and permissions, reach, ownership, and the checks the server runs at boot. It then shows how to [check permissions in nodes and tools](#scopes), how to [call other services as the user](#call-services-as-the-user), and ends with an [example](#example) that takes an agent from `10xgraph init` to a Docker build with auth on.
+Authentication answers "who is calling the API?" Authorization answers "what may they do, and whose data may they see?" In 10xGraph both live under one `auth` key in `10xgraph.json`. This page covers JWT auth and custom auth for an AI agent API, roles and permissions, reach, ownership, and the checks the server runs at boot. It then shows how to [check permissions in nodes and tools](#scopes), how to [call other services as the user](#call-services-as-the-user), and ends with an [example](#example) that takes an agent from `10xgraph init` to a Docker build with auth on.
 
 10xGraph is a resource server. It verifies tokens and reads claims. It does not issue tokens, store users or talk to an identity provider. Anything that needs a database or an identity provider lookup goes in your own `BaseAuth` class.
 

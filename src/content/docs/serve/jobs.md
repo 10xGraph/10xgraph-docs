@@ -19,9 +19,11 @@ faq:
     answer: "No. Schedules run in UTC only. A cron expression is always read as UTC, and a one-time `at` without an offset is UTC. Convert your local time to UTC before you send it."
   - question: Why does cancel not stop my running task?
     answer: "Cancel is a signal. A queued task is not run, but a running task stops only when it checks `await ctx.cancelled()` and returns. It then ends as `cancelled`."
+  - question: "How do I run a long agent task without blocking the HTTP request?"
+    answer: "Write it as a TaskIQ task with @broker.task and start it with await my_task.kiq(...), or over HTTP with POST /v1/tasks/{name} when the task is marked http=True. A separate 10xgraph worker process runs it, and the caller reads status and progress from GET /v1/tasks/{id}."
 ---
 
-Background jobs run work outside the request that asked for it. 10xGraph has two ways to do it. They differ in what happens when the process dies.
+Background jobs let an AI agent run work outside the request that asked for it. 10xGraph has two ways to do it. They differ in what happens when the process dies.
 
 ## Pick one
 

@@ -69,6 +69,40 @@ const reach = [
   },
 ];
 
+// Where each part of the project lives, for people choosing a first contribution.
+const WHERE = [
+  {
+    repo: '10xGraph/10xGraph',
+    label: 'Core framework',
+    lang: 'Python 3.12+, PyPI 10xgraph',
+    body: 'The graph engine, agents, tools and MCP, state, checkpointers, memory stores, publishers and the evaluation harness. Start with a failing test for a bug you hit, or a provider or store edge case.',
+  },
+  {
+    repo: '10xGraph/10xgraph-api',
+    label: 'API server and CLI',
+    lang: 'Python 3.12+, PyPI 10xgraph-api',
+    body: 'The generated FastAPI server, auth and roles, rate limits, the audit log and the 10xgraph CLI (init, dev, build, eval). Good first changes: clearer CLI errors, config validation, deploy templates.',
+  },
+  {
+    repo: '10xGraph/10xgraph-client',
+    label: 'TypeScript client',
+    lang: 'TypeScript, npm 10xgraph-client',
+    body: 'The typed client for invoke, streaming, threads, memory and files. Good first changes: types that match the REST API, tests for stream events.',
+  },
+  {
+    repo: '10xGraph/10xgraph-docs',
+    label: 'Documentation',
+    lang: 'Astro, Markdown',
+    body: 'This site. Every page is a Markdown file with one owner page per topic. Fixing a wrong example, a broken step or an unclear sentence is a complete contribution.',
+  },
+  {
+    repo: '10xHub/agentflow-playground',
+    label: 'Playground',
+    lang: 'React, TypeScript',
+    body: 'The local web UI for chatting with a running agent, viewing the graph and inspecting threads and memory. Not published as a package.',
+  },
+];
+
 const title = '10xGraph maintainers and contributors';
 const description = `The people who build ${SITE.name}: lead maintainer ${LEAD.name}, ${people.length} contributors across five repositories, and how to reach the team.`;
 const jsonLd = [
@@ -187,6 +221,25 @@ const jsonLd = [
           <>{i > 0 && ' · '}<a href={`https://github.com/${r}/graphs/contributors`}>{repoLabel(r)}</a></>
         ))}
       </p>
+    </section>
+
+    <section class="mt-reach" aria-labelledby="where-heading">
+      <h2 id="where-heading">Where to contribute</h2>
+      <p>
+        {SITE.name} is split across {WHERE.length} repositories. Pick the one that matches the change, read the
+        <a href="/docs/project/contributing">contributing guide</a> for setup and checks, and open one pull request per logical change.
+        Every repository is under the MIT license, and contributions are accepted under the same license.
+      </p>
+      <ul class="mt-reach-grid">
+        {WHERE.map((w) => (
+          <li>
+            <p class="mt-reach-label">{w.label}</p>
+            <p><small>{w.lang}</small></p>
+            <p>{w.body}</p>
+            <a href={`https://github.com/${w.repo}`}>{w.repo}</a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="mt-reach" aria-labelledby="reach-heading">

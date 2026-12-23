@@ -17,9 +17,11 @@ faq:
     a: The server answers 404 for a thread you do not own and also for an id that does not exist, so the status does not tell a caller which thread ids are real. A 403 means the token lacks a permission.
   - q: Does InMemoryCheckpointer isolate users by itself?
     a: No. Called directly with a different user_id it returns the same thread. The isolation on this page comes from the server's owner-scoped thread read, which runs before the graph. PgCheckpointer additionally scopes reads by owner when enforce_user_isolation is true, which is its default.
+  - q: "How do I stop one customer seeing another customer's agent conversations?"
+    a: "Turn auth on so every request carries a verified identity. Threads are then scoped to their owner, and another user's thread answers 404. To isolate whole organizations, map a tenant claim in auth and declare tenant columns on PgCheckpointer and PgVectorStore."
 ---
 
-Access in 10xGraph has two questions. **What may this role do** is answered by permissions. **Whose data may this caller see** is answered by reach and tenant columns. Both start from one verified identity.
+Access control for multi-tenant AI agents in 10xGraph comes down to two questions. **What may this role do** is answered by permissions. **Whose data may this caller see** is answered by reach and tenant columns. Both start from one verified identity.
 
 This page explains the model first, then shows how to [set up multi-tenant data](#tenant-data) in Postgres (tenant columns, filters, row-level security, backfills) and ends with a [worked example](#example) of two users on one server.
 

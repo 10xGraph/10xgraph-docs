@@ -27,9 +27,11 @@ faq:
     a: "They solve different problems. async with graph guarantees aclose() runs when the block exits. GracefulShutdownManager turns SIGINT and SIGTERM into a flag your loop can check, so the process leaves the block on purpose instead of being killed mid-run."
   - q: "How does this work in Kubernetes or Docker?"
     a: "Both send SIGTERM first and SIGKILL after a grace period. Set terminationGracePeriodSeconds (Kubernetes) or stop_grace_period (Docker Compose) to more than your longest job plus shutdown_timeout, and make sure the Python process receives the signal."
+  - q: "How do I self-host a 10xGraph agent server?"
+    a: "Run 10xgraph build --docker-compose for one host or 10xgraph build --k8s for Kubernetes, fill in the production settings and ship the image. The server speaks plain HTTP, so put a TLS proxy or load balancer in front of it."
 ---
 
-`10xgraph build` writes the deployment files for your project. You pick a target, fill in the production settings, and ship an image that runs the API in `MODE=production`. The server speaks plain HTTP, so a TLS proxy or load balancer always sits in front of it.
+To self-host and deploy AI agents with Docker or Kubernetes, `10xgraph build` writes the deployment files for your project. You pick a target, fill in the production settings, and ship an image that runs the API in `MODE=production`. The server speaks plain HTTP, so a TLS proxy or load balancer always sits in front of it.
 
 ## Choose a path
 

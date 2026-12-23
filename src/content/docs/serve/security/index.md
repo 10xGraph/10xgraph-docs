@@ -23,9 +23,11 @@ faq:
     answer: "No. It does not classify or redact personal data, and it sets no retention period. Messages, publisher events, logs and traces carry what your run produces. Privacy duties, retention and what you enable are yours. The delete endpoints, memory expiry and the metadata-only audit log are there to help you meet them."
   - question: "What should I report as a 10xGraph bug?"
     answer: "A feature that does not do what the docs say under a valid configuration, or a failure of an enforced protection inside the recommended setup. Check the open issues in the 10xGraph and 10xgraph-api repositories first."
+  - question: "How do I secure an AI agent API before going live?"
+    answer: "Configure auth, because with auth set to null the server starts open, also in production. Set explicit ORIGINS and ALLOWED_HOST, then decide on rate limiting, input validators, a ToolGuard and the audit log, which are all off until you turn them on."
 ---
 
-This area covers how a 10xGraph server keeps callers and their data apart: authentication and roles, tenant isolation, request protection, zero-trust tool calls and the audit log. This page gives the overview: the layers a request passes, what the Full setup turns on, the [security model](#security-model) and the [shared responsibility](#shared-responsibility) split between 10xGraph and you.
+This area covers AI agent security on a 10xGraph server, meaning how it keeps callers and their data apart: authentication and roles, tenant isolation, request protection, zero-trust tool calls and the audit log. This page gives the overview: the layers a request passes, what the Full setup turns on, the [security model](#security-model) and the [shared responsibility](#shared-responsibility) split between 10xGraph and you.
 
 10xGraph checks a request in layers. Each layer has one job, and a request must pass all of them before a tool runs. The first section lists the layers in the order a request meets them, with the default of each. Most are off or open until you set them, so read the table below before you go live.
 

@@ -26,9 +26,11 @@ faq:
     a: "It sends the XQUIK_API_KEY environment variable in the x-api-key header. Xquik also supports OAuth 2.1 for MCP clients that handle it."
   - q: "Can I use the tools in an agent?"
     a: "Yes. Pass the same client to ReactAgent(client=...), as agent.py does with claude-sonnet-5-5."
+  - q: "How do I test an agent that uses MCP tools without running the MCP server?"
+    a: "Pass a MockMCPClient from tenxgraph.qa.testing where you would pass the fastmcp Client. Pair it with TestAgent so the test makes no model call either."
 ---
 
-10xGraph agents can call tools from [Model Context Protocol (MCP)](https://modelcontextprotocol.io) servers alongside local Python functions. This page shows how to create an MCP client, wire it into a `ToolNode` or `ReactAgent`, identify and authenticate the caller, and test without a server. It ends with three runnable examples: local and remote servers, GitHub's MCP server, and Xquik's MCP server.
+10xGraph agents can call MCP tools from [Model Context Protocol (MCP)](https://modelcontextprotocol.io) servers alongside local Python functions. This page shows how to create an MCP client, wire it into a `ToolNode` or `ReactAgent`, identify and authenticate the caller, and test without a server. It ends with three runnable examples: local and remote servers, GitHub's MCP server, and Xquik's MCP server.
 
 ## Prerequisites
 

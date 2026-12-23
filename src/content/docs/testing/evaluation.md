@@ -28,9 +28,11 @@ faq:
     answer: "When the judge model cannot be called, the criterion returns 0.5 with the reasoning 'No LLM provider available' instead of raising. conftest.py has an assert_judged helper that turns that case into a test failure."
   - question: "Can I run evaluations from the command line?"
     answer: "Yes. 10xgraph eval discovers files named *_eval.py or eval_*.py, runs the app and eval set they expose, and writes console and JSON reports. See eval_weather.py."
+  - question: "How do I test an AI agent before production?"
+    answer: "Write unit tests with TestAgent and mocked tools for code behavior, then build an EvalSet of cases with expected tools and responses and score it with AgentEvaluator or 10xgraph eval. A case passes when every enabled criterion meets its threshold."
 ---
 
-Evaluation runs your agent against test cases and scores the results. Unlike unit tests, evaluations measure **quality**: whether the agent called the right tools, gave a semantically correct response, avoided hallucinations, and stayed safe.
+To evaluate AI agents in 10xGraph, you run the agent against test cases and score the results. Unlike unit tests, evaluations measure **quality**: whether the agent called the right tools, gave a semantically correct response, avoided hallucinations, and stayed safe.
 
 This page covers the evaluation model: a quick start, the core concepts, and presets and configuration. Three pages go deeper: [Build eval sets](/docs/testing/eval-sets), [Evaluation criteria](/docs/testing/criteria) and a complete [weather-agent example](/docs/testing/evaluation-example). How to run evaluations from the CLI and pytest, and read the reports, is on [Run evaluations](/docs/testing/run-evals).
 

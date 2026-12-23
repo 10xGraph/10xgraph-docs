@@ -23,9 +23,11 @@ faq:
     a: "Set base_url and api_key on that Agent when you build it. SupervisorTeamAgent and SwarmAgent take pre-built Agent instances, so settings stay per agent. PlanActReflectAgent shares extra keyword arguments across its phases."
   - q: "Does PlanActReflectAgent call a model in the act step?"
     a: "No. ACT is a ToolNode that runs the tools the planner chose. Only PLAN and REFLECT call a model, so plan_model and reflect_model are the two per-phase settings."
+  - q: "How do I make one AI agent hand off a task to another agent?"
+    a: "Give the agent a handoff tool made with create_handoff_tool, named transfer_to_<agent>. When the model calls it, 10xGraph routes to that agent's node without running the tool body. SwarmAgent adds these tools for you."
 ---
 
-In a multi-agent graph, agents often need to delegate tasks to specialists. 10xGraph provides two patterns to route control: the **handoff tool** convention, where handoff tools made with `create_handoff_tool` (named `transfer_to_<agent>`) intercept the LLM's tool calls and navigate the graph directly, and the **Command** mechanism, where a node function explicitly routes to another agent. The handoff tool's body never runs; the call is answered with a short "Transferred to <agent>" tool result so the target never inherits an unanswered tool call. Command routing gives you programmatic control over navigation and state updates.
+In a multi-agent system, agents often need to delegate tasks to specialists. 10xGraph provides two patterns to route control: the **handoff tool** convention, where handoff tools made with `create_handoff_tool` (named `transfer_to_<agent>`) intercept the LLM's tool calls and navigate the graph directly, and the **Command** mechanism, where a node function explicitly routes to another agent. The handoff tool's body never runs; the call is answered with a short "Transferred to <agent>" tool result so the target never inherits an unanswered tool call. Command routing gives you programmatic control over navigation and state updates.
 
 This page covers both patterns, sub-workflows run as tools, and a runnable set of four team shapes (supervisor, swarm, manual handoff, plan-act-reflect) where each agent uses a different provider.
 

@@ -28,9 +28,11 @@ faq:
     a: "Use a plain asyncpg-style DSN such as postgresql://user:password@host:5432/dbname. The value goes straight to asyncpg.create_pool, so SQLAlchemy driver suffixes like postgresql+asyncpg:// are not accepted."
   - q: "What happens if I do not pass a thread_id?"
     a: "The compiled graph generates a random thread_id and logs a warning. That run cannot be resumed or stopped later, because your code does not know the id."
+  - q: "How do I resume an AI agent after the server restarts?"
+    a: "Compile the graph with a durable checkpointer, SqliteCheckpointer or PgCheckpointer, and call it again with the same thread_id. The default InMemoryCheckpointer keeps state only inside one process, so a restart loses it."
 ---
 
-A **checkpointer** saves state as the graph runs and reloads it at the start of the next call for the same **thread**. This page explains threads and the three checkpointers, then shows how to set one up, run `PgCheckpointer` on Postgres and Redis, how it stores state internally, how it handles concurrent writers, and a runnable example. `compile()` creates an `InMemoryCheckpointer` when you pass none, so state persists within one process but is lost on restart. Pass a durable checkpointer for anything that must survive.
+Checkpointing makes agent threads durable: a **checkpointer** saves state as the graph runs and reloads it at the start of the next call for the same **thread**. This page explains threads and the three checkpointers, then shows how to set one up, run `PgCheckpointer` on Postgres and Redis, how it stores state internally, how it handles concurrent writers, and a runnable example. `compile()` creates an `InMemoryCheckpointer` when you pass none, so state persists within one process but is lost on restart. Pass a durable checkpointer for anything that must survive.
 
 ## On this page
 

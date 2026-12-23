@@ -17,9 +17,13 @@ faq:
     a: "No. The TypeScript client over /v1/graph/stream is the standard path. Use AG-UI when your frontend already speaks it, such as CopilotKit."
   - q: "Why does POST /v1/ag-ui return 404?"
     a: "The endpoint is off by default. Enable it by setting ag_ui in 10xgraph.json with enabled true, install the ag-ui extra, and restart."
+  - q: "How do I stop a running agent?"
+    a: "POST the thread_id to /v1/graph/stop. A run in the same worker process stops at once. A run in another worker needs a shared checkpointer and sees the stop flag within about a second, and the running node or tool call is cancelled."
+  - q: "Why does sending a message to a thread return 409?"
+    a: "Either the thread is busy and another run was still active after 30 seconds, or the thread is paused at an interrupt and the server refuses new messages with code INTERRUPT_004. For a paused thread, send a resume request instead of new messages."
 ---
 
-The 10xGraph API server puts an authenticated HTTP interface in front of your graph: synchronous invoke, streaming, per-user threads and run control. This page covers the REST routes first, then the other ways to call the same graph: [WebSocket streaming and realtime audio](#websockets), [files and multimodal input](#files), and the [AG-UI endpoint](#ag-ui) for AG-UI-compatible frontends.
+The 10xGraph API server lets you call an AI agent over REST and WebSocket. It puts an authenticated HTTP interface in front of your graph: synchronous invoke, streaming, per-user threads and run control. This page covers the REST routes first, then the other ways to call the same graph: [WebSocket streaming and realtime audio](#websockets), [files and multimodal input](#files), and the [AG-UI endpoint](#ag-ui) for AG-UI-compatible frontends.
 
 ## On this page
 

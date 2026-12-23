@@ -12,9 +12,11 @@ faq:
     a: Yes. Each worker is an independent Agent, so you can configure different models, tools, memory, and retry strategies per worker. The supervisor can use yet another model.
   - q: What happens if the supervisor response doesn't match a worker name?
     a: The routing function logs a warning and terminates the conversation. If this happens frequently, improve the supervisor prompt with clearer descriptions of workers, or override it entirely with supervisor_system_prompt.
+  - q: "How do I stop a supervisor agent from looping between workers forever?"
+    a: "Set max_rounds on SupervisorTeamAgent (default 10, counted per turn). When the cap is reached the supervisor is bypassed and the graph ends. The run also ends earlier when the supervisor outputs FINISH."
 ---
 
-SupervisorTeamAgent implements a centralized orchestration pattern where a single supervisor LLM makes all routing decisions between specialist worker agents. Each worker is a fully independent Agent configured with its own model, tools, and system prompt. The supervisor's only output is the name of the next worker to invoke or FINISH when the task is complete.
+SupervisorTeamAgent implements the supervisor multi-agent pattern, where a single supervisor LLM makes all routing decisions between specialist worker agents. Each worker is a fully independent Agent configured with its own model, tools, and system prompt. The supervisor's only output is the name of the next worker to invoke or FINISH when the task is complete.
 
 **Import path:** `tenxgraph.prebuilt.agent`
 

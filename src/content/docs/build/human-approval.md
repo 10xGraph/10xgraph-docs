@@ -19,6 +19,8 @@ faq:
     a: A retried or stale request cannot answer a different prompt. If the thread is not paused at that interrupt, the server answers 409 before anything runs.
   - q: Can I send a new message to a paused thread?
     a: No. The server answers 409 and tells you to resume. A paused thread waits for an answer to one specific question.
+  - q: "How do I make an agent wait for approval before running a tool?"
+    a: "Call interrupt() as the first line of the tool, before any side effect, and compile with a checkpointer. The run pauses until you resume the same thread_id with the answer; the tool then runs again from the top and interrupt() returns that answer. To pause before a whole node instead, pass its name in interrupt_before."
 ---
 
 Human-in-the-loop patterns pause a graph mid-execution to collect human input: an approval, a correction, a choice, or confirmation. 10xGraph provides two interrupt mechanisms: the `interrupt()` function for pauses inside your code, and `interrupt_before`/`interrupt_after` for pauses at fixed node boundaries.

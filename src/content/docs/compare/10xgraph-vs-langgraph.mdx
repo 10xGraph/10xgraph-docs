@@ -22,6 +22,8 @@ faq:
     a: Yes, for teams that want to run the agent server on their own infrastructure. 10xGraph generates the authenticated REST, streaming and WebSocket API from your graph in the MIT-licensed install, and 10xgraph build writes the Docker files to deploy it.
   - q: When should I stay on LangGraph?
     a: Stay on LangGraph if you rely on the LangChain ecosystem, LangSmith tracing, or Studio, or if you need a community and integration list larger than 10xGraph has today.
+  - q: "How do I migrate from LangGraph to 10xGraph?"
+    a: "Import StateGraph from tenxgraph.core.graph, use Message from tenxgraph.core.state, replace InMemorySaver or PostgresSaver with InMemoryCheckpointer or PgCheckpointer, and pass thread_id at the top level of config. The migration section on this page lists every step."
 ---
 
 <Callout type="tip" title="10xGraph vs LangGraph">
@@ -30,7 +32,7 @@ Both give you a graph runtime. 10xGraph also generates the secured production se
 
 </Callout>
 
-This page is written by the 10xGraph team. We maintain 10xGraph, so read it with that in mind. Every claim about LangGraph links to LangChain's own documentation or to package metadata, checked on 2026-10-06.
+This page is written by the 10xGraph team for developers weighing 10xGraph as a LangGraph alternative. We maintain 10xGraph, so read it with that in mind. Every claim about LangGraph links to LangChain's own documentation or to package metadata, checked on 2026-10-06.
 
 **LangGraph** is an MIT-licensed graph orchestration library for stateful agents ([repository](https://github.com/langchain-ai/langgraph)). **10xGraph** covers the same ground and adds the server layer: endpoints, auth, thread ownership, rate limits and deploy files generated from your compiled graph.
 
