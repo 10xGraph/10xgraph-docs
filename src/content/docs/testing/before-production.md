@@ -12,7 +12,7 @@ faq:
   - question: "What does 10xgraph eval --threshold do?"
     answer: "It fails the run (exit code 1) when the overall pass rate is below the value you give, from 0.0 to 1.0. Without it, any pass rate below 100 percent exits 1."
   - question: "Why not use the EXACT trajectory match for every case?"
-    answer: "In the current code, EXACT scores matches divided by the number of expected calls, so extra calls after the expected ones do not lower the score when the expected list is not empty. It is strict only when the expected list is empty. Use expected_tools=[] for cases that must not call any tool, and a direct assertion for allow-lists."
+    answer: "EXACT scores matches divided by the larger of the actual and expected call counts, so extra calls lower the score. The case fails only when the score is below the threshold: CriterionConfig.trajectory() uses 1.0, so any extra call fails, but a plain CriterionConfig() uses 0.8, which tolerates one extra call among five. EXACT is also brittle for agents that legitimately vary their calls. Use expected_tools=[] for cases that must not call any tool, and a direct assertion for allow-lists."
   - question: "Does the eval catch a call to a tool name the graph does not have?"
     answer: "The trajectory collector records tool calls that executed. A call to an unregistered name is answered with a not-found tool result and was not recorded in our run, so assert on the requested tool names in the returned messages as well."
 ---
@@ -251,7 +251,7 @@ async def test_agent_stays_inside_its_allow_list(query):
 
 Both were found while building this page, against the code in the repository at the time of writing:
 
-- `MatchType.EXACT` is strict about extras only when `expected_tools` is empty. With a non-empty list, a run that makes the expected calls and then one more still scores 100%. Its docstring says "no extras"; the code divides matches by the number of expected calls. Prefer empty lists and direct assertions for "must not" rules.
+- `MatchType.EXACT` scores `matches / max(len(actual), len(expected))`, so extra calls lower the score. Whether that fails the case depends on the threshold: `CriterionConfig.trajectory()` defaults to 1.0, a plain `CriterionConfig()` to 0.8. Prefer empty lists and direct assertions for "must not" rules.
 - The collector records tool calls that ran. A call to an unregistered tool name comes back as `Tool '<name>' not found.` and was not in the recorded trajectory in our run, which is why check 2 reads the messages instead.
 
 ### What this shows

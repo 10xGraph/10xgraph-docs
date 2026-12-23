@@ -1369,7 +1369,7 @@ The same weather-tool ReactAgent running on nine provider setups, chosen by a co
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 Install only the extras you need:
@@ -1482,11 +1482,14 @@ for block in reply.content:
 Use this when you need an SDK feature the `Agent` class does not expose. A graph node calls the SDK itself, then hands the raw response to a converter:
 
 ```python
-response = await client.aio.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-return await GoogleGenAIConverter().convert_response(response)
+async with client.aio:
+    response = await client.aio.models.generate_content(
+        model="gemini-2.5-flash", contents=prompt
+    )
+    return await GoogleGenAIConverter().convert_response(response)
 ```
 
-The converter turns text, tool calls and token usage into the same `Message` shape that `Agent` produces, so the rest of the graph does not care how the message was made. The OpenAI node does the same with `OpenAIConverter`. The graph is just `START` to `MAIN` to `END`.
+The converter turns text, tool calls and token usage into the same `Message` shape that `Agent` produces, so the rest of the graph does not care how the message was made. The OpenAI node does the same with `OpenAIConverter`. Both nodes close the SDK client with `async with`. The graph is just `START` to `MAIN` to `END`.
 
 ### Switch models per run
 
@@ -1689,21 +1692,25 @@ load_dotenv()
 async def gemini_node(state: AgentState, config: dict) -> Message:
     from google import genai
 
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
     prompt = state.context[-1].text()
-    response = await client.aio.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-    return await GoogleGenAIConverter().convert_response(response)
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
+    async with client.aio:
+        response = await client.aio.models.generate_content(
+            model="gemini-2.5-flash", contents=prompt
+        )
+        return await GoogleGenAIConverter().convert_response(response)
 
 
 async def openai_node(state: AgentState, config: dict) -> Message:
     from openai import AsyncOpenAI
 
-    client = AsyncOpenAI()
-    response = await client.chat.completions.create(
-        model="gpt-5-mini",
-        messages=[{"role": "user", "content": state.context[-1].text()}],
-    )
-    return await OpenAIConverter().convert_response(response)
+    prompt = state.context[-1].text()
+    async with AsyncOpenAI() as client:
+        response = await client.chat.completions.create(
+            model="gpt-5-mini",
+            messages=[{"role": "user", "content": prompt}],
+        )
+        return await OpenAIConverter().convert_response(response)
 
 
 NODES = {"gemini": gemini_node, "openai": openai_node}
@@ -1732,7 +1739,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/providers](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/providers)
+Source on GitHub: [examples/providers](https://github.com/10xGraph/10xGraph/tree/main/examples/providers)
 
 ### Expected output
 

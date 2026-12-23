@@ -1495,7 +1495,7 @@ The returned dictionary contains three sections:
 **`edges`**: A list of connections between nodes. Each edge has an `id`, a `source` node name, and a `target` node name. Edges include explicit edges (from `add_edge()`), the `__start__` edge created by `set_entry_point()`, and conditional edges (from `add_conditional_edges()`), which appear as one edge per `path_map` entry. Edges carry no label, so the router condition itself is not visible.
 
 **`info`**: Metadata about the graph, including:
-- `node_count` and `edge_count`: totals
+- `node_count` and `edge_count`: totals. `edge_count` counts exported `edges` only. A conditional route without a `path_map` is not in `edges`. It is listed in the top-level `conditional_edges` as `{"source": ..., "targets_known": false}`
 - `checkpointer` and `checkpointer_type`: persistence configuration
 - `publisher` and `store`: whether each is configured
 - `state_type` and `state_fields`: the state shape
@@ -1516,6 +1516,7 @@ Example output:
     {"id": "51be...", "source": "__start__", "target": "agent"},
     {"id": "e08f...", "source": "agent", "target": "__end__"}
   ],
+  "conditional_edges": [],
   "info": {
     "node_count": 3,
     "edge_count": 2,
@@ -1614,7 +1615,7 @@ Two small graphs. The first routes support tickets with plain functions and a cu
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install 10xgraph                                 # state_graph_no_llm.py
 pip install "10xgraph[google-genai]" python-dotenv   # react_by_hand.py
 export GEMINI_API_KEY=...                            # react_by_hand.py only
@@ -1930,7 +1931,7 @@ if __name__ == "__main__":
 </TabItem>
 </Tabs>
 
-Source on GitHub: [examples/graph_basics](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/graph_basics)
+Source on GitHub: [examples/graph_basics](https://github.com/10xGraph/10xGraph/tree/main/examples/graph_basics)
 
 ### Expected output
 

@@ -404,7 +404,7 @@ Build request fragments for OpenAI's Files API and file_search tool.
 
 ### `create_openai_file_search_tool`
 
-Create a `file_search` tool dict for OpenAI.
+**Deprecated.** This helper does not work and is removed in 2.0. It ignores `file_ids`, always returns an empty `vector_store_ids` list, and emits a `DeprecationWarning`. Build the `file_search` tool dict yourself with your own vector store ids.
 
 ```python
 from tenxgraph.storage.media import create_openai_file_search_tool
@@ -1163,7 +1163,7 @@ type: Literal["agent_changed"]
 author: str
 ```
 
-The active agent or persona changed. Reserved for a future multi-agent persona swap; the single-agent runtime does not emit it.
+Deprecated. The server never emits this event, and constructing it from Python emits a `DeprecationWarning`. Removed in 2.0. It stays in the wire union because the TypeScript client still reads `agent_changed`.
 
 #### ErrorEvent
 

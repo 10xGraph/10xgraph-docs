@@ -636,7 +636,7 @@ Both need a checkpointer.
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai]" python-dotenv
 export OPENAI_API_KEY="..."
 
@@ -907,7 +907,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/human_in_the_loop](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/human_in_the_loop)
+Source on GitHub: [examples/human_in_the_loop](https://github.com/10xGraph/10xGraph/tree/main/examples/human_in_the_loop)
 
 ### Expected output
 

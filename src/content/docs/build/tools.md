@@ -1268,7 +1268,7 @@ Five short scripts, one per tool feature. They use DeepSeek (`deepseek-chat`) th
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai]" python-dotenv
 export DEEPSEEK_API_KEY=...
 
@@ -1744,7 +1744,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/tools](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/tools)
+Source on GitHub: [examples/tools](https://github.com/10xGraph/10xGraph/tree/main/examples/tools)
 
 ### Expected output
 

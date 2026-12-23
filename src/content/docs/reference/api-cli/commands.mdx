@@ -133,6 +133,8 @@ Generate deployment files. See [Deploy with Docker and Kubernetes](/docs/serve/d
 
 `--docker-compose` and `--k8s` cannot be combined: the compose image has no start command, so the pod would crash-loop. The command refuses and exits with an error. Run `build` once with `--k8s`, or once with `--docker-compose`.
 
+`build` also warns when `audit.enabled` is not `true` in `10xgraph.json`.
+
 At an interactive terminal, `build` asks where you will deploy, whether to run a worker and the scheduler, and whether to overwrite existing files. See [Questions and background jobs](/docs/serve/deploy#docker-and-kubernetes).
 
 ## worker and scheduler
@@ -246,7 +248,7 @@ Edit and validate `10xgraph.json` in a browser UI. The file is created on first 
 | `--port`, `-p` | `0` (any free port) | Editor port |
 | `--open / --no-open` | on | Open the default browser |
 
-The editor validates with the same parsers as the server and writes a `.bak` of the previous file on save.
+The editor validates with the same parsers as the server and writes a `.bak` of the previous file on save. `config` also warns when `audit.enabled` is not `true`.
 
 ## demo
 

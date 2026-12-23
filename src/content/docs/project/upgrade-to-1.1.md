@@ -233,6 +233,7 @@ These work differently after the upgrade, with no code change. Check each one ag
 - **`SummaryContextManager.trim_context` is async.** It was a sync method wrapping `asyncio.run`;
   it is now `async def`, so call it with `await`. `atrim_context` still works but is deprecated
   (see Deprecations). `MessageContextManager.trim_context` stays sync.
+- **`PgCheckpointer` message methods need a user.** `aget_message`, `alist_messages`, `adelete_message` and `aupdate_message_metadata` now raise `ValueError` unless the config has both `thread_id` and a user (`user_id` or an identity). `enforce_user_isolation=False` does not lift this.
 
 ### API
 

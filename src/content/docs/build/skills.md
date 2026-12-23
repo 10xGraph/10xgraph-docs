@@ -8,7 +8,7 @@ label: Skills
 updated: "2026-12-23"
 faq:
   - q: "What is the difference between on-demand and session mode?"
-    a: "In on-demand mode the system prompt lists each skill's name and description and the model calls activate_skill when a request matches. In session mode the framework preloads one skill named by a state field before every call, with no catalog and no extra tool round trip."
+    a: "In on-demand mode the system prompt lists each skill's name and description and the model calls activate_skill when a request matches. In session mode the framework preloads one or more skills or skill files named by a state field before every call, with no catalog and no extra tool round trip."
   - q: "How does the agent read files bundled with a skill?"
     a: "When a skill folder contains extra files such as references/ or scripts/, the agent gets a read_skill_resource tool. The SKILL.md body tells the model which file to open, and reads are capped by max_resource_bytes."
   - q: "How do I check that a skill follows the spec?"
@@ -286,7 +286,7 @@ Two small agents that use skills. `on_demand.py` has three general skills (code 
 - `SkillConfig(skills_dir=...)`: discovers `<dir>/<name>/SKILL.md`. The folder name must match the `name` in the frontmatter.
 - On-demand mode (default): an `<available_skills>` catalog goes into the system prompt and the model calls `activate_skill`.
 - `read_skill_resource`: registered when a skill bundles files. The `code-review` skill ships `references/severity-guide.md`.
-- `mode="session"` with `preload_from`: reads the named `AgentState` field on every call and injects that skill.
+- `mode="session"` with `preload_from`: reads the named `AgentState` field (a `str` or a `list[str]`) on every call and injects the skills or skill files it names.
 - `hot_reload`: re-reads a SKILL.md when it changes on disk.
 - `validate_skill(path)` and `10xgraph skills --validate`: check skills against the Agent Skills spec.
 
@@ -294,7 +294,7 @@ Two small agents that use skills. `on_demand.py` has three general skills (code 
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[anthropic]"
 export ANTHROPIC_API_KEY=...
 
@@ -738,7 +738,7 @@ You are the support assistant for **Globex**, a consumer mobile app.
 - Keep answers under three sentences.
 ```
 
-Source on GitHub: [examples/skills](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/skills)
+Source on GitHub: [examples/skills](https://github.com/10xGraph/10xGraph/tree/main/examples/skills)
 
 ### Expected output
 

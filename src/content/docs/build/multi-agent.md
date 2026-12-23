@@ -356,7 +356,7 @@ DeepSeek is reached through its OpenAI-compatible endpoint. 10xGraph treats an u
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -881,7 +881,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/multi_agent](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/multi_agent)
+Source on GitHub: [examples/multi_agent](https://github.com/10xGraph/10xGraph/tree/main/examples/multi_agent)
 
 ### Expected output
 

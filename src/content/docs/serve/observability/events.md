@@ -780,7 +780,7 @@ Events also carry `node_name`, `thread_id`, `run_id`, `user_id`, `timestamp`, `d
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -1305,7 +1305,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/observability](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/observability)
+Source on GitHub: [examples/observability](https://github.com/10xGraph/10xGraph/tree/main/examples/observability)
 
 ### Expected output
 

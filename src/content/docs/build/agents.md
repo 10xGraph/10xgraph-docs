@@ -939,7 +939,7 @@ Two scripts that return typed data instead of free text. The first uses `output_
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -1183,7 +1183,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/structured_output](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/structured_output)
+Source on GitHub: [examples/structured_output](https://github.com/10xGraph/10xGraph/tree/main/examples/structured_output)
 
 ### Expected output
 

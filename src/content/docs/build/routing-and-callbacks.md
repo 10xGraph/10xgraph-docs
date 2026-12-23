@@ -577,7 +577,7 @@ All hooks are collected in a single `CallbackManager` and handed to `compile(cal
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -1114,7 +1114,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/callbacks](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/callbacks)
+Source on GitHub: [examples/callbacks](https://github.com/10xGraph/10xGraph/tree/main/examples/callbacks)
 
 ### Expected output
 

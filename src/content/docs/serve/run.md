@@ -1262,7 +1262,7 @@ Run everything from the example folder, because the `graph.agent` import path is
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[anthropic]" 10xgraph-api python-dotenv
 export ANTHROPIC_API_KEY=...        # or put it in a .env file next to 10xgraph.json
 npm install 10xgraph-client         # only for the TypeScript example
@@ -1480,7 +1480,7 @@ for await (const chunk of stream) {
 }
 ```
 
-Source on GitHub: [examples/serving](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/serving)
+Source on GitHub: [examples/serving](https://github.com/10xGraph/10xGraph/tree/main/examples/serving)
 
 ### Expected output
 

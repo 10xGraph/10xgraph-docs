@@ -9,7 +9,7 @@ label: "Criteria"
 updated: "2026-12-23"
 faq:
   - q: "Why does my agent eval fail when the agent calls an extra tool?"
-    a: "A trajectory criterion with the default CriterionConfig uses MatchType.EXACT, where extra or missing tools fail the case. Set match_type to IN_ORDER to allow extra tools between the expected ones, or ANY_ORDER to ignore order and extras."
+    a: "A trajectory criterion with the default CriterionConfig uses MatchType.EXACT, where extra or missing tools lower the score and the case fails when the score is below the threshold (0.8 for a plain CriterionConfig, 1.0 for CriterionConfig.trajectory()). Set match_type to IN_ORDER to allow extra tools between the expected ones, or ANY_ORDER to ignore order and extras."
 ---
 
 Each `EvalCase` is scored against one or more criteria, such as a trajectory check on the tools the agent called or an LLM judge on its answer. A criterion receives the agent's execution trajectory and final response, then returns a score between `0.0` (fail) and `1.0` (pass). A case passes when every enabled criterion meets its threshold. Choose from deterministic criteria (free, instant) that check tool sequences and token overlap, or LLM-judge criteria (cost API calls) that assess semantic quality, factual accuracy, safety, and custom requirements.
@@ -56,7 +56,7 @@ CriterionConfig.trajectory(
 
 | Value | Meaning |
 |---|---|
-| `EXACT` | Same tools, same order, same count. Extra or missing tools fail the case. |
+| `EXACT` | Same tools, same order, same count. Score is `matches / max(actual, expected)`, so extra or missing tools lower it. |
 | `IN_ORDER` | Expected tools must appear in order; extra tools at any position are allowed. |
 | `ANY_ORDER` | All expected tools must appear; order and extras do not matter. |
 
@@ -320,7 +320,7 @@ The available `CriteriaConfig` fields are `tool_name_match`, `trajectory`, `node
 | `criteria` | empty `CriteriaConfig()` | Which criteria run |
 | `parallel` | `False` | Run cases concurrently |
 | `max_concurrency` | `4` | Max parallel cases when `parallel=True` |
-| `timeout` | `300.0` | Seconds per case before timeout |
+| `timeout` | `300.0` | Seconds per case before timeout. On overrun the case is cancelled and fails with "Evaluation timed out after {timeout}s" |
 | `verbose` | `False` | Extra logging during evaluation |
 | `mock_mode` | `False` | Deprecated, no effect, removed in 2.0 |
 | `user_simulator_config` | `None` | Settings for user simulation |

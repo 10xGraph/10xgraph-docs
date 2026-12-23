@@ -278,11 +278,16 @@ Get metadata about the loaded graph: its nodes, edges, and an `info` block descr
     ],
     "edges": [
       {"id": "MAIN-TOOL", "source": "MAIN", "target": "TOOL"}
-    ]
+    ],
+    "conditional_edges": []
   },
   "metadata": {"request_id": "...", "timestamp": "...", "message": "OK"}
 }
 ```
+
+### `conditional_edges`
+
+`conditional_edges` lists conditional routes that have no `path_map`, so their destinations are not known when the graph is exported. Each item is `{"source": "<node>", "targets_known": false}`. These routes are not in `edges`. The list is `[]` when there are none.
 
 ### `info.is_realtime`
 

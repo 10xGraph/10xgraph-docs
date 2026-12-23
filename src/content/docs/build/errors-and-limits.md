@@ -307,7 +307,7 @@ A second script, which needs no API key, shows the other half of resilience: cap
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[anthropic,openai,google-genai]" python-dotenv
 export ANTHROPIC_API_KEY="..."
 export OPENAI_API_KEY="..."
@@ -571,7 +571,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/resilience](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/resilience)
+Source on GitHub: [examples/resilience](https://github.com/10xGraph/10xGraph/tree/main/examples/resilience)
 
 ### Expected output
 

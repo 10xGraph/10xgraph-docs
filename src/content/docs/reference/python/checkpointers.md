@@ -89,7 +89,7 @@ Each checkpointer keeps a tool execution ledger: the result of every finished to
 | `aupdate_message_metadata` | `async (config, message_id, metadata) -> Message \| None` | Merge the keys of `metadata` into a stored message's metadata. A key that already exists is replaced. Returns the updated message, or `None` if the message is not in that thread. |
 | `update_message_metadata` | `(config, message_id, metadata) -> Message \| None` | Sync wrapper. |
 
-It applies the same owner isolation as `aget_message`. `PgCheckpointer`, `SqliteCheckpointer` and `InMemoryCheckpointer` implement it. A custom checkpointer that does not override it raises `NotImplementedError`. The REST route `PUT /v1/threads/{thread_id}/messages/{message_id}` calls it to store feedback, and returns `501` when the checkpointer lacks it. This method needs `10xgraph` 1.0 or later.
+It applies the same owner isolation as `aget_message`. On `PgCheckpointer` it needs `thread_id` and a user in the config, else `ValueError`. `PgCheckpointer`, `SqliteCheckpointer` and `InMemoryCheckpointer` implement it. A custom checkpointer that does not override it raises `NotImplementedError`. The REST route `PUT /v1/threads/{thread_id}/messages/{message_id}` calls it to store feedback, and returns `501` when the checkpointer lacks it. This method needs `10xgraph` 1.0 or later.
 
 ```python
 message = await checkpointer.aupdate_message_metadata(
@@ -248,7 +248,7 @@ The type follows the `BaseIDGenerator` bound in InjectQ when the schema is creat
 
 ### Message ids and `thread_id`
 
-Message ids are unique per thread. The primary key of the messages table is `(thread_id, message_id)`, so two threads can hold the same id. Saving a message again inside one thread still updates it. Because of this, `aget_message` and `adelete_message` need `thread_id` in the config. Without it they raise `ValueError`.
+Message ids are unique per thread. The primary key of the messages table is `(thread_id, message_id)`, so two threads can hold the same id. Saving a message again inside one thread still updates it. Because of this, `PgCheckpointer` `aget_message`, `alist_messages`, `adelete_message` and `aupdate_message_metadata` need both `thread_id` and a user (`user_id` or an identity) in the config. Without either they raise `ValueError`. `enforce_user_isolation=False` does not lift this: it only turns off the owner filter on the query, so any user can read the thread's messages, but the user must still be present.
 
 ### Schema migration
 

@@ -34,7 +34,7 @@ Everything is a normal pytest file. Tests that call a live model are marked and 
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai,google-genai,anthropic]" pytest pytest-asyncio python-dotenv
 pip install 10xgraph-api       # only for the 10xgraph eval command
 ```
@@ -1085,7 +1085,7 @@ def get_eval_set() -> EvalSet:
 }
 ```
 
-Source on GitHub: [examples/evaluation](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/evaluation)
+Source on GitHub: [examples/evaluation](https://github.com/10xGraph/10xGraph/tree/main/examples/evaluation)
 
 ## Expected output
 

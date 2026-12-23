@@ -102,7 +102,7 @@ If a before or after callback raises, the manager runs the error callbacks for t
 | `InvocationType.AI` | The model provider is called. |
 | `InvocationType.TOOL` | A local Python tool function is called. |
 | `InvocationType.MCP` | An MCP tool call is made. |
-| `InvocationType.INPUT_VALIDATION` | Reserved type. Validators registered with `register_input_validator` do not use it. |
+| `InvocationType.INPUT_VALIDATION` | Deprecated. Nothing fires it, so a callback registered for it never runs, and registering one emits a `DeprecationWarning`. Removed in 2.0. Validators registered with `register_input_validator` do not use it. |
 | `InvocationType.SKILL` | The model calls a skill tool. `context.function_name` is the tool name. Skill tools fire `SKILL` instead of `TOOL`. |
 
 ## CallbackContext
@@ -216,7 +216,7 @@ cbm.register_on_error(InvocationType.AI, FriendlyFallback())
 | `input_data` | `Any` | The input that caused the error. |
 | `error` | `Exception` | The exception that occurred. |
 
-Returns `Message | None`. When several error callbacks run, the manager keeps the result of the last one.
+Returns `Message | None`. When several error callbacks run, the manager keeps the last `Message` returned. A later callback that returns `None` does not clear an earlier recovery message.
 
 ## BaseValidator
 

@@ -382,7 +382,7 @@ Returns a dictionary describing the graph structure.
 graph_info = app.generate_graph()
 ```
 
-**Returns:** `dict` with keys `nodes` (list of node objects with `id` and `name`), `edges` (list of edge objects with `id`, `source`, `target`), and `info` (metadata including node and edge counts, checkpointer and store presence, interrupt lists, context manager type, ID generator type, state type and state fields). Node and edge `id` values are random UUIDs generated on each call.
+**Returns:** `dict` with keys `nodes` (list of node objects with `id` and `name`), `edges` (list of edge objects with `id`, `source`, `target`), and `info` (metadata including node and edge counts, checkpointer and store presence, interrupt lists, context manager type, ID generator type, state type and state fields). Node and edge `id` values are random UUIDs generated on each call. A conditional route without a `path_map` is not in `edges`. It is listed in the top-level `conditional_edges` list as `{"source": ..., "targets_known": false}`, and `edge_count` counts exported edges only.
 
 ---
 

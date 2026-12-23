@@ -302,7 +302,7 @@ A support agent that answers questions from a small policy knowledge base. The s
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -516,7 +516,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/rag](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/rag)
+Source on GitHub: [examples/rag](https://github.com/10xGraph/10xGraph/tree/main/examples/rag)
 
 ### Expected output
 

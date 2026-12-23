@@ -610,7 +610,7 @@ Different agents require different evaluation strategies. Use this table to pick
 | `criteria` | `CriteriaConfig` | empty | Which criteria to run and their thresholds |
 | `parallel` | bool | `False` | Run eval cases concurrently |
 | `max_concurrency` | int | `4` | Max concurrent evaluations when `parallel=True` |
-| `timeout` | float | `300.0` | Timeout per evaluation case (seconds) |
+| `timeout` | float | `300.0` | Timeout per evaluation case (seconds). On overrun the case is cancelled and fails with "Evaluation timed out after {timeout}s" |
 | `verbose` | bool | `False` | Print detailed logging |
 | `mock_mode` | bool | `False` | Deprecated, no effect, removed in 2.0. Setting it to `True` emits a `DeprecationWarning`. |
 | `reporter` | `ReporterConfig` | default | Report generation settings (see [Reports](/docs/testing/run-evals#reports)) |

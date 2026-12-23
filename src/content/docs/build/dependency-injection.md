@@ -450,7 +450,7 @@ A small order-lookup agent. An `OrderRepository` (a fake database) and a `Settin
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai]" python-dotenv
 export OPENAI_API_KEY=...    # only for di.py
 
@@ -732,7 +732,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/dependency_injection](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/dependency_injection)
+Source on GitHub: [examples/dependency_injection](https://github.com/10xGraph/10xGraph/tree/main/examples/dependency_injection)
 
 ### Expected output
 

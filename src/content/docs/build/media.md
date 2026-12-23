@@ -500,7 +500,7 @@ The samples are generated in `sample_media.py` (a small PNG and a one second WAV
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai,google-genai]"
 export OPENAI_API_KEY=...    # image_and_document.py
 export GEMINI_API_KEY=...    # audio_and_video.py, media_store.py
@@ -886,7 +886,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/multimodal](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/multimodal)
+Source on GitHub: [examples/multimodal](https://github.com/10xGraph/10xGraph/tree/main/examples/multimodal)
 
 ### Expected output
 
@@ -1294,7 +1294,7 @@ Realtime currently supports Gemini Live only, so these examples have no model ch
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[realtime]"          # pulls in google-genai
 pip install sounddevice                   # microphone example only
 pip install 10xgraph-api                  # API server example only
@@ -1736,7 +1736,7 @@ app = AudioAgent(
 }
 ```
 
-Source on GitHub: [examples/realtime_audio](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/realtime_audio)
+Source on GitHub: [examples/realtime_audio](https://github.com/10xGraph/10xGraph/tree/main/examples/realtime_audio)
 
 ### Expected output
 

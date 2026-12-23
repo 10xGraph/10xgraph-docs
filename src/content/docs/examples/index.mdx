@@ -15,7 +15,7 @@ faq:
     a: "No. Most examples are single Python scripts. The serving example and the two full-stack apps run the 10xgraph-api server, locally with 10xgraph dev or with Docker Compose."
 ---
 
-Every page in this section is a runnable example from the [10xGraph repository](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples). Each page explains what the example builds, walks through the code file by file, and ends with the full source of every file in tabs, so you can read it here or copy it straight into your project.
+Every page in this section is a runnable example from the [10xGraph repository](https://github.com/10xGraph/10xGraph/tree/main/examples). Each page explains what the example builds, walks through the code file by file, and ends with the full source of every file in tabs, so you can read it here or copy it straight into your project.
 
 The code in the repository is the source of truth. If an example on this page does not run or differs from the repository, please open a pull request: use **Edit this page on GitHub** at the bottom of the page, or **Report an issue** if you are not sure.
 
@@ -23,13 +23,13 @@ The code in the repository is the source of truth. If an example on this page do
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai,google-genai,anthropic]"
-cp examples/.env.example .env   # add the API key for the provider the example uses
+export OPENAI_API_KEY="your-openai-api-key"   # or the key for the provider the example uses
 python examples/quickstart/quickstart.py
 ```
 
-Each page lists the extras and the one environment variable its example needs. The model string is written in each file, so changing provider is a one-line edit.
+Set the key in your shell and never commit API keys or local `.env` files to Git. Each page lists the extras and the one environment variable its example needs. The model string is written in each file, so changing provider is a one-line edit.
 
 ## Getting started
 

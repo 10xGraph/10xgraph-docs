@@ -1097,7 +1097,7 @@ A Claude chat agent that remembers facts between conversations. In the first ses
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -1654,7 +1654,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/long_term_memory](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/long_term_memory)
+Source on GitHub: [examples/long_term_memory](https://github.com/10xGraph/10xGraph/tree/main/examples/long_term_memory)
 
 ### Expected output
 

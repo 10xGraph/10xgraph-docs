@@ -932,7 +932,7 @@ The same small weather agent, run against three checkpointers. Each script chats
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[openai,sqlite_checkpoint,pg_checkpoint]" python-dotenv
 export DEEPSEEK_API_KEY="..."
 ```
@@ -1362,7 +1362,7 @@ volumes:
 ```
 
 
-Source on GitHub: [examples/persistence](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/persistence)
+Source on GitHub: [examples/persistence](https://github.com/10xGraph/10xGraph/tree/main/examples/persistence)
 
 ### Expected output
 

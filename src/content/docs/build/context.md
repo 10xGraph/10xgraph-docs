@@ -340,7 +340,7 @@ Both print the size of the stored context after each turn, and the second prints
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 ```
 
 ```bash
@@ -559,7 +559,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Source on GitHub: [examples/context_management](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/context_management)
+Source on GitHub: [examples/context_management](https://github.com/10xGraph/10xGraph/tree/main/examples/context_management)
 
 ### Expected output
 

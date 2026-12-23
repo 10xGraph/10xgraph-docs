@@ -363,7 +363,7 @@ All of them share one pattern: describe the servers in an `mcpServers` dict, wra
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[mcp,google-genai]" python-dotenv
 export GEMINI_API_KEY=...
 ```
@@ -622,7 +622,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/mcp](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/mcp)
+Source on GitHub: [examples/mcp](https://github.com/10xGraph/10xGraph/tree/main/examples/mcp)
 
 ### Expected output
 
@@ -666,7 +666,7 @@ Two small scripts that point a ReactAgent at GitHub's hosted MCP server. `git_mc
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[mcp,openai]" python-dotenv
 export OPENAI_API_KEY=...
 export GITHUB_TOKEN=...   # a personal access token
@@ -872,7 +872,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/mcp/github](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/mcp/github)
+Source on GitHub: [examples/mcp/github](https://github.com/10xGraph/10xGraph/tree/main/examples/mcp/github)
 
 ### Expected output
 
@@ -916,7 +916,7 @@ This example connects 10xGraph's `ToolNode` to the remote Xquik MCP server and l
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[mcp]"
 export XQUIK_API_KEY="your-api-key"
 python examples/mcp/xquik/client.py
@@ -1096,7 +1096,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/mcp/xquik](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/mcp/xquik)
+Source on GitHub: [examples/mcp/xquik](https://github.com/10xGraph/10xGraph/tree/main/examples/mcp/xquik)
 
 ### Next steps
 

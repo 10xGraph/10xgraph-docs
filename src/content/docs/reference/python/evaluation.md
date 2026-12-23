@@ -294,7 +294,7 @@ Holds the criteria to apply during evaluation, plus run-level settings.
 | `user_simulator_config` | `UserSimulatorConfig \| None` | `None` | Simulator settings. |
 | `parallel` | `bool` | `False` | Run cases concurrently. |
 | `max_concurrency` | `int` | `4` | Concurrency cap. |
-| `timeout` | `float` | `300.0` | Seconds per case. |
+| `timeout` | `float` | `300.0` | Seconds per case. On overrun the case is cancelled and fails with "Evaluation timed out after {timeout}s". |
 | `verbose` | `bool` | `False` | Verbose logging. |
 | `mock_mode` | `bool` | `False` | Deprecated, no effect, removed in 2.0. Setting it to `True` emits a `DeprecationWarning`. |
 | `reporter` | `ReporterConfig` | default instance | Automatic report generation. |
@@ -569,7 +569,7 @@ async def run_scenarios(graph) -> None:
 
 | Value | Description |
 |---|---|
-| `MatchType.EXACT` | Same items, same positions. |
+| `MatchType.EXACT` | Same items, same positions. Score is `matches / max(len(actual), len(expected))`, so extra items lower it. |
 | `MatchType.IN_ORDER` | Expected items must appear in order; extras allowed between them. |
 | `MatchType.ANY_ORDER` | All expected items must appear, in any order. |
 
@@ -672,8 +672,8 @@ Concurrency is **not** a constructor argument. Pass `parallel` and `max_concurre
 ```python
 async def evaluate(
     eval_set: EvalSet | str,
-    parallel: bool = False,
-    max_concurrency: int = 4,
+    parallel: bool | None = None,
+    max_concurrency: int | None = None,
     verbose: bool = False,
     output_dir: str | None = None,
 ) -> EvalReport
@@ -682,8 +682,10 @@ async def evaluate(
 `eval_set` accepts an `EvalSet` or a path to an eval set JSON file (a missing file
 raises `FileNotFoundError`). After building the report, `evaluate()` runs the
 configured reporters unless `config.reporter.enabled` is `False`; `output_dir`
-overrides `ReporterConfig.output_dir` for that run. Parallel mode is only used when
-`parallel=True` and the set has more than one case.
+overrides `ReporterConfig.output_dir` for that run. `parallel` and `max_concurrency`
+default to `None`, which uses `EvalConfig.parallel` and `EvalConfig.max_concurrency`;
+an explicit argument overrides the config. Parallel mode is only used when parallel
+is on and the set has more than one case.
 
 ### Other methods
 
@@ -1161,7 +1163,7 @@ from tenxgraph.qa.evaluation import TrajectoryMatchCriterion
 
 | Config field | Default | Effect |
 |---|---|---|
-| `match_type` | `MatchType.EXACT` | `EXACT`: same tools in the same positions. `IN_ORDER`: expected tools in order, extras allowed. `ANY_ORDER`: expected tools anywhere. |
+| `match_type` | `MatchType.EXACT` | `EXACT`: same tools in the same positions; the score is `matches / max(len(actual), len(expected))`, so extra calls lower it. `IN_ORDER`: expected tools in order, extras allowed. `ANY_ORDER`: expected tools anywhere. |
 | `check_args` | `False` | When `True`, tool arguments must also match. An expected `ToolCall` with empty `args` accepts any arguments. |
 | `threshold` | `0.8` | Score is the fraction of expected tools matched. |
 
@@ -1188,7 +1190,8 @@ from tenxgraph.qa.evaluation import NodeOrderMatchCriterion
 
 `name = "node_order_score"`. Same three match modes, applied to
 `actual.node_visits` versus `invocation.expected_node_order`. Reads `match_type`
-and `threshold`; `check_args` is not used.
+and `threshold`; `check_args` is not used. With `EXACT`, the score is
+`matches / max(len(actual), len(expected))`, so extra visited nodes lower it.
 
 ```python
 criterion = NodeOrderMatchCriterion(
@@ -1840,7 +1843,7 @@ Behaviour worth knowing:
 
 - Returns an empty `ReporterOutput()` immediately when `config.enabled` is `False`.
 - Runs console, JSON, HTML and JUnit XML in that order. One reporter raising does not stop the others; the failure is appended to `ReporterOutput.errors`.
-- Filenames are `{sanitised_eval_set_id}_{YYYYmmdd_HHMMSS}` when `config.timestamp_files` is `True` (the default), otherwise just the sanitised id. The JUnit file gets a `_junit.xml` suffix.
+- Filenames are `{sanitised_eval_set_id}_{YYYYmmdd_HHMMSS}_{8-char random suffix}` when `config.timestamp_files` is `True` (the default), otherwise just the sanitised id. The JUnit file gets a `_junit.xml` suffix.
 
 #### `ReporterOutput`
 

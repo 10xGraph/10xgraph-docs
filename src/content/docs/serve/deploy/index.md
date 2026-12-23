@@ -564,7 +564,7 @@ A second script shows the short form, `async with graph:`, which calls `aclose()
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[google-genai]" python-dotenv
 export GEMINI_API_KEY="..."
 
@@ -573,6 +573,8 @@ python examples/graceful_shutdown/service_loop.py
 
 python examples/graceful_shutdown/async_with.py
 ```
+
+The signal demos need a POSIX event loop. On Windows, run them in WSL. On native Windows, use `async with graph:` or an explicit `await graph.aclose()`.
 
 ### How the code works
 
@@ -818,7 +820,7 @@ if __name__ == "__main__":
 ```
 
 
-Source on GitHub: [examples/graceful_shutdown](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/graceful_shutdown)
+Source on GitHub: [examples/graceful_shutdown](https://github.com/10xGraph/10xGraph/tree/main/examples/graceful_shutdown)
 
 ### Expected output
 

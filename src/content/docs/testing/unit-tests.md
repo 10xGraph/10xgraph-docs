@@ -821,7 +821,7 @@ Five files cover the five tools in `tenxgraph.qa.testing`. Each file is a normal
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph" pytest pytest-asyncio
 pip install "10xgraph[mcp]"   # only for test_mock_mcp.py, which builds a ToolNode with a client
 
@@ -1323,7 +1323,7 @@ def test_unknown_node_raises():
         create_graph().override_node("MISSING", CannedAgent())
 ```
 
-Source on GitHub: [examples/testing](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/testing)
+Source on GitHub: [examples/testing](https://github.com/10xGraph/10xGraph/tree/main/examples/testing)
 
 ### Expected output
 

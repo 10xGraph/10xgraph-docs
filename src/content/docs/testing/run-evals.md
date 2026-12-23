@@ -1083,7 +1083,7 @@ config = ReporterConfig(
 | `include_node_responses` | `True` | Include per-node intermediate data |
 | `include_actual_response` | `True` | Include the agent's final response |
 | `include_tool_call_details` | `True` | Include tool arguments and results |
-| `timestamp_files` | `True` | Append timestamp so runs do not overwrite each other |
+| `timestamp_files` | `True` | Append a timestamp and an 8-character unique suffix so runs do not overwrite each other |
 
 ### Running reporters manually
 

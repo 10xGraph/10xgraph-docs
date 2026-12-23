@@ -928,4 +928,4 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-For a full microphone and speaker loop, see `agentflow/examples/realtime/audio_agent_mic.py` in the repository. Install the `realtime` extra: `pip install "10xgraph[realtime]"`.
+Install the `realtime` extra: `pip install "10xgraph[realtime]"`.
