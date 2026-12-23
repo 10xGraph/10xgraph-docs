@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE } from '../lib/site';
+import { DOC_SECTIONS, SECTION_INFO, SITE } from '../lib/site';
 import { DEFINITION, FEEDBACK_TEXT, RC_INSTALL, RC_VERSION, doc, keyFacts } from '../lib/ai-facts';
 import { absolute, countExamples, docHref, getDocs, getPosts, postHref, toMarkdown } from '../lib/content';
 
@@ -10,6 +10,8 @@ export const GET: APIRoute = async () => {
     `# ${SITE.name}: full documentation and blog`,
     '',
     `> ${DEFINITION}`,
+    '',
+    `This file is large. To load one part, use a section file (${DOC_SECTIONS.map((sec) => absolute(`/llms-full/${SECTION_INFO[sec].slug}.txt`)).join(', ')}), a sidebar-group file listed in ${absolute('/llms.txt')}, or ${absolute('/llms-full/blog.txt')}.`,
     '',
     '## Key facts',
     '',

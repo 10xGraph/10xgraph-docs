@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { DOC_SECTIONS, SITE } from '../lib/site';
+import { groupPartPath, sectionGroups, sectionPartPath } from '../lib/llms-parts';
 import { DEFINITION, FEEDBACK_TEXT, RC_INSTALL, RC_VERSION, doc, keyFacts } from '../lib/ai-facts';
 import { absolute, countExamples, docMarkdownHref, getDocs, getPosts, postMarkdownHref } from '../lib/content';
 
@@ -31,6 +32,9 @@ export const GET: APIRoute = async () => {
     const items = docs.filter((d) => d.data.section === section);
     if (!items.length) continue;
     out.push(`## ${section}`, '');
+    const groups = sectionGroups(docs, section);
+    const byGroup = groups.length ? ` By sidebar group: ${groups.map((g) => `[${g}](${absolute(groupPartPath(section, g))})`).join(', ')}.` : '';
+    out.push(`Whole section in one markdown file: [${section}](${absolute(sectionPartPath(section))}).${byGroup}`, '');
     for (const d of items) out.push(`- [${d.data.title}](${absolute(docMarkdownHref(d.id))}): ${d.data.description}`);
     out.push('');
   }
@@ -39,6 +43,6 @@ export const GET: APIRoute = async () => {
     for (const p of posts) out.push(`- [${p.data.title}](${absolute(postMarkdownHref(p.id))}): ${p.data.description}`);
     out.push('');
   }
-  out.push('## Optional', '', `- [Build starter prompt](${absolute('/prompt.md')}): step-by-step instructions for coding agents`, `- [Agent evaluation summary](${absolute('/skill.md')}): why 10xGraph, measured capacity, and limits`, `- [Full content](${absolute('/llms-full.txt')}): every doc and post in one file`, `- [Changelog](${absolute('/changelog')}): release notes for every published version`, `- [Agent resource catalog](${absolute('/.well-known/ard.json')}): ARD manifest listing the 10xGraph agent skill`, '', '## Feedback', '', FEEDBACK_TEXT, '');
+  out.push('## Optional', '', `- [Build starter prompt](${absolute('/prompt.md')}): step-by-step instructions for coding agents`, `- [Agent evaluation summary](${absolute('/skill.md')}): why 10xGraph, measured capacity, and limits`, `- [Full content](${absolute('/llms-full.txt')}): every doc and post in one file (several MB; prefer the per-section and per-group files linked under each section)`, `- [Full content: Blog](${absolute('/llms-full/blog.txt')}): every blog post as markdown in one file`, `- [Changelog](${absolute('/changelog')}): release notes for every published version`, `- [Agent resource catalog](${absolute('/.well-known/ard.json')}): ARD manifest listing the 10xGraph agent skill`, '', '## Feedback', '', FEEDBACK_TEXT, '');
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

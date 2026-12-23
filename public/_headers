@@ -2,6 +2,10 @@
 /docs/*.md
   Link: <https://10xgraph.com/docs/:splat>; rel="canonical"
 
+/docs/index.md
+  ! Link
+  Link: <https://10xgraph.com/docs>; rel="canonical"
+
 /blog/*.md
   Link: <https://10xgraph.com/blog/:splat>; rel="canonical"
 
