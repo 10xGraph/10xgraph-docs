@@ -22,7 +22,7 @@ If you do not yet know which call you need, the [guides](/docs/build#task-guides
 
 ## Python library
 
-The graph engine, agents, tools, state, storage, and the evaluation harness. Everything importable from `tenxgraph.*`. The `agentflow` import is a deprecated alias until version 2.0; use `tenxgraph` in new code. The A2A protocol bridge is not available yet.
+The graph engine, agents, tools, state, storage, and the evaluation harness. Everything importable from `tenxgraph.*`. The `agentflow` import is a deprecated alias until version 2.0; use `tenxgraph` in new code.
 
 ### Core building blocks
 

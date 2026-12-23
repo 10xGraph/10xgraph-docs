@@ -158,19 +158,6 @@ Role-based tool allow-lists are planned, so a role can allow one tool and deny a
 
 **Today:** routes are guarded by role permissions (for example `graph:invoke`), and tools receive the verified identity in `config` and check access themselves, for example with `can()`. See [authentication and authorization](/docs/serve/security/auth).
 
-#### Agent-to-Agent (A2A) serving
-
-The core package ships an optional `a2a_sdk` extra, but the API server does not
-expose an A2A endpoint. The `a2a` routers were removed from the CLI package in a
-recent release because they were commented out, never mounted, and shipping as
-dead code in the wheel. They can be restored from git history when the surface is
-actually built.
-
-**Today:** agents talk to each other in-process through
-[handoffs](/docs/build/multi-agent) and
-[supervisor or swarm topologies](/docs/build/prebuilt/supervisor-team-agent).
-Cross-process agent calls go over the normal REST API.
-
 #### File attachments in the playground
 
 The playground's **Files** page is a placeholder marked "Soon", and the paperclip
