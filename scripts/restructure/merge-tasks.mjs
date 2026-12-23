@@ -11,7 +11,6 @@ import { PLAN } from './page-plan.mjs';
 const here = new URL('.', import.meta.url).pathname;
 const root = join(here, '../..');
 const inv = JSON.parse(readFileSync(join(here, 'url-inventory.json'), 'utf8'));
-const byId = Object.fromEntries(inv.docs.map((d) => [d.id, d]));
 
 // Final ids, to know which ones are group landings (stored as <id>/index.*).
 const finalIds = new Set();

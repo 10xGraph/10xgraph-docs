@@ -8,8 +8,6 @@ import '../styles/home.css';
 
 // One definition sentence, reused in the first FAQ answer, the JSON-LD and the visible definition.
 const definition = "10xGraph is open-source, self-hosted infrastructure for AI applications. You write the agents, tools and tasks; 10xGraph runs them behind an API server with authentication, role-based access, tenant isolation, durable state in Postgres and Redis, background jobs, metrics and tracing, and generates Docker and Kubernetes deploy files. MIT licensed, by 10xScale. Formerly Agentflow.";
-const defFirst = definition.split(". ")[0] + ".";
-const defRest = definition.slice(defFirst.length + 1);
 const title = "10xGraph: Open-Source Python Infrastructure for AI Agents";
 const description = 'Open-source, self-hosted infrastructure for AI applications. 10xGraph runs your agents with an API server, auth, tenant isolation, state, jobs and deploy files.';
 // Single source for the visible FAQ and the FAQPage JSON-LD, so the two never drift apart.
@@ -92,7 +90,6 @@ const faq = [
     a: "Yes. 10xGraph was published as Agentflow, under the PyPI name 10xscale-agentflow, until 2026. The project was renamed because many unrelated tools share the Agentflow name. The Python package is now imported as tenxgraph. The old agentflow import path remains as a deprecated alias until 2.0, so existing code keeps working while you switch to the new package names."
   }
 ];
-const plain = (s: string) => s.replaceAll('`', '');
 const parts = (s: string) => s.split('`');
 const jsonLd = [
   { "@context": "https://schema.org", ...orgJsonLd(SITE) },
@@ -459,11 +456,7 @@ agent = <span class="f">ReactAgent</span>(
   // Copy buttons
   async function copyText(text) {
     try { await navigator.clipboard.writeText(text); return true; }
-    catch (e) {
-      const ta = Object.assign(document.createElement('textarea'), { value: text });
-      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
-      const ok = document.execCommand('copy'); ta.remove(); return ok;
-    }
+    catch { return false; }
   }
   function flash(btn, label, labelEl) {
     const el = labelEl || btn; const old = el.textContent;

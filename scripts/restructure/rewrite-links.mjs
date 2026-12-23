@@ -47,7 +47,6 @@ const URL_RE = /(?<![A-Za-z0-9_.-])(https:\/\/10xgraph\.com)?(\/(?:docs|build)(?
 const DOC_FN_RE = /\bdoc\('([A-Za-z0-9._/-]*)'\)/g; // llms*.ts helper: doc('id')
 
 let changed = 0, links = 0;
-const unresolved = new Map();
 for (const f of files) {
   const src = readFileSync(f, 'utf8');
   let out = src.replace(URL_RE, (m, host = '', path, frag = '') => {
