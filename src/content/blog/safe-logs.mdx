@@ -20,7 +20,7 @@ Logs leave your process. They go to a log aggregator, a trace backend, an error 
 
 10xGraph is open-source, self-hosted infrastructure for AI applications. You write the agents, tools and tasks; 10xGraph runs them behind an API server with authentication, role-based access, tenant isolation, durable state in Postgres and Redis, background jobs, metrics and tracing, and generates Docker and Kubernetes deploy files. MIT licensed, by 10xScale. Formerly Agentflow.
 
-This post lists what 10xGraph and `10xgraph-api` keep out of logs, traces and error reports by default, and the one setting you choose yourself. The setup steps are on the [observability page](/docs/server/observability).
+This post lists what 10xGraph and `10xgraph-api` keep out of logs, traces and error reports by default, and the one setting you choose yourself. The setup steps are on the [observability page](/docs/serve/observability#logs).
 
 ## User ids in traces
 
@@ -72,7 +72,7 @@ One thing to change when you upgrade: an alert that matched ERROR for client err
 
 Set `LOG_FORMAT=json` (the default is `text`; any value other than `text` or `json` is rejected) and every application log line becomes one JSON object, which a log pipeline can parse without regular expressions. The secret sanitizer still applies.
 
-A resource that is outside the caller's reach answers 404, the same as one that does not exist, so a probing client learns nothing from the status code. The server can also record those decisions in a metadata-only audit log. With `audit` enabled and the `log` sink, each event is a JSON line on stdout from the logger `tenxgraph_api.audit`. It holds ids and outcomes, never prompts, answers or file contents. 10xGraph stores no audit data: your log pipeline keeps it, with the retention you choose. See [Audit log](/docs/server/audit-log).
+A resource that is outside the caller's reach answers 404, the same as one that does not exist, so a probing client learns nothing from the status code. The server can also record those decisions in a metadata-only audit log. With `audit` enabled and the `log` sink, each event is a JSON line on stdout from the logger `tenxgraph_api.audit`. It holds ids and outcomes, never prompts, answers or file contents. 10xGraph stores no audit data: your log pipeline keeps it, with the retention you choose. See [Audit log](/docs/serve/security/audit-log).
 
 ## What you still own
 

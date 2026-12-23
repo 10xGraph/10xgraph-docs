@@ -6,7 +6,7 @@ summary: The first stable release of the framework. The public API does not brea
 breaking: true
 ---
 
-The first stable release of `10xgraph`. From 1.0 the public API does not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project/stability).
+The first stable release of `10xgraph`. From 1.0 the public API does not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project#stability-and-deprecation).
 
 ```bash
 pip install -U 10xgraph 10xgraph-api

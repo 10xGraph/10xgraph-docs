@@ -1,0 +1,48 @@
+---
+// One page per release, so every version has a permanent URL and /changelog can stay short.
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PACKAGES, SITE } from '../../lib/site';
+import { absolute, formatDate, getReleases, releaseAnchor, type Release } from '../../lib/content';
+import '../../styles/changelog.css';
+
+export async function getStaticPaths() {
+  const releases = await getReleases();
+  return releases.map((r) => ({ params: { release: releaseAnchor(r) }, props: { r } }));
+}
+
+const { r } = Astro.props as { r: Release };
+const { Content } = await render(r);
+const pkg = PACKAGES[r.data.package];
+// Short patch notes make thin pages: keep them reachable from /changelog but out of the index.
+const thin = (r.body ?? '').split(/\s+/).length < 300;
+const title = `${pkg.label} v${r.data.version} release notes`;
+// Search engines show about 160 characters; the summary is the description, cut at a word.
+const description = r.data.summary.length <= 160 ? r.data.summary : `${r.data.summary.slice(0, 157).replace(/\s+\S*$/, '')}...`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description: r.data.summary,
+    url: absolute(`/changelog/${releaseAnchor(r)}`),
+    datePublished: r.data.date.toISOString().slice(0, 10),
+    about: { '@type': 'SoftwareApplication', name: pkg.name, softwareVersion: r.data.version },
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd} publishedTime={r.data.date} noindex={thin}>
+  <div class="cl">
+    <a class="cl-back" href="/changelog">← All releases</a>
+    <article class="cl-card">
+      <header class="cl-card-head">
+        <span class={`cl-pkg cl-pkg-${r.data.package}`}>{pkg.label}</span>
+        <h1>v{r.data.version}</h1>
+        {r.data.breaking && <span class="cl-breaking">Breaking changes</span>}
+      </header>
+      <p class="cl-summary"><time datetime={r.data.date.toISOString()}>{formatDate(r.data.date)}</time> · {r.data.summary}</p>
+      <h2 class="cl-changed">What changed</h2>
+      <div class="prose cl-body"><Content /></div>
+    </article>
+  </div>
+</BaseLayout>

@@ -3,6 +3,7 @@
 // read-only and same-origin. Browsers without WebMCP skip this file's work entirely.
 
 import { clean, loadPagefind } from './search';
+import { DOC_SECTIONS, SECTION_INFO } from '../lib/site';
 
 interface ToolAnnotations { readOnlyHint?: boolean; untrustedContentHint?: boolean }
 interface Tool {
@@ -15,7 +16,7 @@ interface Tool {
 interface ModelContext { registerTool(tool: Tool): unknown }
 
 // Pages with a markdown twin at <path>.md (see src/pages/*/[...slug].md.ts).
-const PAGE_PATH = /^\/(docs|blog|build)(\/[A-Za-z0-9._-]+)*$/;
+const PAGE_PATH = /^\/(docs|blog)(\/[A-Za-z0-9._-]+)*$/;
 // Long pages are cut so one tool call cannot flood the model's context.
 const MAX_CHARS = 50_000;
 
@@ -39,6 +40,9 @@ function pagePath(raw: string): string | null {
   return PAGE_PATH.test(path) ? path : null;
 }
 
+/** Markdown twin of a page path. The docs home is /docs, its twin /docs/index.md. */
+const markdownPath = (path: string) => (path === '/docs' ? '/docs/index.md' : `${path}.md`);
+
 async function fetchText(path: string) {
   const res = await fetch(path, { headers: { Accept: 'text/markdown, text/plain' } });
   if (!res.ok) return null;
@@ -50,7 +54,7 @@ const tools: Tool[] = [
   {
     name: 'search_docs',
     description:
-      'Search the 10xGraph documentation, build guides and blog. Returns the best matching pages ' +
+      'Search the 10xGraph documentation and blog. Returns the best matching pages ' +
       'with their title, URL, a markdown URL and a short excerpt. Use get_page_markdown to read a result.',
     inputSchema: {
       type: 'object',
@@ -74,7 +78,7 @@ const tools: Tool[] = [
           return {
             title: r.meta.title ?? url,
             url: new URL(url, location.origin).href,
-            markdownUrl: pagePath(url) ? new URL(`${url}.md`, location.origin).href : undefined,
+            markdownUrl: pagePath(url) ? new URL(markdownPath(pagePath(url)!), location.origin).href : undefined,
             excerpt: stripTags(r.excerpt),
           };
         }),
@@ -84,26 +88,47 @@ const tools: Tool[] = [
   {
     name: 'get_page_markdown',
     description:
-      'Read a 10xGraph docs page, build guide or blog post as plain markdown. Pass a path such as ' +
-      '"/docs/concepts/memory" or a full 10xgraph.com URL. Leave path empty to read the current page.',
+      'Read a 10xGraph docs page or blog post as plain markdown. Pass a path such as ' +
+      '"/docs/serve/data/checkpointing#hot-and-cold-state" or a full 10xgraph.com URL. Leave path empty to read the current page.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', maxLength: 300, description: 'Page path under /docs, /build or /blog, or a full URL on this site. Defaults to the current page.' },
+        path: { type: 'string', maxLength: 300, description: 'Page path under /docs or /blog, or a full URL on this site. Defaults to the current page.' },
       },
     },
     annotations: { readOnlyHint: true },
     async execute(input) {
       const { path: raw } = args(input) as { path?: string };
       const path = pagePath(raw || location.pathname);
-      if (!path) return 'Only pages under /docs, /build and /blog have a markdown version. Use search_docs to find one.';
-      return (await fetchText(`${path}.md`)) ?? `No markdown version found for ${path}. Use search_docs to find the right page.`;
+      if (!path) return 'Only pages under /docs and /blog have a markdown version. Use search_docs to find one.';
+      return (await fetchText(markdownPath(path))) ?? `No markdown version found for ${path}. Use search_docs to find the right page.`;
+    },
+  },
+  {
+    name: 'list_sections',
+    description:
+      'List the 7 sections of the 10xGraph docs (Start, Build, Serve & operate, Client, Test & evaluate, Examples, ' +
+      'Reference), each with a one-line summary, its URL and markdown URL. Start here to see what the docs cover.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+    async execute() {
+      return JSON.stringify(
+        DOC_SECTIONS.map((name) => {
+          const { slug, blurb } = SECTION_INFO[name];
+          return {
+            section: name,
+            summary: blurb,
+            url: new URL(`/docs/${slug}`, location.origin).href,
+            markdownUrl: new URL(`/docs/${slug}.md`, location.origin).href,
+          };
+        }),
+      );
     },
   },
   {
     name: 'get_site_index',
     description:
-      'Get the llms.txt index of the 10xGraph site: every docs page, build guide and blog post, grouped ' +
+      'Get the llms.txt index of the 10xGraph site: every docs page and blog post, grouped ' +
       'by section, each with a one-line summary and its markdown URL. Use it to browse when search terms are unclear.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },

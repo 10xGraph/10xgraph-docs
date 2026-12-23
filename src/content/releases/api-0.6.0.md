@@ -15,7 +15,7 @@ This was the final release of the API server and CLI under the name `10xscale-ag
 
 ### Added
 
-- **AG-UI endpoint (`POST /v1/ag-ui`)** serves the graph over the [AG-UI protocol](https://docs.ag-ui.com), so AG-UI clients such as CopilotKit can use the agent. Off by default: set `"ag_ui": {"enabled": true}` and install the `ag-ui` extra. It uses the `graph:stream` permission, checks thread ownership when auth is configured, and streams text, reasoning, tool calls, node steps, state snapshots and `interrupt()` pauses. Browser tools the client sends are offered to the model for that run. See [AG-UI](/docs/server/ag-ui).
+- **AG-UI endpoint (`POST /v1/ag-ui`)** serves the graph over the [AG-UI protocol](https://docs.ag-ui.com), so AG-UI clients such as CopilotKit can use the agent. Off by default: set `"ag_ui": {"enabled": true}` and install the `ag-ui` extra. It uses the `graph:stream` permission, checks thread ownership when auth is configured, and streams text, reasoning, tool calls, node steps, state snapshots and `interrupt()` pauses. Browser tools the client sends are offered to the model for that run. See [AG-UI](/docs/serve/call-your-agent#ag-ui).
 - **`resume` on `/v1/graph/invoke` and `/v1/graph/stream`** resumes a thread paused by `interrupt()`.
 - **`remote_tools` in the config file.** Trusted schemas for client-executed tools, attached to the graph at startup. In request config, `remote_tools` is now server-owned: only protocol adapters such as AG-UI fill it.
 - **`agentflow skills --validate PATH`** checks skills against the Agent Skills specification and exits `1` when any is invalid.

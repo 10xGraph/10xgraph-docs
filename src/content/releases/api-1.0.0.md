@@ -6,7 +6,7 @@ summary: The first stable release of the API server and CLI. HTTP API, CLI and 1
 breaking: true
 ---
 
-The first stable release of `10xgraph-api`. From 1.0 the HTTP and WebSocket API, the CLI and the `10xgraph.json` keys do not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project/stability). The deprecated `agentflow` names keep working until 2.0.
+The first stable release of `10xgraph-api`. From 1.0 the HTTP and WebSocket API, the CLI and the `10xgraph.json` keys do not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project#stability-and-deprecation). The deprecated `agentflow` names keep working until 2.0.
 
 ```bash
 pip install -U 10xgraph 10xgraph-api

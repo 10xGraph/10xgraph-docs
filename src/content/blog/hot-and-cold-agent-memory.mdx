@@ -329,7 +329,7 @@ app = graph.compile(checkpointer=checkpointer)
 
 Pass the checkpointer in code, as above. The API server takes it from the compiled graph that the `agent` key in `10xgraph.json` points to; it does not read a `checkpointer` key from the config file.
 
-For multi-tenant apps, `PgCheckpointer` can also keep your own tenant columns on the thread row and filter every query by them. See [Multi-tenant data](/docs/guides/multi-tenant-data).
+For multi-tenant apps, `PgCheckpointer` can also keep your own tenant columns on the thread row and filter every query by them. See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
 
 **`cache_ttl`** should cover the typical gap between turns in an active conversation. For live chat, an hour or a few hours keeps working sets small. For agents users come back to over days, keep the 24-hour default or raise it. A short TTL never loses data. It only means more reads go to Postgres.
 
@@ -349,7 +349,7 @@ You do not need Redis and Postgres running to build an agent. `SqliteCheckpointe
 
 The API server asks storage the same question on every thread request: is this thread within the caller's reach? It does not keep a separate ownership cache. Each thread route makes one scoped read through the checkpointer before it takes the run lock or sends a response header, and a thread outside the caller's reach answers 404 before the graph runs.
 
-Reach comes from the caller's role: `own` by default, or `tenant` or `all` for roles you configure in the `auth` object. A wider reach applies to reads, lists, deletes and stop. Runs and state or message writes always stay within the caller's own threads, so the scoped read for a run uses reach `own`. See [Tenancy and access](/docs/concepts/tenancy-and-access).
+Reach comes from the caller's role: `own` by default, or `tenant` or `all` for roles you configure in the `auth` object. A wider reach applies to reads, lists, deletes and stop. Runs and state or message writes always stay within the caller's own threads, so the scoped read for a run uses reach `own`. See [Tenancy and access](/docs/serve/security/tenancy).
 
 The structure matches the state cache: the database is the authority, and every answer is filtered by the verified identity, never by what the client sends.
 
@@ -362,8 +362,8 @@ The structure matches the state cache: the database is the authority, and every 
 
 ## Further reading
 
-- [Memory](/docs/concepts/memory) explains the memory layers and when each one is written.
-- [Checkpointing and threads](/docs/concepts/checkpointing-and-threads) covers thread lifecycle, resume and history.
+- [Memory](/docs/serve/data/checkpointing#hot-and-cold-state) explains the memory layers and when each one is written.
+- [Checkpointing and threads](/docs/serve/data/checkpointing) covers thread lifecycle, resume and history.
 - [Your agent charged the card twice](/blog/your-agent-charged-the-card-twice) covers the tool ledger and versioned writes built on this storage.
 - [Installation](/docs/get-started/installation) lists the `pg_checkpoint` and `sqlite_checkpoint` extras.
-- [Deploy with Docker](/docs/server/deploy) shows running the API server with Redis and Postgres together.
+- [Deploy with Docker](/docs/serve/deploy#docker-and-kubernetes) shows running the API server with Redis and Postgres together.

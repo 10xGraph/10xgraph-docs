@@ -301,8 +301,8 @@ app = graph.compile(checkpointer=checkpointer)
 
 ## Further reading
 
-- [Replay-safe tools](/docs/concepts/replay-safe-tools) is the reference for the ledger and which checkpointers support it.
+- [Replay-safe tools](/docs/build/replay-safe-tools) is the reference for the ledger and which checkpointers support it.
 - [Hot and cold agent memory](/blog/hot-and-cold-agent-memory) explains the storage underneath: versioned rows, the Redis cache and how they stay consistent.
-- [Checkpointing and threads](/docs/concepts/checkpointing-and-threads) covers thread lifecycle and resume.
-- [Production runtime](/docs/concepts/serving-agents) covers timeouts, stop and metrics.
+- [Checkpointing and threads](/docs/serve/data/checkpointing) covers thread lifecycle and resume.
+- [Production runtime](/docs/serve#how-serving-works) covers timeouts, stop and metrics.
 - [Configuration](/docs/reference/api-cli/configuration) lists the keys in `10xgraph.json`.

@@ -2,7 +2,7 @@
 title: CLI reference
 seoTitle: "10xGraph CLI command reference"
 description: "Every 10xGraph CLI command with its purpose, usage, options and defaults: init, dev, build, worker, scheduler, eval, test, skills, audit, config, version."
-section: Reference
+section: "Reference"
 order: 410
 updated: "2026-11-26"
 group: "CLI and configuration"
@@ -111,7 +111,7 @@ With `MODE=production` set, `dev` prints a warning if you also use `--reload`, o
 
 ## build
 
-Generate deployment files. See [Deploy with Docker and Kubernetes](/docs/server/deploy).
+Generate deployment files. See [Deploy with Docker and Kubernetes](/docs/serve/deploy#docker-and-kubernetes).
 
 ```bash
 10xgraph build [--docker-compose] [--k8s] [options]
@@ -133,7 +133,7 @@ Generate deployment files. See [Deploy with Docker and Kubernetes](/docs/server/
 
 `--docker-compose` and `--k8s` cannot be combined: the compose image has no start command, so the pod would crash-loop. The command refuses and exits with an error. Run `build` once with `--k8s`, or once with `--docker-compose`.
 
-At an interactive terminal, `build` asks where you will deploy, whether to run a worker and the scheduler, and whether to overwrite existing files. See [Questions and background jobs](/docs/server/deploy#questions-and-background-jobs).
+At an interactive terminal, `build` asks where you will deploy, whether to run a worker and the scheduler, and whether to overwrite existing files. See [Questions and background jobs](/docs/serve/deploy#docker-and-kubernetes).
 
 ## worker and scheduler
 
@@ -158,7 +158,7 @@ Other options are passed to TaskIQ unchanged. These defaults are added unless yo
 | `scheduler` | `--skip-first-run` | on | Nothing runs at start; an `every` schedule first runs one interval later, plus up to the update interval |
 | `scheduler` | `--send-timeout` | `30` | A send that takes longer is logged and skipped |
 
-`worker` refuses `--use-process-pool`. Build files give the worker a 720 second kill grace (both waits plus 60 seconds). See [Run background tasks with a worker](/docs/server/background-tasks).
+`worker` refuses `--use-process-pool`. Build files give the worker a 720 second kill grace (both waits plus 60 seconds). See [Run background tasks with a worker](/docs/serve/jobs#worker).
 
 ## eval
 
@@ -221,7 +221,7 @@ Install locations: `.agents/skills/10xgraph` plus a 10xGraph section in `AGENTS.
 
 ## audit
 
-Read-only environment check: Python version, installed packages, core evaluation API, `10xgraph.json` validity, the `auth` rules, a security check, an audit log check and whether the default port is free. The security check reads only the JSON file and reports production-readiness gaps (auth, rate limiting, token revocation) as warnings; they never fail the command. With `MODE=production`, the audit log check warns when `audit.enabled` is not `true` (see [Audit log](/docs/server/audit-log)). Exits 1 if any check fails, so it works as a CI gate.
+Read-only environment check: Python version, installed packages, core evaluation API, `10xgraph.json` validity, the `auth` rules, a security check, an audit log check and whether the default port is free. The security check reads only the JSON file and reports production-readiness gaps (auth, rate limiting, token revocation) as warnings; they never fail the command. With `MODE=production`, the audit log check warns when `audit.enabled` is not `true` (see [Audit log](/docs/serve/security/audit-log)). Exits 1 if any check fails, so it works as a CI gate.
 
 ```bash
 10xgraph audit [--config FILE]

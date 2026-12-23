@@ -4,8 +4,8 @@ seoTitle: "Test and evaluate a 10xGraph agent"
 description: "Write an offline unit test with a mocked TestAgent model, then run a small evaluation set against your weather agent with the 10xgraph eval command."
 updated: "2026-11-25"
 order: 110
+section: "Start"
 group: "Tutorial"
-section: "Get started"
 faq:
   - q: "Do unit tests with TestAgent call a real model?"
     a: "No. TestAgent returns the responses you give it, so the test runs offline, instantly and with the same result every time."
@@ -229,12 +229,12 @@ Also viewable in the playground: Evals > Open report file (pick the JSON).
 
 Each case passes only when every criterion meets its threshold. Review the HTML report, or open the JSON file in the playground (Evals > Open report file) to see the conversation, tool calls and per-criterion scores of each failed case.
 
-Add `--threshold 0.8` in CI so a drop in quality fails the build. To run evaluations from inside pytest instead, see [Evals in pytest](/docs/testing/evals-in-pytest).
+Add `--threshold 0.8` in CI so a drop in quality fails the build. To run evaluations from inside pytest instead, see [Evals in pytest](/docs/testing/run-evals#in-pytest).
 
 ## Next steps
 
 You have finished the tutorial track. Continue with:
 
 - [Testing](/docs/testing) for unit test patterns, criteria, presets and user simulation.
-- [Production checklist](/docs/server/production-checklist) before you deploy.
-- [Prebuilt agents](/docs/guides/prebuilt-agents) and [Concepts](/docs/concepts) for the next level of detail.
+- [Production checklist](/docs/serve/deploy/production-checklist) before you deploy.
+- [Prebuilt agents](/docs/build/prebuilt-agents) and [Concepts](/docs/build) for the next level of detail.

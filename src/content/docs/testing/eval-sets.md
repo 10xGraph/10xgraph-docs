@@ -1,19 +1,12 @@
 ---
-title: Building Eval Sets
-seoTitle: "Build eval sets with EvalSetBuilder"
-description: How to build evaluation datasets with EvalSetBuilder, single-turn cases, multi-turn conversations, tool call assertions, and loading from files.
-section: "Testing and evaluation"
+title: "Build eval sets"
+seoTitle: "Build eval sets for 10xGraph agents"
+description: "Build 10xGraph eval sets with EvalSetBuilder or JSON files: single-turn and multi-turn cases, expected tools and responses, and the EvalSet data model."
+section: "Test & evaluate"
 group: "Evaluation"
-order: 50
-label: Eval Sets
-updated: "2026-10-08"
-faq:
-  - q: "How do I specify what tool calls an agent should make?"
-    a: "Use `expected_tools` with a list of tool names or `ToolCall` objects. The evaluator will check that the agent called these tools during execution."
-  - q: "Can I check that tool arguments match exactly?"
-    a: "Yes. Include `args` in `ToolCall` objects, then enable `check_args=True` in the criterion config when running evaluations."
-  - q: "What's the difference between a single-turn and multi-turn case?"
-    a: "Single-turn cases have one user message and one expected response. Multi-turn cases contain a conversation with multiple exchanges, and criteria score the accumulated tool calls and messages across all turns."
+order: 42
+label: "Eval sets"
+updated: "2026-12-23"
 ---
 
 An `EvalSet` is a named collection of test cases, each defining a scenario that an agent should handle in a specific way. Each case specifies user input, expected behavior (response text, tool calls, node visits), and metadata. You build eval sets using the fluent `EvalSetBuilder` API, load them from JSON files, or construct them directly.
@@ -355,6 +348,6 @@ The `session_input.state` field exists on the model, but the evaluator does not 
 ## Next steps
 
 - [Criteria reference](/docs/testing/criteria): the scoring criteria available and how to use them
-- [Presets](/docs/testing/presets): ready-made evaluation configurations for common patterns
+- [Presets](/docs/testing/evaluation#presets): ready-made evaluation configurations for common patterns
 - [Running evaluations](/docs/testing/run-evals): how to execute eval sets with `10xgraph eval` and the API
-- [Evaluation overview](/docs/testing/evaluation): conceptual background on evaluation as a testing methodology
+- [Evaluation overview](/docs/testing/evaluation#core-concepts): conceptual background on evaluation as a testing methodology

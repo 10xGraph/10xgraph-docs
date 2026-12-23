@@ -1,0 +1,1962 @@
+---
+title: Graphs and state
+seoTitle: "StateGraph: nodes, edges and state"
+description: "Build a StateGraph from nodes, edges and shared state: custom state fields, messages, function nodes, routing, compile, run, recursion limits and visualizing."
+section: "Build"
+group: "Core"
+order: 10
+updated: "2026-12-23"
+faq:
+  - q: What is the difference between StateGraph and ReactAgent?
+    a: ReactAgent is a prebuilt that creates a StateGraph for you, with one agent node, one tool node and a conditional edge between them. Build a StateGraph yourself when you need your own nodes, routing or several agents.
+  - q: What happens if a graph loops forever?
+    a: Each run has a recursion limit (25 steps by default). When exceeded, execution stops with a GraphRecursionError. Increase recursion_limit in the run config or fix the routing logic that causes loops.
+  - q: Can I use a compiled graph as a node of another graph?
+    a: No. 10xGraph does not support nested graphs. add_node accepts a function, a ToolNode or an Agent, and passing a compiled graph raises ValueError "Invalid arguments for add_node". Wrap the sub-workflow as a tool that keeps its data in a custom state field and returns a short summary to the model, or build one graph with several Agent nodes and handoff tools.
+  - q: Do I need a checkpointer to use a StateGraph?
+    a: No, a graph runs without one. But without a checkpointer, nothing is saved between calls. Every invoke starts fresh from the initial state, and you cannot resume interrupted runs. Pass a checkpointer to compile().
+  - q: "Does a node replace the conversation history when it returns a message?"
+    a: "No. The context field uses the add_messages reducer, which appends new messages and skips any whose message_id is already present, so history is never overwritten."
+  - q: "How do I add my own fields to the state?"
+    a: "Subclass AgentState, add typed fields with defaults, and pass the class or an instance to StateGraph. The built-in context, context_summary and execution_meta fields stay available."
+  - q: "Can a tool change state as well as return text to the model?"
+    a: "Yes. Return a ToolResult with a message for the model and a state dict. Only the fields named in the dict are updated."
+  - q: "What imports do I need?"
+    a: "Import `StateGraph`, `Agent`, `ToolNode` from `tenxgraph.core.graph`, `AgentState` and `Message` from `tenxgraph.core.state`, and `START`, `END` from `tenxgraph.utils`."
+  - q: "How do I route between nodes?"
+    a: "Use `add_edge()` for static routes and `add_conditional_edges()` with a function that returns a node name or looks up the name in a map."
+  - q: "Do I need a checkpointer?"
+    a: "No. Without one, `compile()` uses an `InMemoryCheckpointer` (lost on restart). Pass a durable checkpointer to `compile()` to keep threads across restarts."
+  - q: "Do all custom nodes need both state and config parameters?"
+    a: "No. The runtime inspects the signature and only provides what is declared. Omit state if you only need config, and vice versa."
+  - q: "How do I access checkpointer, store, or publisher inside a node?"
+    a: "Use `Inject[ServiceType]` as the default value for the parameter. The dependency injection container resolves it automatically."
+  - q: "Can a node route to different next nodes at runtime?"
+    a: "Yes, return a `Command` object with a `goto` field to override the next node. For normal branching, prefer `add_conditional_edges`."
+  - q: 'Can I export the graph as a diagram?'
+    a: 'Yes. The `generate_graph()` method returns nodes and edges as structured JSON, which you can render as a Mermaid diagram, SVG, or PNG using external libraries.'
+  - q: "Can I run a 10xGraph StateGraph without an LLM?"
+    a: "Yes. A node is any function, so a graph of plain functions runs with no provider SDK or API key. state_graph_no_llm.py does this."
+  - q: "When should I build the ReAct loop by hand instead of using ReactAgent?"
+    a: "Use ReactAgent unless you need a different shape, such as extra nodes between the model and the tools or custom routing. react_by_hand.py shows the exact graph ReactAgent builds, so you can copy and change it."
+  - q: "What does Command do?"
+    a: "A node returns Command(update=..., goto=...) to change state and choose the next node in one step, instead of relying on an edge defined at build time."
+---
+
+A `StateGraph` models an agent as a directed graph: nodes (functions, agents or tool dispatchers) connected by edges, all reading and writing one shared state. You define the structure, call `compile()` to validate it, then run it with `invoke()` for a final result or `stream()` for incremental output. A recursion limit stops runaway loops.
+
+This page starts with how a graph, its state and its messages work, then walks through the tasks: adding your own state fields, building and wiring a graph step by step, writing function nodes, and inspecting or drawing a compiled graph. It ends with a runnable example that needs no API key.
+
+```mermaid
+flowchart LR
+    S([START]) --> A[intake]
+    A -->|urgent| B[urgent]
+    A -->|backlog| C[backlog]
+    B --> E([END])
+    C --> E
+```
+
+## What are the parts of a graph?
+
+| Part | What it is | How you add it |
+|---|---|---|
+| Node | A function, `Agent` or `ToolNode` that receives state and returns an update | `add_node(name, func)` |
+| Static edge | Always go from node A to node B | `add_edge(a, b)` |
+| Conditional edge | A function inspects state and picks the next node | `add_conditional_edges(a, fn, path_map)` |
+| `START` | Virtual node where a run begins | `add_edge(START, "first")` or `set_entry_point("first")` |
+| `END` | Virtual node that finishes the run | `add_edge("last", END)` |
+| State | An `AgentState` (or subclass) shared by all nodes | `StateGraph(MyState())` |
+
+`START` and `END` live in `tenxgraph.utils.constants`. Nodes you register may return a `Message`, a list of messages, a plain string (stored as an assistant message), an `AgentState`, a dict of state field updates, `None` (no change) or a `Command`.
+
+### Nested graphs are not supported
+
+A compiled graph cannot be a node of another `StateGraph`. `add_node` accepts only a function (sync or async), a `ToolNode` or an `Agent`. Passing a compiled graph raises `ValueError: Invalid arguments for add_node`.
+
+To reuse a workflow inside another, wrap it as a tool. The tool runs the sub-workflow (plain code, or a second compiled graph it calls with `ainvoke`), stores the full intermediate data in a custom state field and returns a short summary to the model. A custom state field is saved per thread with the checkpoint and is not sent to the model unless you put it in the prompt, so the model context does not grow. See [Run a sub-workflow as a tool call](/docs/build/multi-agent#run-a-sub-workflow-as-a-tool-call) for a full example.
+
+For several agents that share one conversation, use one graph with several `Agent` nodes, connected by edges, conditional edges, `Command(goto=...)` or handoff tools. See [Route between agents with handoff](/docs/build/multi-agent).
+
+## How do I build a graph?
+
+This example builds a support ticket triage graph. Each node is a function that receives the shared state and returns an update (either a string, a dict, or a list of messages). The conditional edge routes based on the ticket content.
+
+```python title="triage.py"
+from tenxgraph.core import StateGraph
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.storage.checkpointer import InMemoryCheckpointer
+from tenxgraph.utils.constants import START, END
+
+def intake(state: AgentState, config: dict) -> str:
+    """First node: log the intake and prepare for routing."""
+    return "Ticket received and queued for triage."
+
+def handle_urgent(state: AgentState, config: dict) -> str:
+    """Route path for urgent tickets: page on-call."""
+    return "Escalating to on-call engineer. Incident ticket #12345."
+
+def route_to_backlog(state: AgentState, config: dict) -> str:
+    """Route path for non-urgent: file in backlog."""
+    return "Ticket filed in product backlog for Q4 planning."
+
+def decide_priority(state: AgentState) -> str:
+    """Conditional function: returns the node name to visit next."""
+    # Extract user message and check urgency indicator
+    user_messages = [m for m in state.context if m.role == "user"]
+    if not user_messages:
+        return "backlog"  # default
+    
+    text = user_messages[-1].text().lower()
+    return "urgent" if "outage" in text or "down" in text else "backlog"
+
+# Build the graph structure
+graph = StateGraph()
+graph.add_node("intake", intake)
+graph.add_node("urgent", handle_urgent)
+graph.add_node("backlog", route_to_backlog)
+
+# Set entry point (adds edge from START automatically)
+graph.set_entry_point("intake")  # [!code highlight]
+
+# Conditional edge: the function returns a key, path_map maps it to node name
+graph.add_conditional_edges(
+    "intake",
+    decide_priority,
+    {"urgent": "urgent", "backlog": "backlog"},  # [!code highlight]
+)
+
+# Terminal edges: both outcome paths lead to END
+graph.add_edge("urgent", END)
+graph.add_edge("backlog", END)
+
+# Compile the graph: validates structure, binds runtime services
+app = graph.compile(checkpointer=InMemoryCheckpointer())
+
+# Run the graph
+result = app.invoke(
+    {"messages": [Message.text_message("AWS region down - checkout failing")]},
+    config={"thread_id": "ticket-prod-001"},
+)
+
+# Print the final message (last state update)
+print("Outcome:", result["messages"][-1].text())
+```
+
+**Key points:**
+
+- `set_entry_point("intake")` adds an implicit edge from `START` to "intake", so the graph always begins there.
+- The conditional edge's routing function `decide_priority` inspects the state and returns a string key ("urgent" or "backlog"), not a node name. The `path_map` dict maps that key to the actual node name.
+- If you omit the `path_map`, the routing function must return the node name directly (e.g., return `"urgent"` instead of returning a key that the map looks up).
+
+## How does state work?
+
+Every run starts from an `AgentState`. Its main field is `context`, the list of messages, and it uses a reducer (`add_messages`) so new messages are appended rather than replacing the list. `AgentState` also carries `context_summary` and internal `execution_meta` that the runtime uses for steps, interrupts and resume.
+
+Add your own fields by subclassing, then pass an instance to the graph:
+
+```python title="state.py"
+from tenxgraph.core.state import AgentState
+
+class TicketState(AgentState):
+    customer_tier: str = "free"
+```
+
+```python
+graph = StateGraph(TicketState())
+```
+
+`StateGraph(state=None, ...)` creates a plain `AgentState` when you pass nothing. It also accepts `context_manager`, `publisher`, `id_generator` and `container` (an InjectQ container) for trimming context, emitting events, generating ids and dependency injection.
+
+## What does compile() do?
+
+`compile()` validates the graph structure and returns a `CompiledGraph` object ready for execution.
+
+Compilation performs several checks:
+
+- **Entry point validation**: Ensures you have called `set_entry_point()` or added an edge from `START` to a node. If not, raises `GraphError` with code `GRAPH_002`.
+- **Orphaned nodes**: A node that appears in no edge raises `GraphError` with code `GRAPH_003`.
+- **Edge target validation**: Confirms that every edge points to a node you have actually registered with `add_node()`, otherwise `GRAPH_004`.
+- **Interrupt node validation**: If you specified nodes to interrupt before or after, checks that they exist in the graph. Unknown names raise `GraphError` with code `GRAPH_004`, the same code as an edge that targets an unregistered node.
+- **Dependency resolution**: Binds checkpointers, stores, publishers, and other runtime services into a dependency container so they are available to nodes during execution. It also builds every container resolver, so a binding that cannot be resolved fails at compile, and resolves `Agent(tool_node="NAME")` references (`GRAPH_005`, `GRAPH_006`).
+
+Once compiled, you can invoke the `CompiledGraph` many times with different inputs and thread ids without recompiling. Compile once at startup.
+
+```python
+app = graph.compile(
+    checkpointer=checkpointer,       # persist state per thread
+    store=store,                     # long-term memory store
+    media_store=media_store,         # multimodal content storage
+    interrupt_before=["urgent"],     # pause before executing a node
+    interrupt_after=["review"],      # pause after executing a node
+    callback_manager=callback_manager,  # hooks into execution lifecycle
+    shutdown_timeout=30.0,           # grace period for cleanup (seconds)
+)
+```
+
+If you omit `checkpointer`, 10xGraph uses an `InMemoryCheckpointer` so the graph can always run. It keeps state only in process memory, so nothing survives a restart. See [Checkpointing and threads](/docs/serve/data/checkpointing) for durable options and [Interrupts](/docs/build/human-approval) for `interrupt_before` and `interrupt_after`.
+
+## Understanding recursion limits
+
+Every graph execution has a recursion limit: a maximum number of steps before 10xGraph forces the run to stop. The limit prevents infinite loops caused by faulty routing logic. The default limit is 25 steps per run.
+
+A step is one node execution. An agent node followed by a tool node counts as two steps, and each trip around an agent-tool loop adds two more. Conditional edges themselves do not count as steps; they only determine which node to visit next.
+
+When you invoke a graph, you can override the default limit in the config:
+
+```python
+result = app.invoke(
+    {"messages": [Message.text_message("Your question")]},
+    config={"thread_id": "session-1", "recursion_limit": 100},
+)
+```
+
+If a run reaches the limit while the graph is still processing (the current node is not `END`), execution stops and raises `GraphRecursionError` with code `RECURSION_001`. The check runs after each node completes, when the step counter has reached the limit, so a run that needs exactly 25 steps also fails at the default. Its `context` holds `max_steps`, `current_step` and `current_node`. When streaming, an `error` chunk is yielded before the exception is raised. See [Errors and limits](/docs/build/errors-and-limits).
+
+<Callout type="tip" title="Monitoring recursion depth">
+
+Stream with `ResponseGranularity.PARTIAL` or `FULL` and read `chunk.state.execution_meta.step` on `state` chunks. If the counter climbs toward the limit, stop consuming and inspect the routing logic.
+
+</Callout>
+
+## Should I use invoke or stream?
+
+Both methods take the same `input_data` and `config`, but differ in how results are returned. Each also has an async variant: `ainvoke` and `astream`.
+
+| | `invoke` | `stream` |
+|---|---|---|
+| Returns | One dict when the run finishes | A generator of `StreamChunk` objects |
+| Use when | A script or background job needs the final answer | A web UI should show tokens and progress as they arrive |
+| Server endpoint | `POST /v1/graph/invoke` | `POST /v1/graph/stream` |
+| In async code | `await app.ainvoke(...)` | `async for chunk in app.astream(...)` |
+
+Called inside a running event loop (a Jupyter notebook, an async web handler), `invoke` and `stream` raise a `RuntimeError` that names the async method. Call `ainvoke` or `astream` there.
+
+**Example with stream:** this reuses `app` from the triage example. At the default granularity only `message` and `error` chunks are delivered, so ask for `PARTIAL` to also receive `state` chunks.
+
+```python title="stream_run.py"
+from tenxgraph.core.state import Message
+from tenxgraph.utils.constants import ResponseGranularity
+
+for chunk in app.stream(
+    {"messages": [Message.text_message("Checkout is down for all users")]},
+    config={"thread_id": "session-42"},
+    response_granularity=ResponseGranularity.PARTIAL,
+):
+    if chunk.event == "message":
+        # Output from a node as it arrives
+        print(chunk.message.text())
+    elif chunk.event == "state":
+        # State after a node has finished
+        print("Step:", chunk.state.execution_meta.step)
+```
+
+See [Streaming](/docs/build/streaming) for the chunk fields and what each granularity yields.
+
+## What goes in the run config?
+
+The config dict passed to `invoke()` and `stream()` controls how the graph execution behaves for that specific run. It is separate from the `response_granularity` argument, which controls what data is returned.
+
+| Key | Meaning |
+|---|---|
+| `thread_id` | Which conversation to load and save. A random ID is generated with a warning if you omit it. |
+| `user_id` | Owner of the thread. Defaults to `anonymous`. Used for access control and logging. |
+| `recursion_limit` | Maximum steps before stopping (default 25). See [Understanding recursion limits](#understanding-recursion-limits). |
+| `run_id` | Optional unique identifier for this specific run. Used in logging and tracing. If not provided, one is generated. |
+| `model` | Name of a `model_registry` entry that an Agent node runs on for this run. No name means the Agent's default entry. See [Model registry](/docs/reference/python/agent#model-registry). |
+
+`response_granularity` is a separate argument of `invoke()` and `stream()`, not a config key: `LOW` (default) returns messages, `PARTIAL` adds context summary and execution metadata, `FULL` returns the whole state.
+
+<a id="state-and-messages"></a>
+
+## How state and messages work
+
+Every node in a graph receives state and returns updates to it. `AgentState` is the default state class and holds the conversation history. `Message` is the unit of that history: one turn, made of typed content blocks such as text, images, tool calls and tool results. This page explains how both work and how updates merge.
+
+### AgentState
+
+`AgentState` is a Pydantic model with three built-in fields: the message history, an optional summary of trimmed history, and internal execution metadata. You read `context` in your nodes and extend the class with your own fields.
+
+| Field | Type | Description |
+|---|---|---|
+| `context` | `list[Message]` | Conversation history. New messages are merged in by the `add_messages` reducer. |
+| `context_summary` | `str \| None` | Summary of messages a context manager removed. `None` until a summarizing manager runs. |
+| `execution_meta` | `ExecMeta` | Runtime metadata (an `ExecutionState`): current node, step counter, status, interrupt details, thread id and stop request. |
+
+The `context` field is what the model sees on each turn, so your agent has access to every earlier turn unless a context manager trims it. `context_summary` keeps a condensed record of removed turns. `execution_meta` belongs to the runtime. To check run status from a node, use `state.is_running()`, `state.is_interrupted()` or `state.is_stopped_requested()`; see the [state reference](/docs/reference/python/state).
+
+#### The add_messages reducer
+
+The `add_messages` reducer decides how a returned list of messages merges into `context`: it appends them, never replaces.
+
+Two rules apply:
+
+- A message whose `message_id` already exists in `context` is skipped, so re-sending the same message does not create a duplicate.
+- Messages with `delta=True` (partial streaming chunks) are never stored. Only complete messages enter the history.
+
+The same module exports other reducers (`replace_messages`, `append_items`, `replace_value`, `remove_tool_messages`), all importable from `tenxgraph.core.state`. See [Use custom state](#custom-state) for how to apply them to your own fields.
+
+#### Custom state
+
+Subclass `AgentState` to carry application data alongside the conversation. Every node then receives your subclass and can read or write the extra fields.
+
+Pass the class (or an instance, to set initial values) to `StateGraph`. You can also update custom fields from outside the graph. The `state` key of the input dict merges the listed fields into the existing state; fields you omit are left alone, and `context`, `context_summary` and `execution_meta` cannot be set this way.
+
+```python
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.core.graph import StateGraph
+from tenxgraph.utils.constants import END, START
+
+class MyState(AgentState):
+    selected_city: str = ""
+
+def reply(state: MyState) -> list[Message]:
+    # Read a custom field and append one assistant message to context
+    text = f"Selected city: {state.selected_city or 'none'}"
+    return [Message.text_message(text, role="assistant")]
+
+graph = StateGraph(MyState)
+graph.add_node("REPLY", reply)
+graph.add_edge(START, "REPLY")
+graph.add_edge("REPLY", END)
+app = graph.compile()
+
+result = app.invoke(
+    {
+        "messages": [Message.text_message("Hi")],
+        "state": {"selected_city": "Paris"},  # merged into MyState
+    },
+    config={"thread_id": "demo"},
+)
+```
+
+### Message
+
+A `Message` is one turn in a conversation: a role, a list of content blocks, and metadata. The role says who produced it, and the blocks hold the actual content, so one message can mix text, images and tool calls.
+
+| Field | Meaning |
+|---|---|
+| `message_id` | Generated automatically unless you pass one. The reducer uses it to avoid duplicates. |
+| `role` | `"user"`, `"assistant"`, `"system"` or `"tool"`. |
+| `content` | A sequence of content blocks. |
+| `delta` | `True` for a partial streaming message. Delta messages are not stored in `context`. A delta carries only the new piece of reasoning or text as a block; the final message carries the full reasoning block. |
+| `tools_calls` | Raw tool-call dicts from the model. Tool calls also appear as `ToolCallBlock` entries in `content`. |
+| `timestamp` | UNIX timestamp, set at creation. |
+| `usages` | Token counts, when the provider returned them. |
+| `raw` | The provider-native response, when kept. |
+| `parsed_content` | Structured output parsed from the response, when an output schema is used. |
+
+#### Create messages
+
+Use the factory methods for common cases and build a `Message` directly when you need several blocks.
+
+```python
+from tenxgraph.core.state import (
+    ImageBlock,
+    MediaRef,
+    Message,
+    TextBlock,
+    ToolResultBlock,
+)
+
+# Plain text user message
+msg = Message.text_message("Hello!")
+
+# Tool result message, linked to the call by call_id
+msg = Message.tool_message(
+    content=[ToolResultBlock(call_id="call_123", output="Sunny, 22C", status="completed")],
+)
+
+# Multimodal message built from explicit blocks
+msg = Message(
+    role="user",
+    content=[
+        TextBlock(text="What is this?"),
+        ImageBlock(
+            media=MediaRef(kind="url", url="https://example.com/img.png", mime_type="image/png")
+        ),
+    ],
+)
+```
+
+`Message` also has `image_message`, `multimodal_message` and `from_file` constructors. See the [Message reference](/docs/reference/python/state#messages) for their parameters.
+
+#### Extract text
+
+`msg.text()` returns the concatenated text of the message's `TextBlock` entries and the output of its `ToolResultBlock` entries. Other block types are ignored.
+
+```python
+text = msg.text()
+```
+
+#### Track token usage
+
+When the provider returns usage data, it is stored on `msg.usages` as a `TokenUsages` model, so you can measure cost per turn. See [TokenUsages](/docs/reference/python/state#messages) for the fields.
+
+### Content blocks
+
+A message carries its content as typed blocks, one per kind of content. All block classes are importable from `tenxgraph.core.state`, and the [Message reference](/docs/reference/python/state#messages) lists every field.
+
+| Block | Holds |
+|---|---|
+| `TextBlock` | Text, plus optional annotation references such as citations. |
+| `ImageBlock`, `AudioBlock`, `VideoBlock` | Media referenced through a `MediaRef`, with metadata. |
+| `DocumentBlock` | A document such as a PDF, referenced through a `MediaRef`. |
+| `DataBlock` | Generic binary data. |
+| `ToolCallBlock` | A model request to call a tool: `id`, `name` and `args`. |
+| `ToolResultBlock` | The output of a tool call, linked by `call_id`, with `is_error` and `status`. |
+| `ReasoningBlock` | Reasoning content from models that expose it. Read it from `content`; a message has no separate reasoning field. Converters order blocks reasoning, text, media, tool calls. |
+| `ErrorBlock` | An error recorded in the conversation. |
+| `AnnotationBlock` | Annotation data attached to content. |
+
+Media blocks point at the data through `MediaRef`, whose `kind` is `"url"`, `"file_id"` or `"data"`. Prefer a URL or provider file id over inline base64 for large payloads. [Media and files](/docs/build/media) covers how references are stored and resolved.
+
+### ToolResult: tools that update state
+
+A tool normally returns a value that goes back to the model. When it must also change state, return a `ToolResult` instead. Its `message` is what the model sees, and its `state` dict is merged into the graph state.
+
+```python
+from tenxgraph.core.state import AgentState, ToolResult
+
+class MyState(AgentState):
+    selected_city: str = ""
+
+def select_city(city: str) -> ToolResult:
+    """Set the currently selected city in the workflow."""
+    return ToolResult(
+        message=f"City updated to '{city}'.",  # returned to the model
+        state={"selected_city": city},          # updates MyState.selected_city
+    )
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `message` | `Any` | `None` | Text returned to the model as the tool result. `content=` is accepted as an alias. |
+| `state` | `dict[str, Any] \| None` | `None` | Field names mapped to new values. Fields not listed are unchanged. |
+| `is_error` | `bool` | `False` | Marks the result as a failed tool call. |
+
+Use this when a tool call should drive later routing, such as a selected filter or a chosen record. If the tool only produces information, return a plain value. [Agents and tools](/docs/build/agents#agents-and-tools) explains how tool calls are dispatched.
+
+### How context accumulates across turns
+
+Each completed turn appends to `context`. After a few exchanges the list reads like a transcript, including the tool call and its result.
+
+```python
+[
+    Message(role="user", content=[TextBlock(text="What is 2 + 2?")]),
+    Message(role="assistant", content=[TextBlock(text="4.")]),
+    Message(role="user", content=[TextBlock(text="What is the weather in Tokyo?")]),
+    Message(
+        role="assistant",
+        content=[ToolCallBlock(id="c1", name="get_weather", args={"location": "Tokyo"})],
+    ),
+    Message(role="tool", content=[ToolResultBlock(call_id="c1", output="Cloudy, 18C", status="completed")]),
+    Message(role="assistant", content=[TextBlock(text="It is cloudy and 18C in Tokyo.")]),
+]
+```
+
+With a checkpointer, this list is saved under the thread id and restored when the thread resumes, which is why a conversation on the same thread feels continuous. See [Checkpointing and threads](/docs/serve/data/checkpointing).
+
+### Keep context within the model window
+
+To keep long threads inside the model window, register a context manager and set `Agent(trim_context=True)`; see [Context management](/docs/build/context). For facts that should outlive a conversation, see [Long-term memory](/docs/build/memory).
+
+### Related concepts
+
+- [Agents and tools](/docs/build/agents#agents-and-tools): how agents invoke tools and handle responses.
+- [Checkpointing and threads](/docs/serve/data/checkpointing): how conversations are persisted and resumed.
+- [Media and files](/docs/build/media): storing and referencing large media in messages.
+- [Use custom state](#custom-state): reducers and custom fields in practice.
+
+
+## Add your own state fields
+
+Subclass `AgentState` to add typed fields to a graph's state. The graph passes the state through every node and saves it with the checkpointer.
+
+### Built-in fields
+
+`AgentState` already has `context` (the messages), `context_summary` and `execution_meta`; see [State and messages](/docs/build/graphs#state-and-messages).
+
+---
+
+### Step 1: Define a custom state class
+
+Create a Pydantic model that extends `AgentState`:
+
+```python
+from pydantic import Field
+from tenxgraph.core.state import AgentState
+
+class SupportTicketState(AgentState):
+    """Custom state for a support agent."""
+    
+    user_id: str = ""
+    ticket_id: str | None = None
+    sentiment: str = "neutral"  # "positive" | "neutral" | "negative"
+    escalation_count: int = 0
+    resolved: bool = False
+    tags: list[str] = Field(default_factory=list)
+```
+
+Any Pydantic field works. Use `Field(default_factory=...)` for lists and dicts.
+
+---
+
+### Step 2: Pass your state class to StateGraph
+
+Instantiate the graph with your custom state class or instance:
+
+```python
+from tenxgraph.core.graph import StateGraph
+
+# Option A: Pass the class (StateGraph instantiates it)
+graph = StateGraph(SupportTicketState)
+
+# Option B: Pass a pre-populated instance with defaults
+initial_state = SupportTicketState(user_id="user-456")
+graph = StateGraph(initial_state)
+```
+
+Both approaches work. The instance is a prototype: a new thread starts from a deep copy of it, and a thread that already has a saved state loads that state instead. Option B lets you bake in different defaults.
+
+---
+
+### Step 3: Read and update custom fields in nodes
+
+Node functions receive the current state (declare a `state` parameter). Change the fields you need on the state object and return it. A node can also return a `str`, a `Message`, a list of messages, or a `Command`; a `dict` such as `{"field": value}` sets those state fields (unknown names raise an error), and `None` means no change. See [use custom nodes](#custom-nodes).
+
+```python
+from tenxgraph.core.state import Message
+
+def classify_sentiment(state: SupportTicketState, config: dict) -> SupportTicketState:
+    """Analyze the last user message and update sentiment."""
+    last_user_msg = next(
+        (m for m in reversed(state.context) if m.role == "user"), None
+    )
+    if not last_user_msg:
+        return state
+
+    text = last_user_msg.text().lower()
+    if any(word in text for word in ["angry", "terrible", "worst", "unacceptable"]):
+        state.sentiment = "negative"
+        state.escalation_count += 1
+    elif any(word in text for word in ["great", "thanks", "excellent", "happy"]):
+        state.sentiment = "positive"
+    else:
+        state.sentiment = "neutral"
+    return state
+
+def resolve_ticket(state: SupportTicketState, config: dict) -> SupportTicketState:
+    """Mark the ticket resolved and append a closing message."""
+    state.resolved = True
+    state.tags = ["handled", "closed"] if state.ticket_id else []
+    state.context.append(
+        Message.text_message(
+            f"Ticket {state.ticket_id} has been resolved. Thank you for using our support.",
+            role="assistant",
+        )
+    )
+    return state
+```
+
+---
+
+### Step 4: Use custom fields in system prompts
+
+The `Agent` class interpolates state field values into system prompts at runtime:
+
+```python
+from tenxgraph.core.graph import Agent
+
+agent = Agent(
+    model="gpt-4o",
+    system_prompt=[
+        {
+            "role": "system",
+            "content": (
+                "You are a customer support agent assisting user {user_id}. "
+                "Ticket: {ticket_id}. Current sentiment: {sentiment}. "
+                "This is escalation #{escalation_count}."
+            ),
+        }
+    ],
+)
+```
+
+Placeholders in curly braces are filled from the current state with `str.format`. A field the state does not have, or a malformed placeholder, stays exactly as written while the other fields are still filled, and a warning is logged. The run never fails. The text of `extra_messages` is filled the same way. A field set to `None` renders as `None` (so `ticket_id` above reads `Ticket: None` until it is set). Escape literal braces as `{{` and `}}`.
+
+---
+
+### Step 5: Pass initial values at invocation
+
+Messages go under `"messages"`. Custom field values go under a `"state"` key:
+
+```python
+from tenxgraph.utils import ResponseGranularity
+
+result = app.invoke(
+    {
+        "messages": [Message.text_message("My order hasn't arrived.")],
+        "state": {
+            "user_id": "cust-789",
+            "ticket_id": "TKT-2024-001",
+            "sentiment": "negative",
+        },
+    },
+    config={"thread_id": "support-session-1"},
+    response_granularity=ResponseGranularity.FULL,
+)
+print(result["state"].ticket_id)
+```
+
+Only keys that already exist as fields on your state class are applied; `context`, `context_summary` and `execution_meta` are skipped. By default `invoke` returns only `messages` and `token_usage`. Pass `response_granularity=ResponseGranularity.FULL` (from `tenxgraph.utils`) to also get the final `state` object.
+
+---
+
+### What clients can write through the API
+
+When you serve the graph with `10xgraph dev`, a client can set custom state fields on invoke, stream and WebSocket `initial_state`, with `PUT /v1/threads/{thread_id}/state` and in the AG-UI `state` field, but only the keys you list in `runs.state_keys` in `10xgraph.json`. The list is empty by default, so a client can set none until you allow some. A frontend can then send a selected ID straight into state without spending a model turn on it.
+
+Every rule for what a client may send is in [What the server accepts from clients](/docs/serve/call-your-agent#what-the-server-accepts-from-clients).
+
+```json
+{
+  "agent": "graph.react:app",
+  "runs": { "state_keys": ["selected_job_id"] }
+}
+```
+
+<Callout type="warning" title="Never read identity from state">
+
+Because clients can write custom state fields, a field such as `user_id`, `tenant_id`, `role` or `account` in state is not proof of who is calling. Do not use it for access checks, database filters or billing in tools or nodes. Take the user from the authenticated config with `get_identity(config)` from `tenxgraph.core.authz`, which clients cannot set. See [Authorization scopes](/docs/serve/security/auth#scopes). The `user_id` field in the examples on this page is a display value only.
+
+</Callout>
+
+---
+
+### Reducers: combining concurrent updates
+
+A reducer is a function `(left, right) -> merged`, attached to a field with `Annotated`. The runtime uses a field's reducer when parallel tool calls in one `ToolNode` step both change the same field: their changes are combined with the reducer instead of one overwriting the other. Without a reducer the last write wins and a warning is logged. Reducers are not applied to values returned from ordinary function nodes; there you assign the field yourself.
+
+10xGraph provides these in `tenxgraph.core.state`:
+
+#### `add_messages` (append with deduplication)
+
+Appends new messages and deduplicates by `message_id`. This is the default reducer for the `context` field. Use it for any message list field:
+
+```python
+from typing import Annotated
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.core.state.reducers import add_messages
+from pydantic import Field
+
+class PipelineState(AgentState):
+    # A separate log of intermediate messages, also deduplicated by ID
+    processing_log: Annotated[list[Message], add_messages] = Field(default_factory=list)
+```
+
+When two parallel tool calls each add messages to `processing_log`, both sets are appended. A message whose ID already exists is skipped. The same function is what keeps `context` free of duplicate messages.
+
+#### `replace_messages` (replace entire list)
+
+Replaces the entire message list with the new one. Use this when the latest write should win outright:
+
+```python
+from typing import Annotated
+from tenxgraph.core.state.reducers import replace_messages
+
+class SummarizedState(AgentState):
+    # This field is always replaced, never appended
+    summary_messages: Annotated[list[Message], replace_messages] = Field(default_factory=list)
+```
+
+#### `append_items` (append objects with id deduplication)
+
+Appends items to a list and deduplicates by each item's `.id` attribute. Use this for domain objects:
+
+```python
+from typing import Annotated
+from tenxgraph.core.state.reducers import append_items
+from pydantic import Field, BaseModel
+
+class ToolResult(BaseModel):
+    id: str
+    name: str
+    value: str
+
+class ToolState(AgentState):
+    # Append tool results, deduplicated by their .id
+    tool_results: Annotated[list[ToolResult], append_items] = Field(default_factory=list)
+```
+
+#### `replace_value` (replace a value)
+
+Returns the new value and ignores the old one. Use it to make last-write-wins explicit:
+
+```python
+from tenxgraph.core.state.reducers import replace_value
+
+class MyState(AgentState):
+    status: Annotated[str, replace_value] = "pending"
+    counter: int = 0  # No reducer: last write wins, with a warning on a parallel conflict
+```
+
+#### `remove_tool_messages` (prune completed tool sequences)
+
+Unlike the others, this takes a single list and returns the pruned list, so it is a plain helper, not a field reducer. It removes completed tool interaction sequences to keep context lean. A sequence is only removed if it is **complete**:
+
+1. An assistant message with tool calls
+2. One or more tool result messages
+3. A final assistant message without tool calls (using the tool results)
+
+If a sequence is incomplete (tool call made but no final response yet), all messages are kept:
+
+```python
+from tenxgraph.core.state.reducers import remove_tool_messages
+
+def prune(state: AgentState, config: dict) -> AgentState:
+    state.context = remove_tool_messages(state.context)
+    return state
+```
+
+---
+
+### Complete example
+
+Here is a working example that ties it together. Install a provider extra first, for example `pip install "10xgraph[openai]"`, and set `OPENAI_API_KEY`.
+
+```python
+from pydantic import Field
+from tenxgraph.core.graph import StateGraph, Agent
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils import END, ResponseGranularity
+
+# Define custom state
+class ResearchState(AgentState):
+    research_topic: str = ""
+    findings: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+    confidence: float = 0.0
+
+# Define a node that processes custom fields
+def extract_findings(state: ResearchState, config: dict) -> ResearchState:
+    """Extract key findings from the last response."""
+    if not state.context:
+        return state
+
+    text = state.context[-1].text()
+
+    # Simplified extraction: split by "Finding:" markers
+    findings = [
+        f.strip()
+        for f in text.split("Finding:")[1:]
+        if f.strip()
+    ]
+
+    state.findings = findings
+    state.confidence = 0.85 if len(findings) > 2 else 0.5
+    return state
+
+# Build the graph
+graph = StateGraph(ResearchState)
+
+agent = Agent(
+    model="gpt-4o",
+    system_prompt=[
+        {
+            "role": "system",
+            "content": (
+                "You are a research assistant. "
+                "Research topic: {research_topic}. "
+                "Your confidence level: {confidence}. "
+                "List your findings prefixed with 'Finding:'."
+            ),
+        }
+    ],
+)
+
+graph.add_node("research", agent)
+graph.add_node("extract", extract_findings)
+graph.set_entry_point("research")
+graph.add_edge("research", "extract")
+graph.add_edge("extract", END)
+
+app = graph.compile()
+
+# Invoke with initial state values
+result = app.invoke(
+    {
+        "messages": [Message.text_message("Research the benefits of remote work.")],
+        "state": {"research_topic": "Remote work productivity"},
+    },
+    config={"thread_id": "research-session-1"},
+    response_granularity=ResponseGranularity.FULL,
+)
+
+final = result["state"]
+print("Findings:", final.findings)
+print("Confidence:", final.confidence)
+```
+
+---
+
+### Common errors and fixes
+
+**My field in `"state"` was ignored.**
+
+Only keys that already exist on the state class are applied, and `context`, `context_summary` and `execution_meta` are always skipped. Check the spelling, and pass messages under `"messages"`.
+
+**The system prompt shows raw `{placeholders}`.**
+
+A placeholder names a field the state does not have, so it was left as written and a warning was logged (the other fields are still filled). Add the field to your state class with a default:
+
+```python
+class MyState(AgentState):
+    user_id: str = "unknown"
+```
+
+**My custom state updates do not persist across restarts.**
+
+The default checkpointer is in memory. Pass a durable one to `compile()`, for example `SqliteCheckpointer` (`pip install "10xgraph[sqlite_checkpoint]"`):
+
+```python
+from tenxgraph.storage.checkpointer import SqliteCheckpointer
+
+app = graph.compile(checkpointer=SqliteCheckpointer(db_path="./state.db"))
+```
+
+---
+
+### Run it in production
+
+Clients can set only the state keys you list in `runs.state_keys`, and identity must come from the authenticated user, never from state. See [Configure the server](/docs/serve/run#configure).
+
+### Next steps
+
+- [Build a graph](#build-a-graph) for the full workflow assembly guide
+- [Set up checkpointing](/docs/serve/data/checkpointing#set-up) to persist custom state across requests
+- [State and messages](#state-and-messages)
+
+<a id="build-a-graph"></a>
+
+## Build a graph step by step
+
+`StateGraph` is the core orchestration primitive in 10xGraph. You construct a workflow by adding nodes (functions, `Agent` instances, or `ToolNode` instances), connecting them with edges, and compiling to get a runnable `CompiledGraph`. This guide walks you through building, wiring, and running a graph end to end.
+
+### Prerequisites
+
+Install the core library with a provider extra:
+
+```bash
+pip install "10xgraph[google-genai]"
+```
+
+Set your provider API key:
+
+```bash
+export GOOGLE_API_KEY=...         # for Google Gemini
+export OPENAI_API_KEY=sk-...      # for OpenAI
+export ANTHROPIC_API_KEY=...      # for Anthropic
+```
+
+### Import the essentials
+
+```python
+from tenxgraph.core.graph import StateGraph, Agent, ToolNode
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils import START, END
+```
+
+### Define your tools
+
+Tools are plain Python functions. The LLM sees the function name, docstring, and type-annotated parameters. This schema determines what tools the LLM can call.
+
+```python
+def get_weather(city: str) -> str:
+    """Return current weather for a city."""
+    return f"Weather in {city}: 22°C, partly cloudy."
+
+def multiply(a: float, b: float) -> float:
+    """Multiply two numbers."""
+    return a * b
+```
+
+### Create a ToolNode
+
+Group tools in a `ToolNode`. Each function's `__name__` becomes the tool name the LLM uses. The node runs all tools in parallel when the LLM requests several at once.
+
+```python
+tool_node = ToolNode([get_weather, multiply])
+```
+
+### Create an Agent node
+
+`Agent` wraps the LLM as a graph node. It calls the model, receives tool calls if the LLM requests them, and returns a message. You pass tools by name or as a `ToolNode` instance.
+
+```python
+agent = Agent(
+    model="gemini-2.5-flash",
+    system_prompt=[{"role": "system", "content": "You are a helpful assistant."}],
+    tool_node=tool_node,
+)
+```
+
+Other key options:
+- `provider`: explicit provider choice (`"google"`, `"openai"`, `"anthropic"`). Usually inferred from the model name.
+- `temperature`, `max_tokens`, `top_p`: model parameters.
+- `output_schema`: Pydantic model for structured output.
+
+### Build and wire the graph
+
+A graph is built by adding nodes and edges. Edges define the flow: static edges (always route one way) or conditional edges (route based on the state).
+
+```python
+graph = StateGraph()
+
+# Add two nodes: the agent and the tool executor
+graph.add_node("MAIN", agent)
+graph.add_node("TOOL", tool_node)
+
+# Conditional routing: if the agent produced tool calls, go to TOOL, else END
+def should_use_tools(state: AgentState) -> str:
+    last = state.context[-1] if state.context else None
+    if last and last.role == "assistant" and last.tools_calls:
+        return "TOOL"
+    return END
+
+graph.add_conditional_edges("MAIN", should_use_tools, {"TOOL": "TOOL", END: END})
+
+# After tools are done, loop back to the agent
+graph.add_edge("TOOL", "MAIN")
+
+# Set the entry point (START → MAIN)
+graph.set_entry_point("MAIN")
+```
+
+All `StateGraph` methods are in the [graph reference](/docs/reference/python/graph).
+
+### Compile
+
+Once the graph is wired, compile it to get a runnable `CompiledGraph`:
+
+```python
+app = graph.compile()
+```
+
+Without a `checkpointer`, the graph uses an `InMemoryCheckpointer`: threads keep their state while the process runs, and everything is lost on restart. For state that survives restarts, pass a durable checkpointer (the SQLite one needs `pip install "10xgraph[sqlite_checkpoint]"`):
+
+```python
+from tenxgraph.storage.checkpointer import SqliteCheckpointer
+
+app = graph.compile(
+    checkpointer=SqliteCheckpointer(db_path="./db.sqlite"),
+)
+```
+
+See [set up checkpointing](/docs/serve/data/checkpointing#set-up) for persistent state options.
+
+### Run the graph
+
+Call `invoke()` to run the graph synchronously:
+
+```python
+result = app.invoke(
+    {"messages": [Message.text_message("What is the weather in Paris?")]},
+    config={"thread_id": "session-1", "user_id": "user-42"},
+)
+
+for msg in result["messages"]:
+    print(f"{msg.role}: {msg.text()}")
+```
+
+Or use `ainvoke()` for async execution:
+
+```python
+import asyncio
+
+async def main():
+    result = await app.ainvoke(
+        {"messages": [Message.text_message("Calculate 123 * 456")]},
+        config={"thread_id": "session-2"},
+    )
+    for msg in result["messages"]:
+        print(f"{msg.role}: {msg.text()}")
+
+asyncio.run(main())
+```
+
+### Run config: thread_id, user_id, and more
+
+`thread_id` names the conversation (pass one for any run you may resume or stop; without it a random id is used and a warning is logged), `user_id` the caller (default `"anonymous"`, also with a warning) and `recursion_limit` the step cap (default 25). The full list is in [What goes in the run config?](/docs/build/graphs#what-goes-in-the-run-config).
+
+Extra keys in `config` are kept and are readable by nodes that take `config`:
+
+```python
+result = app.invoke(
+    {"messages": [Message.text_message("What is the weather in Paris?")]},
+    config={"thread_id": "session-1", "user_id": "user-42", "metadata": {"source": "api"}},
+)
+```
+
+To set fields on a custom state at invoke time, pass them under a `"state"` key in the input, for example `{"messages": [...], "state": {"priority": "high"}}`. See [use custom state](#custom-state).
+
+### Handle tool errors
+
+When a tool raises an exception, `ToolNode` catches it and returns a failed tool result. The model gets only `Tool '<name>' failed with an internal error (reference <id>).`; the exception text stays in the server log. To give the model a reason it can act on, return `ToolResult(message=..., is_error=True)` instead of raising.
+
+```python
+def divide(a: float, b: float) -> float:
+    """Divide two numbers."""
+    if b == 0:
+        raise ValueError("Cannot divide by zero.")
+    return a / b
+```
+
+When the agent calls `divide(10, 0)`, the model sees that the tool failed and can try another approach or tell the user.
+
+### Conditional routing patterns
+
+#### Direct routing (condition returns node name)
+
+The condition function returns the node name directly:
+
+```python
+class TicketState(AgentState):
+    priority: str = "normal"
+    category: str = "default"
+
+def route_to_next(state: TicketState) -> str:
+    priority = state.priority
+    return "urgent_queue" if priority == "high" else "normal_queue"
+
+graph.add_conditional_edges("classifier", route_to_next)
+```
+
+#### Mapped routing (condition result mapped to nodes)
+
+The condition returns a key, and a map translates it to a node name:
+
+```python
+def get_category(state: TicketState) -> str:
+    return state.category
+
+category_map = {
+    "finance": "finance_processor",
+    "legal": "legal_processor",
+    "default": "general_processor",
+}
+graph.add_conditional_edges("categorizer", get_category, category_map)
+```
+
+### Complete example
+
+Here is a working agent that can check weather and do math:
+
+```python
+from tenxgraph.core.graph import StateGraph, Agent, ToolNode
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils import END
+
+def get_weather(city: str) -> str:
+    """Get the weather for a city."""
+    return f"Weather in {city}: 22°C, sunny."
+
+def multiply(a: float, b: float) -> float:
+    """Multiply two numbers."""
+    return a * b
+
+tool_node = ToolNode([get_weather, multiply])
+
+agent = Agent(
+    model="gemini-2.5-flash",
+    system_prompt=[{"role": "system", "content": "You are a helpful assistant."}],
+    tool_node=tool_node,
+)
+
+graph = StateGraph()
+graph.add_node("MAIN", agent)
+graph.add_node("TOOL", tool_node)
+
+def should_use_tools(state: AgentState) -> str:
+    last = state.context[-1] if state.context else None
+    if last and last.role == "assistant" and last.tools_calls:
+        return "TOOL"
+    return END
+
+graph.add_conditional_edges("MAIN", should_use_tools, {"TOOL": "TOOL", END: END})
+graph.add_edge("TOOL", "MAIN")
+graph.set_entry_point("MAIN")
+
+app = graph.compile()
+
+result = app.invoke(
+    {"messages": [Message.text_message("What is the weather in Tokyo and what is 100 * 50?")]},
+    config={"thread_id": "demo-1", "user_id": "user-1"},
+)
+
+for msg in result["messages"]:
+    print(f"{msg.role}: {msg.text()}")
+```
+
+The output includes the assistant's tool call turn, the tool results (`Weather in Tokyo: 22°C, sunny.` and `5000`) and a final assistant answer. Exact wording depends on the model.
+
+### Run it in production
+
+Serve this graph with `10xgraph dev` while you build, then ship the image from `10xgraph build`. The server loads the compiled `app` once at startup and adds auth, request limits and error handling around it, so you do not write them in the graph. Start at [Production readiness](/docs/serve/platform) and [Run the server](/docs/serve/run).
+
+### Next steps
+
+- [Configure an Agent](/docs/build/agents): dive into model selection, system prompts, and structured output.
+- [Set up checkpointing](/docs/serve/data/checkpointing#set-up): add persistence for multi-turn conversations.
+- [Stream responses](/docs/build/streaming#stream-a-graph): emit tokens and intermediate results as they happen.
+- [Custom state](#custom-state): extend `AgentState` with domain-specific fields.
+- [Use custom nodes](#custom-nodes): write function nodes that are not agents or tools.
+
+<a id="custom-nodes"></a>
+
+## Write function nodes
+
+A graph node does not have to be an `Agent` or a `ToolNode`. Any plain Python function, sync or async, can be registered as a node. Nodes are the foundation for pre-processing, routing, side effects, persistence, and any logic that does not call an LLM.
+
+For a comparison of when to use custom nodes, Agents, and prebuilt agents, see [Choosing a building block](/docs/build#choose-a-building-block).
+
+### Minimal node
+
+```python
+from tenxgraph.core.state import AgentState, Message
+
+def greet(state: AgentState, config: dict) -> Message:
+    user_id = config.get("user_id", "stranger")
+    return Message.text_message(f"Hello, {user_id}!", role="assistant")
+```
+
+Register and wire it like any other node:
+
+```python
+from tenxgraph.core.graph import StateGraph
+from tenxgraph.utils import END
+
+graph = StateGraph()
+graph.add_node("greet", greet)
+graph.set_entry_point("greet")
+graph.add_edge("greet", END)
+
+app = graph.compile()
+```
+
+---
+
+### Auto-injected parameters
+
+The runtime inspects the function signature and provides two parameters by name, no import required:
+
+| Parameter | Type | What it contains |
+|---|---|---|
+| `state` | `AgentState` | The current graph state - messages, context, custom fields. |
+| `config` | `dict` | Runtime config: `thread_id`, `user_id`, and any keys you passed to `invoke()`. |
+
+Declare only the ones you need. A node that only reads `config` can omit `state` entirely, and vice versa.
+
+```python
+def audit_log(config: dict) -> list:
+    print(f"thread={config['thread_id']} user={config.get('user_id')}")
+    return []  # no new messages
+```
+
+```python
+def summarize(state: AgentState) -> str:
+    return f"Conversation has {len(state.context)} messages."
+```
+
+---
+
+### Return types
+
+A node function can return any of the following:
+
+| Return value | Effect |
+|---|---|
+| `str` | Wrapped in `Message.text_message(content, role="assistant")` and appended to state. |
+| `Message` | Appended to state as-is. |
+| `list[Message \| str]` | Each item is processed individually and appended. An empty list means no output. |
+| `ModelResponseConverter` | Converted to a `Message` and appended (see "Calling an LLM yourself"). |
+| `AgentState` | Replaces the current state; new context entries are extracted and recorded as new messages. |
+| `dict` | A partial state update: `{"field": value}` sets state fields (validated against their types), `"messages"` appends messages. An unknown field raises an error. |
+| `None` | No change. |
+| `Command` | Updates state **and** overrides the next node at runtime (see below). |
+
+Any other return type (for example an `int`) raises an error. To change state fields, return a `dict` of the fields or change them on `state` and return it.
+
+```python
+from tenxgraph.core.state import AgentState, Message
+
+# Return a string, wrapped automatically
+def node_str(state: AgentState, config: dict) -> str:
+    return "Processing complete."
+
+# Return a single Message
+def node_msg(state: AgentState, config: dict) -> Message:
+    return Message.text_message("done", role="assistant")
+
+# Return a list of messages
+def node_list(state: AgentState, config: dict) -> list:
+    return [
+        Message.text_message("step 1", role="assistant"),
+        Message.text_message("step 2", role="assistant"),
+    ]
+
+# Return a modified state (custom state fields updated inline)
+class FlagState(AgentState):
+    processed: bool = False
+
+def node_state(state: FlagState, config: dict) -> FlagState:
+    state.processed = True
+    return state
+```
+
+---
+
+### Calling an LLM yourself
+
+If your node calls an LLM directly, return its text or hand the raw response to a converter.
+
+**Option 1, return a `str`:** simplest; the framework wraps it as an assistant message.
+
+```python
+# pip install "10xgraph[openai]"
+import openai
+
+async def call_llm(state: AgentState, config: dict) -> str:
+    client = openai.AsyncOpenAI()
+    response = await client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": state.context[-1].text()}],
+    )
+    return response.choices[0].message.content
+```
+
+**Option 2, use `ModelResponseConverter`:** lets you hand the raw SDK response to 10xGraph's built-in converters so tool calls, content blocks, and metadata are normalized automatically.
+
+```python
+from tenxgraph.runtime.adapters.llm.model_response_converter import ModelResponseConverter
+
+async def call_llm_converter(state: AgentState, config: dict) -> ModelResponseConverter:
+    client = openai.AsyncOpenAI()
+    response = await client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": state.context[-1].text()}],
+    )
+    # Pass the raw response and a converter name: "openai", "openai_responses", "google" or "anthropic"
+    return ModelResponseConverter(response, converter="openai")
+```
+
+The framework awaits `ModelResponseConverter.invoke()` internally and appends the resulting `Message` to state. Use this option when the response contains tool calls or structured content blocks that you want normalized for free.
+
+---
+
+### Requesting framework services via InjectQ
+
+For anything beyond `state` and `config`, checkpointer, store, publisher, context manager, background task manager, use `Inject[T]` as the parameter default. The DI container resolves the dependency automatically at call time.
+
+```python
+from injectq import Inject
+from tenxgraph.storage.checkpointer import BaseCheckpointer
+from tenxgraph.storage.store import BaseStore
+from tenxgraph.runtime.publisher import BasePublisher
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils.injection import fresh
+
+async def persist_result(
+    state: AgentState,
+    config: dict,
+    checkpointer: BaseCheckpointer = Inject[BaseCheckpointer],
+    store: BaseStore = Inject[BaseStore],
+    publisher: BasePublisher = Inject[BasePublisher],
+) -> list:
+    # Resolve each Inject default on every call. An unbound service becomes None.
+    store = fresh(store)
+    if store is not None:
+        await store.astore(
+            config,
+            content=f"Thread {config['thread_id']} has {len(state.context)} messages.",
+            category="results",
+        )
+    return []
+```
+
+#### Injectable framework services
+
+Services are injected by type through the `Inject[T]` default, not by parameter name. The graph binds these types:
+
+| Type | Notes |
+|---|---|
+| `BaseCheckpointer` | Bound at `compile()`; `InMemoryCheckpointer` when you pass none. |
+| `BaseStore` | `None` unless you pass `store=` to `compile()`. |
+| `BasePublisher` | `None` unless you pass `publisher=` to `StateGraph`. |
+| `BaseContextManager` | `None` unless you pass `context_manager=` to `StateGraph`. |
+| `BackgroundTaskManager` | Always bound. |
+| `BaseIDGenerator` | The graph's ID generator. |
+| `CallbackManager` | Bound at `compile()`. |
+| `BaseMediaStore` | Only when you pass `media_store=` to `compile()`. |
+
+A service that was not configured resolves to `None`, so guard for it. Wrap each injected parameter in `fresh()` (from `tenxgraph.utils.injection`) so it is resolved from the active container on every call. Without it, an `Inject[...]` default keeps the first object it resolved for the life of the process.
+
+For your own services, bind them first:
+
+```python
+from injectq import InjectQ, Inject
+from tenxgraph.utils.injection import fresh
+
+class Analytics:
+    def record(self, event: str, meta: dict) -> None:
+        print(f"[analytics] {event}", meta)
+
+InjectQ.get_instance().bind_instance(Analytics, Analytics())
+
+def track(state: AgentState, config: dict, analytics: Analytics = Inject[Analytics]) -> list:
+    analytics = fresh(analytics)
+    analytics.record("node_visited", {"thread": config["thread_id"]})
+    return []
+```
+
+Bind before `compile()`: compile builds every resolver and fails on a binding it cannot resolve. See [Use dependency injection](/docs/build/dependency-injection#how-to).
+
+---
+
+### Async nodes
+
+Async functions work identically. The runtime awaits them automatically. Plain `def` nodes run in a worker thread, so they do not block the event loop.
+
+```python
+from injectq import Inject
+from tenxgraph.core.state import AgentState
+from tenxgraph.storage.store import BaseStore
+from tenxgraph.utils.injection import fresh
+
+
+class ProfileState(AgentState):
+    profile: str = ""
+
+
+async def fetch_context(
+    state: ProfileState,
+    config: dict,
+    store: BaseStore = Inject[BaseStore],
+) -> ProfileState:
+    store = fresh(store)
+    if store is None:
+        return state
+    hits = await store.asearch(config, query="user profile", category="profile", limit=1)
+    if hits:
+        state.profile = hits[0].content
+    return state
+```
+
+---
+
+### Dynamic routing with Command
+
+Return `Command` when a node must both update state and choose the next node at runtime. `update` accepts a `str`, `Message`, list of messages, `AgentState` or a `dict` of field updates; `goto` is a node name or `END`:
+
+```python
+from tenxgraph.utils import Command, END
+
+def router(state: AgentState, config: dict) -> Command:
+    last = state.context[-1].text() if state.context else ""
+
+    if "urgent" in last.lower():
+        return Command(update="Escalating to a human.", goto="ESCALATE")
+
+    return Command(goto=END)
+```
+
+`Command(state=new_state)` replaces the whole state.
+
+Use `Command` for exceptional branching. For normal routing, prefer `add_conditional_edges`, it is easier to visualize and test.
+
+---
+
+### Complete example
+
+Install `pip install "10xgraph[openai]"` and set `OPENAI_API_KEY`. Without a store passed to `compile()`, the profile lookup is skipped.
+
+```python
+import asyncio
+from injectq import Inject
+from tenxgraph.core.graph import StateGraph, Agent
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.storage.store import BaseStore
+from tenxgraph.utils import END
+from tenxgraph.utils.injection import fresh
+
+class ProfileState(AgentState):
+    profile: str = ""
+
+
+# --- Custom node: runs before the agent, enriches state ---
+async def load_user_profile(
+    state: ProfileState,
+    config: dict,
+    store: BaseStore = Inject[BaseStore],
+) -> ProfileState:
+    store = fresh(store)
+    if store is None:
+        return state
+    hits = await store.asearch(config, query="user profile", category="profile", limit=1)
+    if hits:
+        state.profile = hits[0].content
+    return state
+
+
+# --- Custom node: runs after the agent, logs the result ---
+def log_response(state: ProfileState, config: dict) -> list:
+    last = state.context[-1] if state.context else None
+    if last:
+        print(f"[{config.get('thread_id')}] assistant: {last.text()}")
+    return []
+
+
+# --- Standard agent node ---
+agent = Agent(
+    model="gpt-4o",
+    system_prompt=[{"role": "system", "content": "You are a helpful assistant."}],
+)
+
+graph = StateGraph(ProfileState)
+graph.add_node("LOAD", load_user_profile)
+graph.add_node("MAIN", agent)
+graph.add_node("LOG", log_response)
+
+graph.set_entry_point("LOAD")
+graph.add_edge("LOAD", "MAIN")
+graph.add_edge("MAIN", "LOG")
+graph.add_edge("LOG", END)
+
+app = graph.compile()
+
+result = app.invoke(
+    {"messages": [Message.text_message("Hello!")]},
+    config={"thread_id": "demo", "user_id": "user-42"},
+)
+print(result["messages"][-1].text())
+```
+
+### Run it in production
+
+Nodes run inside the per-run limits (`recursion_limit`, `node_timeout`, `tool_timeout`), so a stuck node ends with a timeout error. See [Errors and limits](/docs/build/errors-and-limits) and [Production readiness](/docs/serve/platform).
+
+### Next steps
+
+- [Choosing a building block](/docs/build#choose-a-building-block) - when to use custom nodes, Agents, and prebuilt agents.
+- [Build a graph](#build-a-graph) - wire custom nodes into a full workflow.
+- [Configure Agent](/docs/build/agents) - Agent constructor options and customization.
+- [Routing and Command](/docs/build/routing-and-callbacks) - control flow with conditionals and Command returns.
+
+<a id="visualize-a-graph"></a>
+
+## Inspect and draw a compiled graph
+
+Call `generate_graph()` on a compiled graph, or `GET /v1/graph` on the server, to get its nodes and edges as JSON, then render them as a diagram.
+
+### Inspect the graph locally
+
+Once your graph is compiled, call `generate_graph()` to retrieve its structure as a JSON-compatible dictionary.
+
+Install the provider extra used by the sample: `pip install "10xgraph[google-genai]"`.
+
+```python
+from tenxgraph import StateGraph, Agent, END
+from tenxgraph.core.state import AgentState
+
+# Build a simple graph
+graph = StateGraph(AgentState)
+
+agent = Agent(model="gemini-2.5-flash", provider="google")
+graph.add_node("agent", agent)
+
+def route_to_end(state):
+    return "end"
+
+graph.add_conditional_edges("agent", route_to_end, {"end": END})
+graph.set_entry_point("agent")
+
+# Compile the graph
+compiled = graph.compile()
+
+# Inspect the structure
+graph_data = compiled.generate_graph()
+
+print(graph_data)
+```
+
+The returned dictionary contains three sections:
+
+**`nodes`**: A list of every node in the graph. Each node has an `id` (a random UUID generated on each call) and `name` (the node's label). The name matches what you passed to `add_node()`. The list always includes the built-in `__start__` and `__end__` nodes.
+
+**`edges`**: A list of connections between nodes. Each edge has an `id`, a `source` node name, and a `target` node name. Edges include explicit edges (from `add_edge()`), the `__start__` edge created by `set_entry_point()`, and conditional edges (from `add_conditional_edges()`), which appear as one edge per `path_map` entry. Edges carry no label, so the router condition itself is not visible.
+
+**`info`**: Metadata about the graph, including:
+- `node_count` and `edge_count`: totals
+- `checkpointer` and `checkpointer_type`: persistence configuration
+- `publisher` and `store`: whether each is configured
+- `state_type` and `state_fields`: the state shape
+- `models`: per Agent node with a `model_registry`, its `default` entry, the `names` a run may pick and the `config_key` that carries the name. Names only, no keys or URLs. See [Model registry](/docs/reference/python/agent#model-registry)
+- `interrupt_before` and `interrupt_after`: human-in-the-loop settings
+- `context_type`, `id_generator` and `id_type`: runtime configuration
+
+Example output:
+
+```json
+{
+  "nodes": [
+    {"id": "3f0c...", "name": "__start__"},
+    {"id": "9a41...", "name": "__end__"},
+    {"id": "c7d2...", "name": "agent"}
+  ],
+  "edges": [
+    {"id": "51be...", "source": "__start__", "target": "agent"},
+    {"id": "e08f...", "source": "agent", "target": "__end__"}
+  ],
+  "info": {
+    "node_count": 3,
+    "edge_count": 2,
+    "checkpointer": true,
+    "checkpointer_type": "InMemoryCheckpointer",
+    "state_type": "AgentState",
+    "state_fields": ["context", "context_summary", "execution_meta"]
+  }
+}
+```
+
+### Retrieve the graph from the API server
+
+If you are running 10xGraph as a FastAPI server, you can fetch the compiled graph structure over HTTP without needing direct access to the Python code.
+
+```bash
+curl http://localhost:8000/v1/graph \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+The response wraps the same structure as `generate_graph()` in a `data` envelope, plus an additional `is_realtime` field in `info` that indicates whether the agent is a realtime/live agent (driven over `/v1/graph/live`). The `Authorization` header is only needed when auth is configured.
+
+### Render the graph as a diagram
+
+The nodes and edges are plain JSON, so any visualization library can render them.
+
+#### Convert to Mermaid
+
+Mermaid is a plain-text diagram syntax supported by GitHub, Confluence, and Notion. You can programmatically convert your 10xGraph output to Mermaid:
+
+```python
+def graph_to_mermaid(graph_data):
+    """Convert generate_graph() output to Mermaid diagram syntax."""
+    lines = ["graph TD"]
+    
+    for edge in graph_data["edges"]:
+        source = edge["source"]
+        target = edge["target"]
+        # Escape special characters in node names
+        source = source.replace("-", "_")
+        target = target.replace("-", "_")
+        lines.append(f'  {source} --> {target}')
+    
+    return "\n".join(lines)
+
+# Usage
+mermaid_code = graph_to_mermaid(graph_data)
+print(mermaid_code)
+# Output (shape):
+# graph TD
+#   __start__ --> agent
+#   agent --> __end__
+```
+
+Paste the output into a Markdown file or Mermaid editor to visualize it:
+
+```mermaid
+graph TD
+  __start__ --> agent
+  agent --> __end__
+```
+
+`generate_graph()` does not include edge labels, so conditional routes render as plain arrows.
+
+### Run it in production
+
+The server exposes the graph structure through a read-only endpoint that needs the `graph:read` permission, so you can limit who sees your node names and edges. See [Server auth](/docs/serve/security/auth) and [Configure the server](/docs/serve/run#configure).
+
+### Next steps
+
+- Learn more about [graph structure and state](/docs/build/graphs) to understand the nodes and edges you are visualizing.
+- Configure [routing and conditional edges](/docs/build/graphs#build-a-graph) in your graph.
+- Set up [human-in-the-loop interrupts](/docs/build/human-approval#add-approval) to pause execution at specific nodes.
+
+<a id="example"></a>
+
+## Example: ticket routing and a hand-built ReAct loop
+
+This example shows the `StateGraph` engine on its own. The first script routes support tickets with plain functions and a custom state, so it runs with no API key. The second wires the ReAct loop by hand with `Agent` and `ToolNode`, using Google `gemini-2.5-flash`. Read it to see what `ReactAgent` does for you.
+
+### What you will build
+
+Two small graphs. The first routes support tickets with plain functions and a custom state, and runs without any key. The second wires the ReAct loop (model, tools, back to the model) by hand with `Agent` and `ToolNode`, which is what `ReactAgent` does for you.
+
+### Key concepts
+
+- `StateGraph`: collects nodes and edges, then `compile()` produces a `CompiledGraph`.
+- `AgentState` subclass: adds your own fields to `context`; the extra fields are saved with the state.
+- `add_conditional_edges(node, fn, path_map)`: `fn(state)` returns a key, `path_map` maps it to a node.
+- `Command(update=..., goto=...)`: a node updates state and picks the next node itself.
+- `START` / `END`: graph entry and exit markers. `add_edge(START, "X")` sets the entry point.
+- `ResponseGranularity`: `LOW` returns messages, `FULL` also returns the final state.
+- `Agent` and `ToolNode`: the LLM node and the tool executor used in `react_by_hand.py`.
+
+### Run it
+
+```bash
+git clone https://github.com/10xGraph/10xGraph.git
+cd 10xGraph/agentflow
+pip install 10xgraph                                 # state_graph_no_llm.py
+pip install "10xgraph[google-genai]" python-dotenv   # react_by_hand.py
+export GEMINI_API_KEY=...                            # react_by_hand.py only
+
+python examples/graph_basics/state_graph_no_llm.py
+python examples/graph_basics/react_by_hand.py
+```
+
+### How the code works
+
+#### state_graph_no_llm.py
+
+The state adds three fields on top of `AgentState`. They are saved and returned like `context`.
+
+```python
+class TicketState(AgentState):
+    """AgentState plus your own fields. They are saved and returned like `context`."""
+
+    intent: str = ""
+    amount: float = 0.0
+    visited: list[str] = Field(default_factory=list)
+```
+
+Nodes receive the current state by parameter name. `intake` sets `intent`, and a condition function turns that into a routing key:
+
+```python
+def route_by_intent(state: TicketState) -> str:
+    # A condition function returns a key; the path_map turns it into a node name.
+    return state.intent
+```
+
+Wiring the graph:
+
+```python
+graph = StateGraph[TicketState](TicketState())
+graph.add_node("INTAKE", intake)
+...
+graph.add_edge(START, "INTAKE")  # also sets the entry point
+graph.add_conditional_edges(
+    "INTAKE",
+    route_by_intent,
+    {"faq": "FAQ", "refund": "REFUND", "other": "FALLBACK"},
+)
+```
+
+`StateGraph[TicketState](TicketState())` tells the graph which state class to use and gives it a starting instance. The `path_map` maps each key the condition can return to a node name.
+
+`REFUND` has no outgoing edge. It returns a `Command`, so the node itself chooses between review and the end:
+
+```python
+if state.amount > 100:
+    state.context.append(Message.text_message("Large refund, sending to review.", "assistant"))
+    return Command(update=state, goto="review")
+state.context.append(Message.text_message("Refund approved automatically.", "assistant"))
+return Command(update=state, goto=END)
+```
+
+A node can also return a `Message`, which is appended to `state.context`, as `faq` and `fallback` do. The `add_messages` reducer on `context` drops duplicates by message id; custom fields are replaced by assignment.
+
+The script runs each ticket twice. The first run uses the default `LOW` granularity and prints messages. The second uses `ResponseGranularity.FULL` so it can read the custom fields:
+
+```python
+full = await app.ainvoke(
+    inp, {"thread_id": f"ticket-full-{i}"}, response_granularity=ResponseGranularity.FULL
+)
+state = full["state"]
+print(f"  path={state.visited} intent={state.intent} amount={state.amount}")
+```
+
+#### react_by_hand.py
+
+`Agent` is the LLM node. `tool_node="TOOL"` refers to the graph node registered below it, and is resolved at `compile()`:
+
+```python
+main_agent = Agent(
+    model="gemini-2.5-flash",
+    system_prompt=[{"role": "system", "content": "You are a concise weather assistant."}],
+    tool_node="TOOL",
+)
+```
+
+The routing function decides whether to run tools or stop:
+
+```python
+def route(state: AgentState) -> str:
+    """Go to TOOL when the last assistant message asked for tools, otherwise stop."""
+    last = state.context[-1] if state.context else None
+    if last is not None and last.role == "assistant" and last.tools_calls:
+        return "TOOL"
+    return END
+```
+
+And the graph closes the loop:
+
+```python
+graph = StateGraph()
+graph.add_node("MAIN", main_agent)
+graph.add_node("TOOL", tool_node)
+
+graph.set_entry_point("MAIN")
+graph.add_conditional_edges("MAIN", route, {"TOOL": "TOOL", END: END})
+# The loop: tool results go back to the model, which either calls more tools or answers.
+graph.add_edge("TOOL", "MAIN")
+```
+
+The edge from `TOOL` back to `MAIN` is the loop. The run uses `"recursion_limit": 10` in its config as a safety cap on how many steps the loop may take. `ReactAgent(model=..., tools=[...])` builds this same graph.
+
+#### Using a different model
+
+Change `model="gemini-2.5-flash"` to another string, for example `"gpt-5-mini"` with `10xgraph[openai]` and `OPENAI_API_KEY`, or `"claude-sonnet-5-5"` with `10xgraph[anthropic]`.
+
+### Full code
+
+<Tabs>
+<TabItem label="state_graph_no_llm.py">
+
+```python
+"""A StateGraph with no LLM: custom state, plain function nodes, routing and Command.
+
+Shows the engine on its own, so it runs without any API key.
+
+Run: python examples/graph_basics/state_graph_no_llm.py
+"""
+
+import asyncio
+
+from pydantic import Field
+
+from tenxgraph.core.graph import StateGraph
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils import Command
+from tenxgraph.utils.constants import END, START, ResponseGranularity
+
+
+class TicketState(AgentState):
+    """AgentState plus your own fields. They are saved and returned like `context`."""
+
+    intent: str = ""
+    amount: float = 0.0
+    visited: list[str] = Field(default_factory=list)
+
+
+def intake(state: TicketState) -> TicketState:
+    # Nodes receive the current state by parameter name. Mutate it and return it.
+    text = state.context[-1].text().lower()
+    state.visited = [*state.visited, "intake"]
+    if "refund" in text:
+        state.intent = "refund"
+        state.amount = 250.0 if "large" in text else 40.0
+    elif "?" in text:
+        state.intent = "faq"
+    else:
+        state.intent = "other"
+    return state
+
+
+def route_by_intent(state: TicketState) -> str:
+    # A condition function returns a key; the path_map turns it into a node name.
+    return state.intent
+
+
+def faq(state: TicketState) -> Message:
+    # Returning a Message appends it to state.context (the `add_messages` reducer on
+    # AgentState.context drops duplicates by message_id).
+    state.visited = [*state.visited, "faq"]
+    return Message.text_message("See the help center for that one.", role="assistant")
+
+
+def refund(state: TicketState) -> Command:
+    # Command couples a state update with an explicit next node, so the node itself
+    # decides where to go instead of a separate conditional edge.
+    state.visited = [*state.visited, "refund"]
+    if state.amount > 100:
+        state.context.append(Message.text_message("Large refund, sending to review.", "assistant"))
+        return Command(update=state, goto="review")
+    state.context.append(Message.text_message("Refund approved automatically.", "assistant"))
+    return Command(update=state, goto=END)
+
+
+def review(state: TicketState) -> TicketState:
+    state.visited = [*state.visited, "review"]
+    state.context.append(Message.text_message("A person will review it today.", "assistant"))
+    return state
+
+
+def fallback(state: TicketState) -> Message:
+    state.visited = [*state.visited, "fallback"]
+    return Message.text_message("Thanks, we will get back to you.", role="assistant")
+
+
+graph = StateGraph[TicketState](TicketState())
+graph.add_node("INTAKE", intake)
+graph.add_node("FAQ", faq)
+graph.add_node("REFUND", refund)
+graph.add_node("review", review)
+graph.add_node("FALLBACK", fallback)
+
+graph.add_edge(START, "INTAKE")  # also sets the entry point
+graph.add_conditional_edges(
+    "INTAKE",
+    route_by_intent,
+    {"faq": "FAQ", "refund": "REFUND", "other": "FALLBACK"},
+)
+graph.add_edge("FAQ", END)
+graph.add_edge("FALLBACK", END)
+graph.add_edge("review", END)
+# REFUND has no outgoing edge: its Command(goto=...) picks "review" or END at runtime.
+
+app = graph.compile()
+
+
+async def main() -> None:
+    for i, text in enumerate(
+        ["How do I reset my password?", "Refund please", "Large refund please"]
+    ):
+        config = {"thread_id": f"ticket-{i}"}
+        inp = {"messages": [Message.text_message(text)]}
+
+        # LOW (default) returns messages only.
+        low = await app.ainvoke(inp, config)
+        print(f"\nuser: {text}")
+        for msg in low["messages"]:
+            print(f"  {msg.role}: {msg.text()}")
+
+        # FULL also returns the final state, including the custom fields.
+        full = await app.ainvoke(
+            inp, {"thread_id": f"ticket-full-{i}"}, response_granularity=ResponseGranularity.FULL
+        )
+        state = full["state"]
+        print(f"  path={state.visited} intent={state.intent} amount={state.amount}")
+
+    await app.aclose()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+</TabItem>
+<TabItem label="react_by_hand.py">
+
+```python
+"""The ReAct loop wired by hand with Agent + ToolNode + a conditional edge.
+
+ReactAgent builds exactly this graph for you. Read this file to see what is inside,
+or copy it when you need a different shape (extra nodes, custom routing).
+
+Run: python examples/graph_basics/react_by_hand.py   (needs GEMINI_API_KEY)
+"""
+
+import asyncio
+
+from dotenv import load_dotenv
+
+from tenxgraph.core.graph import Agent, StateGraph, ToolNode
+from tenxgraph.core.state import AgentState, Message
+from tenxgraph.utils.constants import END
+
+
+load_dotenv()
+
+
+def get_weather(location: str) -> str:
+    """Get the current weather for a city."""
+    return f"The weather in {location} is sunny, 24 C."
+
+
+tool_node = ToolNode([get_weather])
+
+# Agent is the LLM node. tool_node="TOOL" refers to the graph node registered below,
+# resolved at compile(); passing the ToolNode object itself also works.
+main_agent = Agent(
+    model="gemini-2.5-flash",
+    system_prompt=[{"role": "system", "content": "You are a concise weather assistant."}],
+    tool_node="TOOL",
+)
+
+
+def route(state: AgentState) -> str:
+    """Go to TOOL when the last assistant message asked for tools, otherwise stop."""
+    last = state.context[-1] if state.context else None
+    if last is not None and last.role == "assistant" and last.tools_calls:
+        return "TOOL"
+    return END
+
+
+graph = StateGraph()
+graph.add_node("MAIN", main_agent)
+graph.add_node("TOOL", tool_node)
+
+graph.set_entry_point("MAIN")
+graph.add_conditional_edges("MAIN", route, {"TOOL": "TOOL", END: END})
+# The loop: tool results go back to the model, which either calls more tools or answers.
+graph.add_edge("TOOL", "MAIN")
+
+app = graph.compile()
+
+
+async def main() -> None:
+    async with app:
+        result = await app.ainvoke(
+            {"messages": [Message.text_message("What is the weather in Berlin?")]},
+            config={"thread_id": "by-hand-1", "recursion_limit": 10},
+        )
+        for message in result["messages"]:
+            print(f"{message.role}:", message.text() or message.tools_calls)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+</TabItem>
+</Tabs>
+
+Source on GitHub: [examples/graph_basics](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/graph_basics)
+
+### Expected output
+
+Illustrative output of `state_graph_no_llm.py`:
+
+```text
+user: Large refund please
+  user: Large refund please
+  assistant: Large refund, sending to review.
+  assistant: A person will review it today.
+  path=['intake', 'refund', 'review'] intent=refund amount=250.0
+```
+
+### Next steps
+
+- [Quickstart](/docs/get-started/first-agent#example): the same loop with `ReactAgent`.
+- [Streaming](/docs/build/streaming#example): stream a graph run chunk by chunk.
+- [Tools](/docs/build/tools#example): the tool features available to `ToolNode`.
+
+## Related pages
+
+<CardGrid>
+
+<LinkCard title="Quickstart" href="/docs/get-started/first-agent" description="Scaffold a ReactAgent project, serve it over HTTP, add JWT auth and call it from TypeScript." eyebrow="Get started" />
+<LinkCard title="Build a graph" href="#build-a-graph" description="Step-by-step graph building and routing." eyebrow="Guide" />
+<LinkCard title="How PgCheckpointer works" href="/docs/serve/data/checkpointing#hot-and-cold-state" description="How checkpointers persist threads." eyebrow="Concept" />
+<LinkCard title="Replay-safe tools" href="/docs/build/replay-safe-tools" description="Resume a crashed run without repeating tools." eyebrow="Concept" />
+
+</CardGrid>

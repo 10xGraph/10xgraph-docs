@@ -2,8 +2,8 @@
 title: Call from your app
 seoTitle: "Call your agent server from a TypeScript app"
 description: "Call your running 10xGraph agent server from a TypeScript app with 10xgraph-client: invoke, stream, keep a thread_id and send an auth token."
+section: "Start"
 group: "Tutorial"
-section: "Get started"
 order: 90
 label: Call from your app
 updated: "2026-11-25"
@@ -56,7 +56,7 @@ export const client = new TenxGraphClient({
 });
 ```
 
-Only `baseUrl` is required. Token, headers, timeout and the other options are in [Create the client](/docs/client/create-client).
+Only `baseUrl` is required. Token, headers, timeout and the other options are in [Create the client](/docs/client#create-the-client).
 
 ## Invoke the agent and read the full reply
 
@@ -100,7 +100,7 @@ What the call does:
 3. The server loads the thread from the checkpointer, runs the graph (including any server-side tools) and returns the messages.
 4. `result.messages` holds the messages from the run. `result.thread_id` holds the thread id, `result.run_id` the run id, and `result.meta.is_new_thread` says whether the thread is new.
 
-If the graph asks the client to run a tool in your app (a remote tool), `invoke()` runs it and calls the server again until the run finishes. Remote tools are covered in [Remote tools](/docs/client/remote-tools).
+If the graph asks the client to run a tool in your app (a remote tool), `invoke()` runs it and calls the server again until the run finishes. Remote tools are covered in [Remote tools](/docs/client/tools-and-approval).
 
 ## Keep a conversation on one thread
 
@@ -125,7 +125,7 @@ async function main() {
 main().catch(console.error);
 ```
 
-The second answer mentions Alex because the server, not your app, holds the history. You send only the new message each time. Leaving `thread_id` out starts a fresh conversation. Reading and editing stored threads is covered in [Manage threads](/docs/client/manage-threads).
+The second answer mentions Alex because the server, not your app, holds the history. You send only the new message each time. Leaving `thread_id` out starts a fresh conversation. Reading and editing stored threads is covered in [Manage threads](/docs/client/threads-and-memory).
 
 ## Stream the reply as it is generated
 
@@ -157,7 +157,7 @@ The default `response_granularity` for `stream()` is `"low"`, which keeps chunks
 
 Use `stream()` for chat interfaces where the user should see text appear. Use `invoke()` for scripts and background jobs that need the finished answer.
 
-Each chunk has an `event` field: `message`, `updates`, `state` or `error`. Most apps only need `message`; the others are in [Stream responses](/docs/client/stream-responses).
+Each chunk has an `event` field: `message`, `updates`, `state` or `error`. Most apps only need `message`; the others are in [Stream responses](/docs/client/invoke-and-stream#stream).
 
 ## Send an auth token
 
@@ -184,20 +184,20 @@ const client = new TenxGraphClient({
 });
 ```
 
-To change the token later, call `client.setAuthToken(token)`, or pass a function as `authToken` so each request reads a fresh token. Never put a token in code that ships to a browser; proxy the call through your own backend instead, as shown in [Next.js and React](/docs/client/nextjs-and-react). How the server issues and checks tokens is covered in [Authentication](/docs/server/auth).
+To change the token later, call `client.setAuthToken(token)`, or pass a function as `authToken` so each request reads a fresh token. Never put a token in code that ships to a browser; proxy the call through your own backend instead, as shown in [Next.js and React](/docs/client/frameworks). How the server issues and checks tokens is covered in [Authentication](/docs/serve/security/auth).
 
 ## Common errors
 
 - **`fetch failed` or connection refused:** the server is not running or `baseUrl` is wrong. Check `10xgraph dev` is up on the same host and port.
 - **HTTP 401 or 403:** the server requires auth. Pass `authToken` as shown above.
-- **CORS error in a browser:** the server must allow your page's origin through the `ORIGINS` environment variable. See the [production checklist](/docs/server/production-checklist).
+- **CORS error in a browser:** the server must allow your page's origin through the `ORIGINS` environment variable. See the [production checklist](/docs/serve/deploy/production-checklist).
 - **`Request timeout after 300000ms`:** the run took longer than `timeout`. Raise `timeout` or use `stream()`.
 
-More fixes are in [Client troubleshooting](/docs/troubleshooting/client).
+More fixes are in [Client troubleshooting](/docs/troubleshooting#client).
 
 ## Next steps
 
 - [Client API reference](/docs/reference/client/client): every method and type.
-- [Manage threads](/docs/client/manage-threads): read and edit conversation history from your app.
-- [Next.js and React](/docs/client/nextjs-and-react): build a UI that streams a reply.
-- [Production checklist](/docs/server/production-checklist): harden the server before you deploy.
+- [Manage threads](/docs/client/threads-and-memory): read and edit conversation history from your app.
+- [Next.js and React](/docs/client/frameworks): build a UI that streams a reply.
+- [Production checklist](/docs/serve/deploy/production-checklist): harden the server before you deploy.

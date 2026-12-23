@@ -2,8 +2,8 @@
 title: Add Memory with Threads
 seoTitle: "Add memory with checkpointers and thread IDs"
 description: "Give your agent conversation memory with thread IDs and checkpointers, persist state across calls, and tell thread memory apart from long-term memory."
+section: "Start"
 group: "Tutorial"
-section: "Get started"
 order: 70
 label: Add Memory
 updated: "2026-11-25"
@@ -117,7 +117,7 @@ All three checkpointers plug into `graph.compile(checkpointer=...)` the same way
 | `SqliteCheckpointer` | One SQLite file | Survives restarts | Single-user or embedded agents, desktop apps, CLI tools | `pip install "10xgraph[sqlite_checkpoint]"` |
 | `PgCheckpointer` | Postgres and Redis | Durable, shared | Multi-user servers, production | `pip install "10xgraph[pg_checkpoint]"` |
 
-Setup code for SQLite and Postgres is in the [checkpointing guide](/docs/guides/set-up-checkpointing).
+Setup code for SQLite and Postgres is in the [checkpointing guide](/docs/serve/data/checkpointing#set-up).
 
 ## Thread memory versus long-term store
 
@@ -128,7 +128,7 @@ There are two separate memory layers. Thread memory is the checkpointer: the ful
 | Thread memory (checkpointer) | Messages and state of one conversation | `thread_id` | One thread |
 | Long-term store (for example PgVectorStore or Qdrant) | Facts, preferences, shared knowledge | Semantic search | Across threads and users |
 
-This tutorial builds thread memory. Add a long-term store when the agent must remember something across conversations, such as "remember my preferences in every chat". It is optional and set with `Agent(memory=MemoryConfig(...))`; see [Long-term memory](/docs/concepts/memory-and-store).
+This tutorial builds thread memory. Add a long-term store when the agent must remember something across conversations, such as "remember my preferences in every chat". It is optional and set with `Agent(memory=MemoryConfig(...))`; see [Long-term memory](/docs/build/memory).
 
 ## Next step
 

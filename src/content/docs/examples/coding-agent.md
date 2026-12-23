@@ -1,7 +1,7 @@
 ---
 title: Build a Coding AI Agent in Python
 description: "Build a plan-first coding agent with read, search, test and diff-proposing tools, so every file change is reviewed by a human before it lands."
-section: Examples
+section: "Examples"
 group: "Use cases"
 order: 370
 label: Coding
@@ -338,7 +338,7 @@ def apply_if_approved(proposal_json: str, new_content: str, approved: bool) -> b
     return True
 ```
 
-The tool result carries the diff but not the full file, so keep the `content` argument of the original `write_file` call (available in the assistant message's `tools_calls`) and pass it as `new_content`. For pausing the graph itself while a person decides, see [Add human approval](/docs/guides/add-human-approval) and [Interrupts](/docs/concepts/interrupts).
+The tool result carries the diff but not the full file, so keep the `content` argument of the original `write_file` call (available in the assistant message's `tools_calls`) and pass it as `new_content`. For pausing the graph itself while a person decides, see [Add human approval](/docs/build/human-approval#add-approval) and [Interrupts](/docs/build/human-approval).
 
 ## Harden it for production
 
@@ -348,7 +348,7 @@ Treat this example as a starting point. A coding agent runs code and reads files
 - **Limit resources.** Cap CPU, memory and wall time per test run. The example sets a 120 second timeout, but a container limit is the real guard.
 - **Restrict the network.** Disable outbound access unless the task needs it. A prompt injected through a code comment can try to send code elsewhere.
 - **Review by risk.** Humans should approve changes to authentication, payments and permissions. For small, non-sensitive diffs you can add an automated reviewer, but keep a person in the loop for the rest.
-- **Manage context.** Keep the read and search caps, summarize older turns, or work one file at a time on large repositories. See [Agents and tools](/docs/concepts/agents-and-tools).
+- **Manage context.** Keep the read and search caps, summarize older turns, or work one file at a time on large repositories. See [Agents and tools](/docs/build/agents#agents-and-tools).
 - **Bound the loop.** Keep a `recursion_limit` in the config so a confused agent stops instead of looping.
 
 ## When not to use this pattern
@@ -369,4 +369,4 @@ The same graph shape fits other jobs; change the prompts and the tool set.
 - **Migration agent.** Apply a mechanical refactor across many files, with a batch review of the diffs.
 - **Documentation agent.** Read code and propose docstring or markdown changes.
 
-To make the tools richer, see [Use the tool decorator](/docs/guides/use-tool-decorator). To stream progress to a UI while it works, see [Stream a graph](/docs/guides/stream-graph). For typed final results, see [Structured output](/docs/guides/structured-output).
+To make the tools richer, see [Use the tool decorator](/docs/build/tools). To stream progress to a UI while it works, see [Stream a graph](/docs/build/streaming#stream-a-graph). For typed final results, see [Structured output](/docs/build/agents#structured-output).

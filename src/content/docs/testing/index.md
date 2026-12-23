@@ -2,7 +2,7 @@
 title: Testing and evaluation
 seoTitle: "Test and evaluate 10xGraph agents"
 description: "Build confidence in agent behavior: unit test graph logic with TestAgent and mocks, then evaluate response quality and tool use with criteria and LLM-as-judge."
-section: "Testing and evaluation"
+section: "Test & evaluate"
 order: 10
 label: Overview
 updated: "2026-10-27"
@@ -23,13 +23,13 @@ This section is for teams that want confidence their agents work correctly, and 
 
 Begin with [unit tests](/docs/testing/unit-tests): they show you `TestAgent`, `QuickTest`, and `MockToolRegistry`, which let you assert the right tool was called with the right arguments without any LLM. Write these first. They are fast (milliseconds per case), cost nothing, and catch most routing mistakes.
 
-Then move to [evaluation](/docs/testing/evaluation) for scored runs against real or staged models. [Eval sets](/docs/testing/eval-sets) define the test cases and expected tool sequences. [Criteria](/docs/testing/criteria) describes what can be scored (tool accuracy, response quality, hallucination, safety, and more). [Presets](/docs/testing/presets) give ready-made criterion configurations to speed up setup. [Reports](/docs/testing/reports) explains the HTML, JSON, and JUnit output formats.
+Then move to [evaluation](/docs/testing/evaluation) for scored runs against real or staged models. [Eval sets](/docs/testing/eval-sets) define the test cases and expected tool sequences. [Criteria](/docs/testing/criteria) describes what can be scored (tool accuracy, response quality, hallucination, safety, and more). [Presets](/docs/testing/evaluation#presets) give ready-made criterion configurations to speed up setup. [Reports](/docs/testing/run-evals#reports) explains the HTML, JSON, and JUnit output formats.
 
-For conversational agents, [user simulation](/docs/testing/user-simulation) lets a model play the user and drives realistic multi-turn interactions. Integration with pytest is in [evals in pytest](/docs/testing/evals-in-pytest), which runs evals as part of your test suite via helpers like `eval_test` and `run_eval`.
+For conversational agents, [user simulation](/docs/testing/user-simulation) lets a model play the user and drives realistic multi-turn interactions. Integration with pytest is in [evals in pytest](/docs/testing/run-evals#in-pytest), which runs evals as part of your test suite via helpers like `eval_test` and `run_eval`.
 
 Before you launch, follow [Test before production](/docs/testing/before-production): it adds `10xgraph audit`, a startup check in production mode, and curl smoke tests for auth (`401`), thread isolation (`404`) and rate limits (`429`).
 
-Wiring both layers into CI pipelines is covered in [run tests](/docs/testing/run-tests) and [run evaluations](/docs/testing/run-evals).
+Wiring both layers into CI pipelines is covered in [run tests](/docs/testing/unit-tests#run-tests) and [run evaluations](/docs/testing/run-evals).
 
 ## Why two layers
 
@@ -58,7 +58,7 @@ Unit tests verify graph structure and tool routing without making any LLM API ca
 - **`MockMCPClient`**: Mock MCP client for testing MCP tool integrations without a real server.
 - **`TestResult`**: Fluent assertion helpers for the final response, tool calls, and message count.
 
-See [unit tests](/docs/testing/unit-tests) for detailed examples and [run tests](/docs/testing/run-tests) for CLI and CI integration.
+See [unit tests](/docs/testing/unit-tests) for detailed examples and [run tests](/docs/testing/unit-tests#run-tests) for CLI and CI integration.
 
 ## Evaluation layer
 
@@ -85,15 +85,15 @@ See [evaluation](/docs/testing/evaluation) for a quick start, [criteria](/docs/t
 If you are new to testing agents, start here:
 
 1. [Unit tests](/docs/testing/unit-tests): write your first test with `TestAgent`
-2. [Run tests](/docs/testing/run-tests): wire unit tests into CI
+2. [Run tests](/docs/testing/unit-tests#run-tests): wire unit tests into CI
 3. [Evaluation](/docs/testing/evaluation): run your agent against real cases
 4. [Eval sets](/docs/testing/eval-sets): define test cases
 5. [Criteria](/docs/testing/criteria): understand scoring
 6. [Run evaluations](/docs/testing/run-evals): automate evaluations in CI
 7. [Test before production](/docs/testing/before-production): gates and smoke tests before launch
 
-Then explore deeper topics like [presets](/docs/testing/presets), [user simulation](/docs/testing/user-simulation), and [evals in pytest](/docs/testing/evals-in-pytest) as your needs grow.
+Then explore deeper topics like [presets](/docs/testing/evaluation#presets), [user simulation](/docs/testing/user-simulation), and [evals in pytest](/docs/testing/run-evals#in-pytest) as your needs grow.
 
 ## Related concepts
 
-Pair testing with [Replay-safe tools](/docs/concepts/replay-safe-tools): mock registries are a good way to verify that tools with side effects (like refunds or database deletes) are called only when intended and not replayed unexpectedly. See also [Stream a graph](/docs/guides/stream-graph) for capturing execution in depth.
+Pair testing with [Replay-safe tools](/docs/build/replay-safe-tools): mock registries are a good way to verify that tools with side effects (like refunds or database deletes) are called only when intended and not replayed unexpectedly. See also [Stream a graph](/docs/build/streaming#stream-a-graph) for capturing execution in depth.

@@ -28,7 +28,7 @@ If you know 10xGraph as a multi-agent framework, that still works: agents are th
 
 A request first reaches the server that `10xgraph-api` generates from your graph. You point `10xgraph.json` at your compiled graph; you do not write routes. The server exposes REST, SSE streaming and WebSocket routes, plus liveness (`/ping`) and readiness (`/health/ready`) probes. Run it locally with `10xgraph dev`, which also opens the playground.
 
-**You write:** the graph and its tools. **Runs for you:** routing, streaming, input limits, run timeouts and production-mode startup checks. See [the server docs](/docs/server).
+**You write:** the graph and its tools. **Runs for you:** routing, streaming, input limits, run timeouts and production-mode startup checks. See [the server docs](/docs/serve).
 
 ## Security and access
 
@@ -36,7 +36,7 @@ With auth configured, every non-public route requires an identity and a permissi
 
 Ownership is enforced in storage, not in a middleware you could forget. Every query filters by the caller's reach, so a thread, message, memory or file outside that reach answers 404, the same as one that does not exist. The server also refuses to boot if a non-public route has no permission guard.
 
-**You write:** the role table and, if you need it, a `BaseAuth` subclass. **Runs for you:** token checks, permission guards, scoped queries and input hardening. See [security and access](/docs/security).
+**You write:** the role table and, if you need it, a `BaseAuth` subclass. **Runs for you:** token checks, permission guards, scoped queries and input hardening. See [security and access](/docs/serve/security).
 
 ## Data and state
 
@@ -44,7 +44,7 @@ Next the run needs state. `PgCheckpointer` stores thread state in Postgres with 
 
 Tenant isolation here is something you declare. You name `tenant_columns` on the checkpointer and the store; they become real indexed columns, filled from the verified identity and never from client input. Names in `tenant_claims` must match, and a mismatch refuses to boot in production. The API's `cache_store` holds run locks, rate-limit counters and token revocation: in memory for one process, or Redis for several. If you have your own backends, you can bring your own `BaseCheckpointer`, `BaseStore` or `BaseCacheStore`.
 
-**You write:** the column names and the choice of backends. **Runs for you:** schema setup, scoped filters and the compare-and-swap writes. See [data and state](/docs/data).
+**You write:** the column names and the choice of backends. **Runs for you:** schema setup, scoped filters and the compare-and-swap writes. See [data and state](/docs/serve/data).
 
 ## Background jobs
 
@@ -52,19 +52,19 @@ Some work should not live inside a request. Write a task with `@broker.task`, im
 
 Jobs run under the same auth. With auth on, the worker rebuilds the caller's identity and checks `tasks:trigger` before the task executes.
 
-**You write:** the tasks. **Runs for you:** the broker wiring, status, cancel, schedules and the identity check. See [background jobs](/docs/jobs).
+**You write:** the tasks. **Runs for you:** the broker wiring, status, cancel, schedules and the identity check. See [background jobs](/docs/serve/jobs).
 
 ## Observability
 
-Tracing goes to Logfire, LangSmith, Phoenix or any OTLP endpoint. Metrics go to Prometheus by scrape or to OTLP by push, for both the API and the worker. Set `LOG_FORMAT=json` and every log line is one JSON object with a request id. The audit log records access, authentication failures and changes as metadata only, never message content, and your log pipeline stores it; see [the audit log](/docs/server/audit-log). Tracing and metrics are opt-in.
+Tracing goes to Logfire, LangSmith, Phoenix or any OTLP endpoint. Metrics go to Prometheus by scrape or to OTLP by push, for both the API and the worker. Set `LOG_FORMAT=json` and every log line is one JSON object with a request id. The audit log records access, authentication failures and changes as metadata only, never message content, and your log pipeline stores it; see [the audit log](/docs/serve/security/audit-log). Tracing and metrics are opt-in.
 
-**You write:** the choice of backends. **Runs for you:** the instrumentation and the event formats. See [observability](/docs/observability).
+**You write:** the choice of backends. **Runs for you:** the instrumentation and the event formats. See [observability](/docs/serve/observability).
 
 ## Deploy
 
 `10xgraph build --docker-compose --k8s` writes a Dockerfile, a `docker-compose.yml` and a Kubernetes manifest. The image is multi-stage and runs as non-root. The cluster and backups stay yours. Built-in secrets management is upcoming; today, inject secrets from your secret manager. TLS and mTLS end at your proxy or mesh.
 
-**You write:** the infrastructure the files run on. **Runs for you:** the generated files and the probes. See [deploy](/docs/deploy).
+**You write:** the infrastructure the files run on. **Runs for you:** the generated files and the probes. See [deploy](/docs/serve/deploy).
 
 ## What the setup looks like
 
@@ -130,7 +130,7 @@ Everything in the JSON file and the checkpointer is infrastructure you declare o
 
 ## Built for teams going through SOC 2 and ISO 27001 audits
 
-If an auditor asks for access control, logging and change evidence, 10xGraph provides the pieces: roles, scoped storage, the audit log and JSON logs. The [control mapping](/docs/production/control-mapping) lists which controls the platform supports and which stay with you. An auditor examines your deployment and your organization, so 10xGraph supports your controls and does not replace them.
+If an auditor asks for access control, logging and change evidence, 10xGraph provides the pieces: roles, scoped storage, the audit log and JSON logs. The [control mapping](/docs/serve/platform/control-mapping) lists which controls the platform supports and which stay with you. An auditor examines your deployment and your organization, so 10xGraph supports your controls and does not replace them.
 
 ## What to know before you adopt it
 
@@ -142,4 +142,4 @@ If an auditor asks for access control, logging and change evidence, 10xGraph pro
 
 ## Where to start
 
-Run through [Get started](/docs/get-started) to have a graph behind the API server in a few minutes. Then read the [Platform overview](/docs/production), which lists what is on by default, what is opt-in and what is not provided.
+Run through [Get started](/docs/get-started) to have a graph behind the API server in a few minutes. Then read the [Platform overview](/docs/serve/platform), which lists what is on by default, what is opt-in and what is not provided.

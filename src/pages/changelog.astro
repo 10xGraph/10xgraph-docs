@@ -1,5 +1,7 @@
 ---
-// Release notes for every published version of the three packages, newest first.
+// Release notes, newest first. The latest LATEST_COUNT releases are shown in full; older ones are
+// listed with their summary and link to their own page (/changelog/<release>), so this page stays
+// short. Each archived entry keeps its old #anchor id, so existing links still land on it.
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PACKAGES, SITE, type PackageKey } from '../lib/site';
@@ -7,9 +9,12 @@ import { absolute, formatDate, getReleases, releaseAnchor } from '../lib/content
 import '../styles/changelog.css';
 
 const releases = await getReleases();
-const rendered = await Promise.all(releases.map(async (r) => ({ r, Content: (await render(r)).Content })));
+const LATEST_COUNT = 5;
+const recent = releases.slice(0, LATEST_COUNT);
+const older = releases.slice(LATEST_COUNT);
+const rendered = await Promise.all(recent.map(async (r) => ({ r, Content: (await render(r)).Content })));
 const latest = (Object.keys(PACKAGES) as PackageKey[]).map((k) => ({ key: k, ...PACKAGES[k], release: releases.find((r) => r.data.package === k) }));
-const description = 'Release notes for 10xGraph: every published version of the Python framework, the API server and CLI, and the TypeScript client, newest first.';
+const description = 'Release notes for 10xGraph: the latest versions of the Python framework, the API server and CLI, and the TypeScript client, with every older release linked.';
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -27,7 +32,7 @@ const jsonLd = [
       <div>
         <p class="cl-kicker">Changelog</p>
         <h1>Release notes</h1>
-        <p class="cl-intro">Every published release of the framework, the API server and CLI, and the TypeScript client. Versions and dates match PyPI and npm. From 1.0 nothing public breaks before 2.0: see the <a href="/docs/project/stability">stability and deprecation policy</a>.</p>
+        <p class="cl-intro">Every published release of the framework, the API server and CLI, and the TypeScript client. Versions and dates match PyPI and npm. From 1.0 nothing public breaks before 2.0: see the <a href="/docs/project#stability-and-deprecation">stability and deprecation policy</a>.</p>
       </div>
       <div class="cl-head-links">
         <a href="/changelog.xml">Releases feed (RSS)</a>
@@ -62,7 +67,7 @@ const jsonLd = [
           <article class="cl-card">
             <header class="cl-card-head">
               <span class={`cl-pkg cl-pkg-${r.data.package}`}>{PACKAGES[r.data.package].label}</span>
-              <h2><a href={`#${releaseAnchor(r)}`}>v{r.data.version}</a></h2>
+              <h2><a href={`/changelog/${releaseAnchor(r)}`}>v{r.data.version}</a></h2>
               {r.data.breaking && <span class="cl-breaking">Breaking changes</span>}
             </header>
             <p class="cl-summary">{r.data.summary}</p>
@@ -71,6 +76,26 @@ const jsonLd = [
         </li>
       ))}
     </ol>
+
+    {older.length > 0 && (
+      <section class="cl-older" aria-labelledby="cl-older-title">
+        <h2 id="cl-older-title">Older releases</h2>
+        <p class="cl-intro">Each older release has its own page with the full notes.</p>
+        <ol class="cl-older-list">
+          {older.map((r) => (
+            <li class="cl-item" id={releaseAnchor(r)} data-pkg={r.data.package}>
+              <a href={`/changelog/${releaseAnchor(r)}`}>
+                <span class={`cl-pkg cl-pkg-${r.data.package}`}>{PACKAGES[r.data.package].label}</span>
+                <strong>v{r.data.version}</strong>
+                <time datetime={r.data.date.toISOString()}>{formatDate(r.data.date)}</time>
+                {r.data.breaking && <span class="cl-breaking">Breaking changes</span>}
+              </a>
+              <p>{r.data.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
   </div>
 </BaseLayout>
 

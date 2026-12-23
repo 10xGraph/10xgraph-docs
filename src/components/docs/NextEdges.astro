@@ -14,19 +14,13 @@ const prev = i > 0 ? docs[i - 1] : undefined;
 const next = i < docs.length - 1 ? docs[i + 1] : undefined;
 
 const INTENT: Record<string, string> = {
-  'Get started': 'to start',
-  Concepts: 'to understand',
-  'Build agents': 'to build',
-  'API server': 'to serve',
-  'TypeScript client': 'to call it',
-  'Testing and evaluation': 'to test',
-  Integrations: 'to connect',
+  Start: 'to start',
+  Build: 'to build',
+  'Serve & operate': 'to serve',
+  Client: 'to call it',
+  'Test & evaluate': 'to test',
   Examples: 'to build along',
   Reference: 'to look up',
-  Troubleshooting: 'to fix',
-  Glossary: 'to define',
-  Compare: 'to compare',
-  Project: 'to contribute',
 };
 // Two branches into the sections that follow this one (wrapping around), each to its first page.
 // Sections hidden from the docs map are never offered as branches.

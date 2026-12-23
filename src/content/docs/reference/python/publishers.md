@@ -2,7 +2,7 @@
 title: Publishers
 seoTitle: "Publishers API reference (Python)"
 description: "Reference for EventModel, BasePublisher, the Console, Redis, Kafka, RabbitMQ, OTEL, Phoenix, Logfire and LangSmith publishers, and publish_event."
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 190
 label: Publishers
@@ -16,7 +16,7 @@ faq:
     a: "No. The runtime publishes events automatically. Call publish_event only to emit a custom event from a node or tool."
 ---
 
-Publishers receive an `EventModel` for run, node and tool steps (and, for tracing publishers and the console, each model call), so you can send execution events to a logger, a message bus or a tracing backend. Which events a publisher gets depends on its `kind` and on the event tag; see [Event routing](#event-routing). This page lists each publisher class, its configuration, its defaults, and the `publish_event` helper for custom events. For a task-oriented walkthrough, see [Use publishers](/docs/guides/use-publishers); for the concepts, see [Events and observability](/docs/concepts/events-and-observability).
+Publishers receive an `EventModel` for run, node and tool steps (and, for tracing publishers and the console, each model call), so you can send execution events to a logger, a message bus or a tracing backend. Which events a publisher gets depends on its `kind` and on the event tag; see [Event routing](#event-routing). This page lists each publisher class, its configuration, its defaults, and the `publish_event` helper for custom events. For a task-oriented walkthrough, see [Use publishers](/docs/serve/observability/events#publishers); for the concepts, see [Events and observability](/docs/serve/observability/events).
 
 ## Delivery guarantees
 
@@ -76,7 +76,7 @@ Event publishers receive the domain events, named in `metadata["event_name"]`:
 | `run.recovered` | A run repaired a thread left by a crashed run. |
 | `input.rejected` | An input validator refused the input. |
 
-Payload fields of each event, the seven events of a three-node run and a consumer example are in [Events and observability](/docs/concepts/events-and-observability#domain-events).
+Payload fields of each event, the seven events of a three-node run and a consumer example are in [Events and observability](/docs/serve/observability/events#domain-events).
 
 ---
 
@@ -235,7 +235,7 @@ Each model call publishes an `Event.LLM_CALL` span to tracing publishers and the
 
 A non-streaming call also adds `output_response` and `response_id` to the `END` event.
 
-For a streaming call, the span ends when the stream ends, not when the first chunk arrives. The `END` event is published once the last chunk has been read, so it carries the real token counts from the final chunks and the `finish_reason` and `response_model` the provider reported. If the stream fails partway (a connection drop, a [stream idle timeout](/docs/concepts/errors-and-limits#llm-stream-idle-timeout)), an `ERROR` event is published instead, with whatever usage was available. The cost and latency a tracing backend shows for a streaming call therefore covers the whole stream.
+For a streaming call, the span ends when the stream ends, not when the first chunk arrives. The `END` event is published once the last chunk has been read, so it carries the real token counts from the final chunks and the `finish_reason` and `response_model` the provider reported. If the stream fails partway (a connection drop, a [stream idle timeout](/docs/build/errors-and-limits#llm-stream-idle-timeout)), an `ERROR` event is published instead, with whatever usage was available. The cost and latency a tracing backend shows for a streaming call therefore covers the whole stream.
 
 ---
 
@@ -282,7 +282,7 @@ class BasePublisher(ABC):
 | `"events"` | An event stream for your consumers: Redis, Kafka, RabbitMQ or a custom publisher. The default. It gets the `all` events. `ConsolePublisher` has this kind too but gets every event. |
 | `"observability"` | A tracing backend that turns events into spans. It gets every event. `OtelPublisher` sets it, so `LogfirePublisher`, `LangsmithPublisher` and `PhoenixPublisher` have it too. |
 
-Set `kind = "observability"` on a class attribute for a custom tracing backend. See [Publishers, AI tracing and metrics](/docs/concepts/events-and-observability#publishers-ai-tracing-and-metrics).
+Set `kind = "observability"` on a class attribute for a custom tracing backend. See [Publishers, AI tracing and metrics](/docs/serve/observability/events#publishers-ai-tracing-and-metrics).
 
 **Example:**
 
@@ -430,7 +430,7 @@ class KafkaPublisher(BasePublisher):
 | `sasl_plain_username`, `sasl_plain_password` | `str` | not set | SASL credentials. |
 | `batch_size`, `flush_interval_ms`, `queue_size`, `publish_timeout` | | | Event batching, see [Batching](#batching). Not the same as `max_batch_size` and `linger_ms`, which are `aiokafka` producer settings. |
 
-The TLS and SASL keys are opt-in and passed to `aiokafka` only when set. TLS is never forced. Events carry full message and tool content, so we recommend `"SSL"` or `"SASL_SSL"` in production, and always on networks you do not control; a broker inside a network you secure yourself can run without it. For Redis use a `rediss://` URL, and for RabbitMQ an `amqps://` URL. See [Emit events from your graph](/docs/guides/use-publishers) for a TLS and SASL example.
+The TLS and SASL keys are opt-in and passed to `aiokafka` only when set. TLS is never forced. Events carry full message and tool content, so we recommend `"SSL"` or `"SASL_SSL"` in production, and always on networks you do not control; a broker inside a network you secure yourself can run without it. For Redis use a `rediss://` URL, and for RabbitMQ an `amqps://` URL. See [Emit events from your graph](/docs/serve/observability/events#publishers) for a TLS and SASL example.
 
 **Returns:** from `publish` (one event, sent at once), the result of `send_and_wait`. **Raises:** `RuntimeError` if closed or `aiokafka` is missing.
 
@@ -781,7 +781,7 @@ app = graph.compile()
 
 ## Several tracing backends
 
-Each tracing publisher creates its own span for every graph, node, LLM and tool step. With `StateGraph(publisher=[...])` or a `CompositePublisher` of tracing publishers, each span is therefore built once per backend. For several tracing backends at once, prefer the `observability` block in `10xgraph.json` on the API server: there each span is created once and carries the keys of every enabled backend (`phoenix`, `langsmith`, `logfire`; `otlp` adds none). See [Send AI traces](/docs/guides/send-traces#send-traces-from-the-api-server).
+Each tracing publisher creates its own span for every graph, node, LLM and tool step. With `StateGraph(publisher=[...])` or a `CompositePublisher` of tracing publishers, each span is therefore built once per backend. For several tracing backends at once, prefer the `observability` block in `10xgraph.json` on the API server: there each span is created once and carries the keys of every enabled backend (`phoenix`, `langsmith`, `logfire`; `otlp` adds none). See [Send AI traces](/docs/serve/observability#traces).
 
 A list or `CompositePublisher` is the right tool to combine one tracing publisher with event publishers:
 

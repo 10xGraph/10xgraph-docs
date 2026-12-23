@@ -34,13 +34,13 @@ The short version: you write the agents, tools and tasks, and the server owns th
 
 **Turn it on or tune it:** pass a checkpointer to `graph.compile(checkpointer=...)`. The `checkpointer` key in `10xgraph.json` is not read by the server. Set `roles` with a `reach` and `tenant_claims` inside the `auth` object. `runs.thread_ids: "client"` opts out of server-made ids.
 
-**You still must:** use a checkpointer that supports owners (`PgCheckpointer`, SQLite, in-memory), declare `tenant_columns` if you serve several organizations, and think about who may share data. The companion post [Why a user cannot read another user's thread](/blog/why-a-user-cannot-read-another-users-thread) shows the mechanism in detail, and [Multi-tenant data](/docs/guides/multi-tenant-data) covers the columns.
+**You still must:** use a checkpointer that supports owners (`PgCheckpointer`, SQLite, in-memory), declare `tenant_columns` if you serve several organizations, and think about who may share data. The companion post [Why a user cannot read another user's thread](/blog/why-a-user-cannot-read-another-users-thread) shows the mechanism in detail, and [Multi-tenant data](/docs/serve/security/tenancy#tenant-data) covers the columns.
 
 ## 3. What a request may do: roles and permissions
 
 **Default:** routes check `resource:action` permissions such as `graph:invoke`. At startup a route guard refuses to boot if any non-public route has no permission guard. Only `/ping` and `/health/ready` are public. Graph introspection needs `graph:read`. With no roles configured, every caller gets the default set (all but `admin:*`); a token `scope` or `scopes` claim can only narrow it.
 
-**Config:** add `roles` to the `auth` object, each with permissions and a reach, or override `BaseAuth.authorize`. See [Auth](/docs/server/auth).
+**Config:** add `roles` to the `auth` object, each with permissions and a reach, or override `BaseAuth.authorize`. See [Auth](/docs/serve/security/auth).
 
 **You still must:** issue narrow roles, and check permissions inside tools that touch sensitive data. Routes are guarded by permissions, and tools receive the verified identity in `config` and check access themselves.
 
@@ -104,10 +104,10 @@ The short version: you write the agents, tools and tasks, and the server owns th
 
 These ship in 1.0. Each is opt-in through config unless the production template writes it for you.
 
-- **Background jobs.** A thin TaskIQ layer: `10xgraph worker` runs tasks, `10xgraph scheduler` fires scheduled ones, and `/v1/tasks` routes start, read, cancel and reschedule them. With auth on, a task runs under the caller's identity and needs the `tasks:trigger` permission. Delivery is at-least-once: if a worker dies, another runs the task again, so write tasks that are safe to rerun. See [Background tasks](/docs/server/background-tasks).
-- **Metrics.** A `metrics` block in `10xgraph.json` turns on Prometheus scraping or OTLP push for the API and the worker. Dashboards and alert rules are yours. See [Prometheus and Grafana](/docs/guides/metrics-prometheus-grafana).
-- **JSON logs and an audit log.** `LOG_FORMAT=json` makes every application log line one JSON object. The `audit` block adds a metadata-only audit log: one event per permission check, authentication failure or change, with ids and outcomes and never prompts, answers or file contents. 10xGraph produces the stream and does not store it; you ship it to your own sink and own its retention. See [Audit log](/docs/server/audit-log).
-- **A control mapping.** Built for teams going through SOC 2 and ISO 27001 audits: the [control mapping](/docs/production/control-mapping) lists which controls the platform gives you evidence for, what is on by default, and what stays with your organization. 10xGraph holds no audit report of its own.
+- **Background jobs.** A thin TaskIQ layer: `10xgraph worker` runs tasks, `10xgraph scheduler` fires scheduled ones, and `/v1/tasks` routes start, read, cancel and reschedule them. With auth on, a task runs under the caller's identity and needs the `tasks:trigger` permission. Delivery is at-least-once: if a worker dies, another runs the task again, so write tasks that are safe to rerun. See [Background tasks](/docs/serve/jobs#worker).
+- **Metrics.** A `metrics` block in `10xgraph.json` turns on Prometheus scraping or OTLP push for the API and the worker. Dashboards and alert rules are yours. See [Prometheus and Grafana](/docs/serve/observability#metrics).
+- **JSON logs and an audit log.** `LOG_FORMAT=json` makes every application log line one JSON object. The `audit` block adds a metadata-only audit log: one event per permission check, authentication failure or change, with ids and outcomes and never prompts, answers or file contents. 10xGraph produces the stream and does not store it; you ship it to your own sink and own its retention. See [Audit log](/docs/serve/security/audit-log).
+- **A control mapping.** Built for teams going through SOC 2 and ISO 27001 audits: the [control mapping](/docs/serve/platform/control-mapping) lists which controls the platform gives you evidence for, what is on by default, and what stays with your organization. 10xGraph holds no audit report of its own.
 
 ## The honest list
 
@@ -122,4 +122,4 @@ Regardless of how many boxes above are ticked:
 
 ## Where to go next
 
-The [platform overview](/docs/production) has the full table with links to each reference page. The [security model](/docs/production/security-model) lists every threat and the six curl checks to verify it yourself, and [What 10xGraph does not protect](/docs/production/security-model#what-10xgraph-does-not-protect) expands the list above.
+The [platform overview](/docs/serve/platform) has the full table with links to each reference page. The [security model](/docs/serve/security#security-model) lists every threat and the six curl checks to verify it yourself, and [What 10xGraph does not protect](/docs/serve/security#security-model) expands the list above.

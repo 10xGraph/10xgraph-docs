@@ -22,7 +22,7 @@ That guarantee holds only if every path around the stop is closed, including the
 
 10xGraph is open-source, self-hosted infrastructure for AI applications. You write the agents, tools and tasks; 10xGraph runs them behind an API server with authentication, role-based access, tenant isolation, durable state in Postgres and Redis, background jobs, metrics and tracing, and generates Docker and Kubernetes deploy files. MIT licensed, by 10xScale. Formerly Agentflow.
 
-The reference pages are [Interrupts](/docs/concepts/interrupts) and the [security model](/docs/production/security-model).
+The reference pages are [Interrupts](/docs/build/human-approval) and the [security model](/docs/serve/security#security-model).
 
 ## Handoffs only go where a handoff tool says
 
@@ -88,5 +88,5 @@ Without `interrupt_id`, a resume answers whatever the thread is paused at, as be
 ## What you still own
 
 - None of this makes a model trustworthy. It removes shortcuts around your graph.
-- Authentication, role-based access and ownership are separate layers, covered in the [security model](/docs/production/security-model). Another user's thread answers 404. Permissions apply per route; there are no per-tool permissions, so decide inside the tool who may do what.
-- A tool that must be safe against a steered model should still validate its own arguments and use idempotency keys. See [Interrupts](/docs/concepts/interrupts) for how to place the stop before the tool, not after it.
+- Authentication, role-based access and ownership are separate layers, covered in the [security model](/docs/serve/security#security-model). Another user's thread answers 404. Permissions apply per route; there are no per-tool permissions, so decide inside the tool who may do what.
+- A tool that must be safe against a steered model should still validate its own arguments and use idempotency keys. See [Interrupts](/docs/build/human-approval) for how to place the stop before the tool, not after it.

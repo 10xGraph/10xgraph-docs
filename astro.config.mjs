@@ -35,7 +35,7 @@ function walk(dir) {
 // URL. Pages without a date get no lastmod rather than a misleading build date.
 function contentLastmod() {
   const map = new Map();
-  for (const [dir, prefix] of [['src/content/docs', '/docs'], ['src/content/blog', '/blog'], ['src/content/build', '/build']]) {
+  for (const [dir, prefix] of [['src/content/docs', '/docs'], ['src/content/blog', '/blog']]) {
     for (const file of walk(dir).filter((f) => /\.mdx?$/.test(f))) {
       const fm = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/);
       const date = fm && (fm[1].match(/^updated:\s*['"]?([0-9-]{10})/m) || fm[1].match(/^date:\s*['"]?([0-9-]{10})/m));
@@ -55,6 +55,26 @@ function contentLastmod() {
 }
 const lastmod = contentLastmod();
 
+// /changelog renders several releases, each with the same headings (Added, Fixed...). Prefix each
+// heading id inside a release with that release's id (api-1-0-0-added), and the in-page links to it.
+function prefixReleaseIds(html) {
+  const parts = html.split('<li class="cl-item" id="');
+  return parts
+    .map((part, i) => {
+      if (i === 0) return part;
+      const rel = part.slice(0, part.indexOf('"'));
+      const changed = new Set();
+      let out = part.replace(/(<h[2-6][^>]*\sid=")([^"]+)"/g, (m, head, id) => {
+        if (id.startsWith(`${rel}-`)) return m;
+        changed.add(id);
+        return `${head}${rel}-${id}"`;
+      });
+      out = out.replace(/href="#([^"]+)"/g, (m, id) => (changed.has(id) ? `href="#${rel}-${id}"` : m));
+      return out;
+    })
+    .join('<li class="cl-item" id="');
+}
+
 // Post-build steps for static hosting:
 // - Drop noindex pages (e.g. thin blog topic pages) from the sitemap, so the two never disagree.
 // - Markdown tables often leave the first header cell empty (| | a | b |); screen readers then
@@ -69,7 +89,10 @@ const postBuild = {
       for (const f of pages) {
         const html = readFileSync(f, 'utf8');
         const labelled = html.replace(/<th([^>]*)><\/th>/g, '<th$1><span class="sr-only">Item</span></th>');
-        if (labelled !== html) writeFileSync(f, labelled);
+        // /changelog renders several releases, each with the same headings (Added, Fixed...).
+        // Prefix every heading id, and links to it, with its release id so ids stay unique.
+        const prefixed = /[\\/]changelog\.html$/.test(f) ? prefixReleaseIds(labelled) : labelled;
+        if (prefixed !== html) writeFileSync(f, prefixed);
       }
       const noindex = pages
         .filter((f) => /<meta name="robots" content="noindex"/.test(readFileSync(f, 'utf8')))

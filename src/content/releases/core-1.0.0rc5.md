@@ -20,4 +20,4 @@ pip install -U --pre "10xgraph==1.0.0rc5"
 - **Identity with reach.** The caller is an `Identity` in `config["user"]` with reach `own`, `tenant` or `all`. Reads widen with reach, writes always stay with the owner, and a thread outside the caller's reach raises `ThreadNotFoundError` (404 in the API). This replaces the `config["authz"]` block.
 - **Long-term memory in the same Postgres.** `PgVectorStore` (extra `pgvector`) offers similarity, full-text and hybrid search, and safe filters on declared columns. `Mem0Store` is removed.
 - **Tracing.** A Phoenix publisher (OpenInference attributes) and OTLP export, next to OpenTelemetry, Logfire and LangSmith (extras `phoenix`, `otlp`, `observability`).
-- **Built for teams going through SOC 2 and ISO 27001 audits.** Together with `10xgraph-api` (roles, tenant isolation, audit log, JSON logs), see the [control mapping](/docs/production/control-mapping).
+- **Built for teams going through SOC 2 and ISO 27001 audits.** Together with `10xgraph-api` (roles, tenant isolation, audit log, JSON logs), see the [control mapping](/docs/serve/platform/control-mapping).

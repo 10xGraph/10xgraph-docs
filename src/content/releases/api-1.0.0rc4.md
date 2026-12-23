@@ -27,7 +27,7 @@ It requires `10xgraph` 1.0.0rc4 (checkpointers have `aping()`). `10xgraph-client
 
 ### Added
 
-- `BaseCacheStore`, `RedisCacheStore` (also Valkey, Dragonfly and KeyDB) and `InMemoryCacheStore`, importable from `tenxgraph_api`. One class holds the per-thread run lock, `runs.max_concurrent_per_user`, WebSocket caps, idempotency, the ownership cache (L2), token revocation and rate limiting. See [Bring your own backend](/docs/server/bring-your-own-backend).
+- `BaseCacheStore`, `RedisCacheStore` (also Valkey, Dragonfly and KeyDB) and `InMemoryCacheStore`, importable from `tenxgraph_api`. One class holds the per-thread run lock, `runs.max_concurrent_per_user`, WebSocket caps, idempotency, the ownership cache (L2), token revocation and rate limiting. See [Bring your own backend](/docs/serve/data/your-database).
 - One INFO line at boot names the store and the config key it came from, for example `Cache store: RedisCacheStore (cache_store.url, localhost:6379)`.
 - `tenxgraph_api.testing.cache_store_contract`: a `CacheStoreContract` pytest mixin and `run_cache_store_contract(factory)` that check an implementation against the contract.
 - `id_generator` in `10xgraph.json`: `uuid`, `hex`, `short`, `int`, `bigint`, `timestamp`, `snowflake` (needs the `snowflakekit` extra and the `SNOWFLAKE_*` variables) or `module:attr`. New thread, message and memory ids all come from it. Boot refuses when the graph is also compiled with its own generator, and when a `PgCheckpointer` `id_type` cannot hold the ids.

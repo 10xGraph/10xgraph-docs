@@ -2,9 +2,9 @@
 title: Docs Assistant with RAG, Qdrant and a React Chat UI (10xGraph)
 seoTitle: Full-stack RAG docs assistant in Python
 description: "Build a full-stack RAG docs assistant: a Claude ReactAgent searching Qdrant, Postgres and Redis for threads, a React chat UI and Docker Compose."
-section: Examples
-group: Apps
-order: 380
+section: "Examples"
+group: "Complete apps"
+order: 50
 label: RAG docs assistant
 updated: "2026-11-10"
 faq:
@@ -1518,7 +1518,7 @@ FROM python:3.13-slim AS builder
 
 ENV PIP_NO_CACHE_DIR=1
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
-WORKDIR /build
+WORKDIR /docs/examples
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
@@ -1719,9 +1719,9 @@ The demo is set up for one command, not for the open internet. These are the cha
 
 ## Next steps
 
-- [Long-term memory](/docs/examples/long-term-memory) for per-user memory next to this shared knowledge base.
-- [RAG](/docs/examples/rag) for the retrieval pattern without the full stack.
-- [Streaming](/docs/examples/streaming) for more on streamed chunks.
-- [Serving](/docs/examples/serving) for the API server on its own.
-- [Graceful shutdown](/docs/examples/graceful-shutdown) for how SIGTERM is handled.
-- [Testing agents without an LLM](/docs/examples/testing) for more on `tenxgraph.qa.testing`.
+- [Long-term memory](/docs/build/memory#example) for per-user memory next to this shared knowledge base.
+- [RAG](/docs/build/prebuilt/rag-agent#example) for the retrieval pattern without the full stack.
+- [Streaming](/docs/build/streaming#example) for more on streamed chunks.
+- [Serving](/docs/serve/run#example) for the API server on its own.
+- [Graceful shutdown](/docs/serve/deploy#graceful-shutdown-example) for how SIGTERM is handled.
+- [Testing agents without an LLM](/docs/testing/unit-tests#example) for more on `tenxgraph.qa.testing`.

@@ -12,7 +12,7 @@ This is the final release of the TypeScript client under the name `@10xscale/age
 
 - **`client.setup()` is removed**, together with its endpoint module and the `SetupGraphContext`, `SetupGraphRequest`, `SetupGraphResponse` and `RemoteTool` types. The server removed `POST /v1/graph/setup` in API 0.6.0, so the call could no longer succeed.
 
-  **Migration:** declare each client-executed tool (node, name, description, parameters) under `remote_tools` in the server config file, register only its handler on the client with `client.registerToolHandler(name, handler)`, and delete any `await client.setup()` call. See [Remote tools](/docs/server/remote-tools).
+  **Migration:** declare each client-executed tool (node, name, description, parameters) under `remote_tools` in the server config file, register only its handler on the client with `client.registerToolHandler(name, handler)`, and delete any `await client.setup()` call. See [Remote tools](/docs/build/tools#remote-tools-over-the-api).
 
 ### Added
 

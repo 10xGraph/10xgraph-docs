@@ -1,0 +1,3542 @@
+[
+  {
+    "target": "client",
+    "url": "/docs/client",
+    "ownerOldFile": "src/content/docs/client/index.md",
+    "finalFile": "src/content/docs/client/index.md",
+    "ownerTitle": "TypeScript client",
+    "sources": [
+      {
+        "id": "client/create-client",
+        "file": "src/content/docs/client/create-client.md",
+        "title": "Create and configure the client",
+        "anchor": "create-the-client",
+        "h2": [
+          "Prerequisites",
+          "Install the package",
+          "Create your first client instance",
+          "Authentication strategies",
+          "Tuning timeout and debugging",
+          "Verify the connection and server state",
+          "Complete configuration reference",
+          "WebSocket support on Node 20",
+          "Change the token at runtime",
+          "Sharing the client across your application",
+          "Troubleshooting connection issues",
+          "What's next"
+        ],
+        "note": ""
+      },
+      {
+        "id": "client/secure-your-frontend",
+        "file": "src/content/docs/client/secure-your-frontend.md",
+        "title": "Secure your frontend",
+        "anchor": "secure-your-frontend",
+        "h2": [
+          "What the server already enforces",
+          "Rule 1: no server secret in the browser",
+          "Rule 2: WebSocket authentication",
+          "Rule 3: remote tools run in the browser, so their results are input",
+          "Handling error responses",
+          "Checklist",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "client/invoke-and-stream",
+    "url": "/docs/client/invoke-and-stream",
+    "ownerOldFile": "src/content/docs/client/invoke-agent.md",
+    "finalFile": "src/content/docs/client/invoke-and-stream.md",
+    "ownerTitle": "Invoke the agent",
+    "sources": [
+      {
+        "id": "client/error-handling",
+        "file": "src/content/docs/client/error-handling.md",
+        "title": "Error handling",
+        "anchor": "errors",
+        "h2": [
+          "Which error to catch",
+          "Catching errors",
+          "Show and log an error",
+          "Retrying transient errors",
+          "Rate limits (429)",
+          "Streaming errors",
+          "Graph and node errors",
+          "Debugging and logging",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "client/stream-responses",
+        "file": "src/content/docs/client/stream-responses.md",
+        "title": "Stream responses",
+        "anchor": "stream",
+        "h2": [
+          "Prerequisites",
+          "Core concepts",
+          "Start a stream",
+          "Filter for message chunks",
+          "Differentiate partial and complete messages",
+          "Use a persistent thread",
+          "Receive state updates",
+          "WebSocket streaming with wsStream()",
+          "Error handling",
+          "Variations",
+          "Common errors and fixes",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "client/tools-and-approval",
+    "url": "/docs/client/tools-and-approval",
+    "ownerOldFile": "src/content/docs/client/remote-tools.md",
+    "finalFile": "src/content/docs/client/tools-and-approval.md",
+    "ownerTitle": "Remote tools",
+    "sources": [
+      {
+        "id": "client/graph-utilities",
+        "file": "src/content/docs/client/graph-utilities.md",
+        "title": "Graph utilities and human-in-the-loop",
+        "anchor": "human-in-the-loop",
+        "h2": [
+          "Prerequisites",
+          "graph()",
+          "graphTools()",
+          "graphStateSchema()",
+          "observability()",
+          "stopGraph()",
+          "fixGraph()",
+          "Human-in-the-loop: detect and answer a pause",
+          "Common errors and debugging"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "client/media",
+    "url": "/docs/client/media",
+    "ownerOldFile": "src/content/docs/client/files-and-multimodal.md",
+    "finalFile": "src/content/docs/client/media.md",
+    "ownerTitle": "Work with files and multimodal messages",
+    "sources": [
+      {
+        "id": "client/realtime-audio",
+        "file": "src/content/docs/client/realtime-audio.md",
+        "title": "Build a realtime audio conversation",
+        "anchor": "realtime-audio",
+        "h2": [
+          "Prerequisites",
+          "The audio contract",
+          "Step 1: Build a PCM16 player",
+          "Step 2: Capture the microphone as PCM16 at 16 kHz",
+          "Step 3: Open the realtime session",
+          "Step 4: Implement push-to-talk (manual turn-taking)",
+          "Step 5: Display live transcripts",
+          "Step 6: Handle interruption and cleanup",
+          "Step 7: Check if the agent supports realtime audio",
+          "Reference implementation",
+          "Troubleshooting common issues",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "client/threads-and-memory",
+    "url": "/docs/client/threads-and-memory",
+    "ownerOldFile": "src/content/docs/client/manage-threads.md",
+    "finalFile": "src/content/docs/client/threads-and-memory.md",
+    "ownerTitle": "Manage threads",
+    "sources": [
+      {
+        "id": "client/use-memory-api",
+        "file": "src/content/docs/client/use-memory-api.md",
+        "title": "Use the memory API",
+        "anchor": "memory",
+        "h2": [
+          "Prerequisites",
+          "Store a memory",
+          "Search memories to build context",
+          "Build an agent that uses memory",
+          "Organize memories with types and categories",
+          "Retrieve and update a specific memory",
+          "Advanced search options",
+          "List and manage memory lifecycle",
+          "Common errors and fixes",
+          "Next step"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "compare",
+    "url": "/docs/compare",
+    "ownerOldFile": "src/content/docs/compare/index.md",
+    "finalFile": "src/content/docs/compare/index.md",
+    "ownerTitle": "10xGraph vs LangGraph, CrewAI, AutoGen: Compared",
+    "sources": [
+      {
+        "id": "compare/10xgraph-vs-autogen",
+        "file": "src/content/docs/compare/10xgraph-vs-autogen.mdx",
+        "title": "10xGraph vs Microsoft AutoGen: Python Compared",
+        "anchor": "autogen",
+        "h2": [
+          "Production layer compared",
+          "Why teams choose 10xGraph over AutoGen for production",
+          "A planner and coder loop in 10xGraph",
+          "When you want agents that converse",
+          "Persistence and resumable threads",
+          "Serving as an API",
+          "TypeScript client",
+          "Migrating from AutoGen",
+          "Where AutoGen is the better choice",
+          "Weak spots of 10xGraph",
+          "Sources",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "compare/10xgraph-vs-crewai",
+        "file": "src/content/docs/compare/10xgraph-vs-crewai.mdx",
+        "title": "10xGraph vs CrewAI: Graphs vs Role-Based Crews",
+        "anchor": "crewai",
+        "h2": [
+          "Production layer compared",
+          "Why teams move from CrewAI to 10xGraph",
+          "A two-agent flow in 10xGraph",
+          "Hierarchical and delegated patterns",
+          "Serving as an API",
+          "Migrating from CrewAI to 10xGraph",
+          "Where CrewAI is the better choice",
+          "Weak spots of 10xGraph",
+          "Sources",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "compare/10xgraph-vs-google-adk",
+        "file": "src/content/docs/compare/10xgraph-vs-google-adk.mdx",
+        "title": "10xGraph vs Google ADK: Open-Source Alternative",
+        "anchor": "google-adk",
+        "h2": [
+          "Production layer compared",
+          "Why teams choose 10xGraph over ADK",
+          "A support agent in 10xGraph on Gemini",
+          "Workflow patterns",
+          "Sessions and threads",
+          "Serving as an API",
+          "TypeScript client",
+          "Migrating from Google ADK",
+          "Where Google ADK is the better choice",
+          "Weak spots of 10xGraph",
+          "Sources",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "compare/10xgraph-vs-llamaindex-agents",
+        "file": "src/content/docs/compare/10xgraph-vs-llamaindex-agents.mdx",
+        "title": "10xGraph vs LlamaIndex Agents: Runtime vs RAG",
+        "anchor": "llamaindex-agents",
+        "h2": [
+          "Production layer compared",
+          "Why teams pair LlamaIndex with 10xGraph, or switch",
+          "Using 10xGraph with LlamaIndex",
+          "Persistence and threads",
+          "Serving as an API",
+          "Calling from TypeScript",
+          "Migrating from LlamaIndex Agents",
+          "Where LlamaIndex is the better choice",
+          "Weak spots of 10xGraph",
+          "Sources",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/agents",
+    "url": "/docs/build/agents",
+    "ownerOldFile": "src/content/docs/guides/configure-agent.md",
+    "finalFile": "src/content/docs/build/agents.md",
+    "ownerTitle": "How to configure Agent",
+    "sources": [
+      {
+        "id": "concepts/agents-and-tools",
+        "file": "src/content/docs/concepts/agents-and-tools.md",
+        "title": "Agents and Tools",
+        "anchor": "agents-and-tools",
+        "h2": [
+          "Why Agent exists",
+          "Agent",
+          "ToolNode",
+          "Tool errors",
+          "The `@tool` decorator",
+          "The ReAct loop pattern",
+          "Passing tool_node by name",
+          "Related concepts"
+        ],
+        "note": "Tools half may fit build/tools better."
+      },
+      {
+        "id": "examples/structured-output",
+        "file": "src/content/docs/examples/structured-output.mdx",
+        "title": "Structured Output with Pydantic in 10xGraph Agents",
+        "anchor": "structured-output-example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/structured-output",
+        "file": "src/content/docs/guides/structured-output.md",
+        "title": "Structured output",
+        "anchor": "structured-output",
+        "h2": [
+          "Prerequisites",
+          "Approach 1: Agent with output_schema",
+          "Approach 2: StructuredOutputAgent (guaranteed validation)",
+          "Common errors and fixes",
+          "What's next",
+          "Run it in production"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/data",
+    "url": "/docs/serve/data",
+    "ownerOldFile": "src/content/docs/data/index.md",
+    "finalFile": "src/content/docs/serve/data/index.md",
+    "ownerTitle": "Data and state",
+    "sources": [
+      {
+        "id": "concepts/cache-store",
+        "file": "src/content/docs/concepts/cache-store.md",
+        "title": "Cache store",
+        "anchor": "cache-store",
+        "h2": [
+          "What it holds",
+          "Memory, Redis or custom",
+          "When the store fails",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build",
+    "url": "/docs/build",
+    "ownerOldFile": "src/content/docs/concepts/index.md",
+    "finalFile": "src/content/docs/build/index.md",
+    "ownerTitle": "Concepts",
+    "sources": [
+      {
+        "id": "concepts/choosing-a-building-block",
+        "file": "src/content/docs/concepts/choosing-a-building-block.md",
+        "title": "Choosing a building block",
+        "anchor": "choose-a-building-block",
+        "h2": [
+          "The three levels",
+          "Prebuilt agents",
+          "The Agent node in a custom graph",
+          "Function nodes",
+          "Combine function nodes and an Agent node",
+          "Decision flow",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides",
+        "file": "src/content/docs/guides/index.md",
+        "title": "Build agents",
+        "anchor": "task-guides",
+        "h2": [
+          "Six most common tasks",
+          "How guides are organized"
+        ],
+        "note": "Second section intro."
+      }
+    ]
+  },
+  {
+    "target": "build/dependency-injection",
+    "url": "/docs/build/dependency-injection",
+    "ownerOldFile": "src/content/docs/concepts/dependency-injection.md",
+    "finalFile": "src/content/docs/build/dependency-injection.md",
+    "ownerTitle": "Dependency Injection",
+    "sources": [
+      {
+        "id": "concepts/extensibility",
+        "file": "src/content/docs/concepts/extensibility.md",
+        "title": "Extension points",
+        "anchor": "extension-points",
+        "h2": [
+          "Extension points at a glance",
+          "Common extension pattern",
+          "Storage extension points",
+          "Agent and LLM extension",
+          "ID generation",
+          "API and server extension",
+          "Event stream extension",
+          "Validation and evaluation extension",
+          "What's next"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/dependency-injection",
+        "file": "src/content/docs/examples/dependency-injection.mdx",
+        "title": "Dependency Injection in 10xGraph Agents with InjectQ",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-dependency-injection",
+        "file": "src/content/docs/guides/use-dependency-injection.md",
+        "title": "How to use dependency injection",
+        "anchor": "how-to",
+        "h2": [
+          "What a tool or node receives",
+          "Step 1: Access the container and register a service",
+          "Step 2: Inject into a node function",
+          "Step 3: Inject into a tool function",
+          "Step 4: Create and use a scoped container",
+          "Step 5: Refresh injected values on each call",
+          "Step 6: Read values from the container inside a node",
+          "Complete example",
+          "Common patterns and errors",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/data/checkpointing",
+    "url": "/docs/serve/data/checkpointing",
+    "ownerOldFile": "src/content/docs/concepts/checkpointing-and-threads.md",
+    "finalFile": "src/content/docs/serve/data/checkpointing.md",
+    "ownerTitle": "Checkpointing and Threads",
+    "sources": [
+      {
+        "id": "concepts/memory",
+        "file": "src/content/docs/concepts/memory.mdx",
+        "title": "Hot and cold state: how PgCheckpointer stores threads",
+        "anchor": "hot-and-cold-state",
+        "h2": [
+          "The two-layer model",
+          "The write path: durable first, then cache",
+          "The read path: cache-aware with atomic fallback",
+          "Versions and optimistic concurrency control",
+          "History pruning and bounded growth",
+          "Database schema and table structure",
+          "User isolation and scoping",
+          "Related concepts"
+        ],
+        "note": "Despite the id, this page is about how PgCheckpointer stores threads."
+      },
+      {
+        "id": "examples/persistence",
+        "file": "src/content/docs/examples/persistence.mdx",
+        "title": "Persist Agent Conversations with SQLite, PostgreSQL and Redis Checkpointers in 10xGraph",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/durability-and-concurrency",
+        "file": "src/content/docs/guides/durability-and-concurrency.md",
+        "title": "Durability and concurrency",
+        "anchor": "durability-and-concurrency",
+        "h2": [
+          "Optimistic concurrency and StaleStateError",
+          "Per-step durable checkpoints",
+          "Run it in production"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/set-up-checkpointing",
+        "file": "src/content/docs/guides/set-up-checkpointing.md",
+        "title": "Set up checkpointing",
+        "anchor": "set-up",
+        "h2": [
+          "Choose a checkpointer",
+          "InMemoryCheckpointer: development",
+          "SqliteCheckpointer: client-side agents",
+          "PgCheckpointer: production",
+          "Verify it works",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "integrations/postgres-and-redis",
+        "file": "src/content/docs/integrations/postgres-and-redis.md",
+        "title": "Postgres and Redis checkpointing",
+        "anchor": "postgres-and-redis",
+        "h2": [
+          "How the two layers divide the work",
+          "Install the extra",
+          "Run Postgres and Redis locally",
+          "Create a checkpointer and resume a thread",
+          "Schema",
+          "Sizing",
+          "Pooling and concurrency",
+          "Multi-tenant scoping",
+          "Backups and recovery",
+          "Maintenance and cleanup",
+          "Common issues",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/tools",
+    "url": "/docs/build/tools",
+    "ownerOldFile": "src/content/docs/guides/use-tool-decorator.md",
+    "finalFile": "src/content/docs/build/tools.md",
+    "ownerTitle": "How to use the @tool decorator",
+    "sources": [
+      {
+        "id": "concepts/remote-tools",
+        "file": "src/content/docs/concepts/remote-tools.md",
+        "title": "Remote Tools",
+        "anchor": "remote-tools",
+        "h2": [
+          "How remote tools work",
+          "Two ways to declare remote tools",
+          "Registering handlers on the client",
+          "Per-run client tools",
+          "Execution flow",
+          "When to use remote tools",
+          "Security",
+          "Related concepts and recipes"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/safe-file-and-web-tools",
+        "file": "src/content/docs/examples/safe-file-and-web-tools.md",
+        "title": "File and web tools that stay in bounds",
+        "anchor": "keep-tools-in-bounds",
+        "h2": [
+          "The agent",
+          "File tools: a fixed root with deny rules",
+          "Web tool: public hosts only, then your own list",
+          "Media policy: which URLs the server downloads",
+          "What this shows"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/tools",
+        "file": "src/content/docs/examples/tools.mdx",
+        "title": "Tools in 10xGraph - @tool Decorator, Injected Params, ToolResult and Remote Tools",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/emit-tool-progress",
+        "file": "src/content/docs/guides/emit-tool-progress.md",
+        "title": "Emit tool progress updates",
+        "anchor": "tool-progress",
+        "h2": [
+          "Setup: Declare emit Parameter",
+          "Example 1: Simple Progress Updates",
+          "Full Graph Example",
+          "See also",
+          "Run it in production"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/harness-recipes",
+        "file": "src/content/docs/guides/harness-recipes.md",
+        "title": "Harness recipes",
+        "anchor": "harness-recipes",
+        "h2": [
+          "Tool search for large tool sets",
+          "Save large tool results to a file",
+          "Todo and notes",
+          "Long runs: checkpoints and resume",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/prebuilt-tools",
+        "file": "src/content/docs/guides/prebuilt-tools.md",
+        "title": "Use prebuilt tools",
+        "anchor": "prebuilt-tools",
+        "h2": [
+          "Hand off between agents",
+          "Memory tools",
+          "Deprecated tools"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/remote-tools",
+        "file": "src/content/docs/server/remote-tools.md",
+        "title": "Remote tools",
+        "anchor": "remote-tools-over-the-api",
+        "h2": [
+          "Why remote tools",
+          "Declaring remote tools in 10xgraph.json",
+          "How remote tools reach the graph",
+          "Setting up the client",
+          "Validation and constraints",
+          "Troubleshooting",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve",
+    "url": "/docs/serve",
+    "ownerOldFile": "src/content/docs/server/index.md",
+    "finalFile": "src/content/docs/serve/index.md",
+    "ownerTitle": "API server overview",
+    "sources": [
+      {
+        "id": "concepts/serving-agents",
+        "file": "src/content/docs/concepts/serving-agents.md",
+        "title": "Serving Agents",
+        "anchor": "how-serving-works",
+        "h2": [
+          "How the server loads and runs your graph",
+          "Configuration: `10xgraph.json`",
+          "Request flow",
+          "Authentication and authorization",
+          "Rate limiting",
+          "Dependency injection",
+          "Production deployment",
+          "What's next"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/graphs",
+    "url": "/docs/build/graphs",
+    "ownerOldFile": "src/content/docs/concepts/state-graph.mdx",
+    "finalFile": "src/content/docs/build/graphs.mdx",
+    "ownerTitle": "StateGraph",
+    "sources": [
+      {
+        "id": "concepts/state-and-messages",
+        "file": "src/content/docs/concepts/state-and-messages.md",
+        "title": "State and Messages",
+        "anchor": "state-and-messages",
+        "h2": [
+          "AgentState",
+          "Message",
+          "Content blocks",
+          "ToolResult: tools that update state",
+          "How context accumulates across turns",
+          "Keep context within the model window",
+          "Related concepts"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/graph-basics",
+        "file": "src/content/docs/examples/graph-basics.mdx",
+        "title": "10xGraph StateGraph Basics - Custom State, Routing and Command",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/build-a-graph",
+        "file": "src/content/docs/guides/build-a-graph.md",
+        "title": "Build a graph",
+        "anchor": "build-a-graph",
+        "h2": [
+          "Prerequisites",
+          "Import the essentials",
+          "Define your tools",
+          "Create a ToolNode",
+          "Create an Agent node",
+          "Build and wire the graph",
+          "Compile",
+          "Run the graph",
+          "Run config: thread_id, user_id, and more",
+          "Handle tool errors",
+          "Conditional routing patterns",
+          "Complete example",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-custom-nodes",
+        "file": "src/content/docs/guides/use-custom-nodes.md",
+        "title": "Write custom nodes",
+        "anchor": "custom-nodes",
+        "h2": [
+          "Minimal node",
+          "Auto-injected parameters",
+          "Return types",
+          "Calling an LLM yourself",
+          "Requesting framework services via InjectQ",
+          "Async nodes",
+          "Dynamic routing with Command",
+          "Complete example",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-custom-state",
+        "file": "src/content/docs/guides/use-custom-state.md",
+        "title": "Use custom state",
+        "anchor": "custom-state",
+        "h2": [
+          "Built-in fields",
+          "Step 1: Define a custom state class",
+          "Step 2: Pass your state class to StateGraph",
+          "Step 3: Read and update custom fields in nodes",
+          "Step 4: Use custom fields in system prompts",
+          "Step 5: Pass initial values at invocation",
+          "What clients can write through the API",
+          "Reducers: combining concurrent updates",
+          "Complete example",
+          "Common errors and fixes",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/visualize-a-graph",
+        "file": "src/content/docs/guides/visualize-a-graph.md",
+        "title": "Visualize a graph",
+        "anchor": "visualize-a-graph",
+        "h2": [
+          "Inspect the graph locally",
+          "Retrieve the graph from the API server",
+          "Render the graph as a diagram",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/routing-and-callbacks",
+    "url": "/docs/build/routing-and-callbacks",
+    "ownerOldFile": "src/content/docs/concepts/callbacks-and-command.md",
+    "finalFile": "src/content/docs/build/routing-and-callbacks.md",
+    "ownerTitle": "Routing, Command and callbacks",
+    "sources": [
+      {
+        "id": "examples/callbacks",
+        "file": "src/content/docs/examples/callbacks.mdx",
+        "title": "Callbacks, Validators and Lifecycle Hooks in 10xGraph",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-callbacks",
+        "file": "src/content/docs/guides/use-callbacks.md",
+        "title": "Use Callbacks and Hooks",
+        "anchor": "callbacks",
+        "h2": [
+          "Prerequisites",
+          "Callbacks vs lifecycle hooks: when to use each",
+          "Step 1: Set up a callback manager",
+          "Step 2: Add invocation-level callbacks",
+          "Step 3: Add graph-level lifecycle hooks",
+          "Step 4: Run your graph and observe",
+          "Complete example: compliance audit trail",
+          "Common errors and fixes",
+          "Variations and options",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/context",
+    "url": "/docs/build/context",
+    "ownerOldFile": "src/content/docs/concepts/context-management.md",
+    "finalFile": "src/content/docs/build/context.md",
+    "ownerTitle": "Context management",
+    "sources": [
+      {
+        "id": "examples/context-management",
+        "file": "src/content/docs/examples/context-management.mdx",
+        "title": "Context Window Management for Python AI Agents - Trim and Summarize with 10xGraph",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-context-manager",
+        "file": "src/content/docs/guides/use-context-manager.md",
+        "title": "Manage conversation context",
+        "anchor": "context-manager",
+        "h2": [
+          "Prerequisites",
+          "Option 1: MessageContextManager (trimming)",
+          "Option 2: SummaryContextManager (compression)",
+          "Custom context managers",
+          "Verify trimming",
+          "Common errors and fixes",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "testing/evaluation",
+    "url": "/docs/testing/evaluation",
+    "ownerOldFile": "src/content/docs/testing/evaluation.md",
+    "finalFile": "src/content/docs/testing/evaluation.md",
+    "ownerTitle": "Evaluation",
+    "sources": [
+      {
+        "id": "examples/evaluation",
+        "file": "src/content/docs/examples/evaluation.mdx",
+        "title": "Evaluate a 10xGraph Agent with Trajectory and LLM Judge Criteria",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "testing/criteria",
+        "file": "src/content/docs/testing/criteria.md",
+        "title": "Evaluation Criteria",
+        "anchor": "criteria",
+        "h2": [
+          "No-LLM criteria",
+          "LLM-judge criteria",
+          "CriterionConfig reference",
+          "EvalConfig, combining criteria",
+          "Enabling and disabling criteria",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "testing/eval-sets",
+        "file": "src/content/docs/testing/eval-sets.md",
+        "title": "Building Eval Sets",
+        "anchor": "eval-sets",
+        "h2": [
+          "Creating eval sets with EvalSetBuilder",
+          "Persisting eval sets to files",
+          "Constructing eval cases directly",
+          "Understanding the data model",
+          "Common patterns",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "testing/presets",
+        "file": "src/content/docs/testing/presets.md",
+        "title": "Evaluation Presets and Configuration",
+        "anchor": "presets",
+        "h2": [
+          "Quick decisions",
+          "EvalPresets factory methods",
+          "EvalConfig class-method presets",
+          "Save and load configurations",
+          "Build custom configuration from scratch",
+          "Choosing a strategy for your agent",
+          "Configuration reference",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/deploy",
+    "url": "/docs/serve/deploy",
+    "ownerOldFile": "src/content/docs/deploy/index.md",
+    "finalFile": "src/content/docs/serve/deploy/index.md",
+    "ownerTitle": "Deploy",
+    "sources": [
+      {
+        "id": "examples/graceful-shutdown",
+        "file": "src/content/docs/examples/graceful-shutdown.mdx",
+        "title": "Graceful Shutdown for a Python AI Agent Service with 10xGraph",
+        "anchor": "graceful-shutdown-example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Kubernetes and Docker",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/configure-id-generator",
+        "file": "src/content/docs/guides/configure-id-generator.md",
+        "title": "Configure ID generators",
+        "anchor": "id-generators",
+        "h2": [
+          "What the generator makes",
+          "Quick start: use a built-in generator",
+          "On the API server",
+          "Write a custom generator",
+          "Run it in production"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/graceful-shutdown",
+        "file": "src/content/docs/guides/graceful-shutdown.md",
+        "title": "Graceful shutdown",
+        "anchor": "graceful-shutdown",
+        "h2": [
+          "Close the graph with aclose()",
+          "Cancelled and crashed runs",
+          "Complete example",
+          "Integration with the API server",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/deploy",
+        "file": "src/content/docs/server/deploy.mdx",
+        "title": "Deploy with Docker and Kubernetes",
+        "anchor": "docker-and-kubernetes",
+        "h2": [
+          "Which flags does build take?",
+          "What files does it generate?",
+          "Run it with Docker Compose",
+          "Production environment settings"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/kubernetes",
+        "file": "src/content/docs/server/kubernetes.md",
+        "title": "Deploy on Kubernetes",
+        "anchor": "kubernetes",
+        "h2": [
+          "The problem: long runs and short timeouts",
+          "Generate the manifest",
+          "Customize before applying",
+          "Apply and verify",
+          "Scaling horizontally",
+          "Troubleshooting deployments",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/human-approval",
+    "url": "/docs/build/human-approval",
+    "ownerOldFile": "src/content/docs/concepts/interrupts.md",
+    "finalFile": "src/content/docs/build/human-approval.md",
+    "ownerTitle": "Interrupts: human-in-the-loop",
+    "sources": [
+      {
+        "id": "examples/human-approval-over-api",
+        "file": "src/content/docs/examples/human-approval-over-api.md",
+        "title": "Human approval over the API",
+        "anchor": "over-the-api",
+        "h2": [
+          "The graph",
+          "1. Start a run and read the open request",
+          "2. Resume",
+          "3. The errors, as the server returns them",
+          "What this shows"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/human-in-the-loop",
+        "file": "src/content/docs/examples/human-in-the-loop.mdx",
+        "title": "Human-in-the-Loop Approval with interrupt() in a Python AI Agent (10xGraph)",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/add-human-approval",
+        "file": "src/content/docs/guides/add-human-approval.md",
+        "title": "Add human approval with interrupt()",
+        "anchor": "add-approval",
+        "h2": [
+          "Overview",
+          "Basic example: Tool approval",
+          "Running the graph until the pause",
+          "Resuming the execution",
+          "Keep side effects after the pause",
+          "Using `interrupt()` over the REST API",
+          "Integration with AG-UI and CopilotKit",
+          "Who is allowed to approve",
+          "Troubleshooting",
+          "Run it in production",
+          "See also"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/memory",
+    "url": "/docs/build/memory",
+    "ownerOldFile": "src/content/docs/concepts/memory-and-store.md",
+    "finalFile": "src/content/docs/build/memory.md",
+    "ownerTitle": "Long-term Memory",
+    "sources": [
+      {
+        "id": "examples/long-term-memory",
+        "file": "src/content/docs/examples/long-term-memory.mdx",
+        "title": "Long-Term Agent Memory with Postgres and Qdrant in 10xGraph",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/prebuilt/memory-tools",
+        "file": "src/content/docs/guides/prebuilt/memory-tools.md",
+        "title": "Memory Tools",
+        "anchor": "memory-tools",
+        "h2": [
+          "Which tool to use",
+          "How memory works",
+          "`user_memory_tool`, user-scoped memory via Agent config",
+          "`agent_memory_tool`, read-only application-wide memory",
+          "Vector store",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-memory-store",
+        "file": "src/content/docs/guides/use-memory-store.md",
+        "title": "How to use the memory store",
+        "anchor": "set-up-a-store",
+        "h2": [
+          "Choose a store",
+          "Setting up QdrantStore",
+          "Setting up PgVectorStore",
+          "Embeddings",
+          "Connecting the store to your graph",
+          "Agent-level memory with MemoryConfig",
+          "Complete example: memory-aware customer support agent",
+          "How to verify it worked",
+          "Run it in production",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-pgvector-store",
+        "file": "src/content/docs/guides/use-pgvector-store.md",
+        "title": "How to use PgVectorStore",
+        "anchor": "pgvectorstore",
+        "h2": [
+          "Requirements",
+          "Create the store",
+          "Constructor options",
+          "Text-only store",
+          "Search strategies",
+          "Settings at three levels",
+          "Embedding fallback and backfill",
+          "Table layout",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/mcp",
+    "url": "/docs/build/mcp",
+    "ownerOldFile": "src/content/docs/guides/use-mcp.md",
+    "finalFile": "src/content/docs/build/mcp.md",
+    "ownerTitle": "Use MCP tools in agents",
+    "sources": [
+      {
+        "id": "examples/mcp",
+        "file": "src/content/docs/examples/mcp.mdx",
+        "title": "MCP Tools in a Python AI Agent with 10xGraph",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/mcp-github",
+        "file": "src/content/docs/examples/mcp-github.mdx",
+        "title": "GitHub MCP Server with a 10xGraph Agent",
+        "anchor": "github-mcp-server",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/mcp-xquik",
+        "file": "src/content/docs/examples/mcp-xquik.mdx",
+        "title": "Xquik MCP Server with a 10xGraph Agent",
+        "anchor": "xquik-mcp-server",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/multi-agent",
+    "url": "/docs/build/multi-agent",
+    "ownerOldFile": "src/content/docs/guides/handoff-between-agents.md",
+    "finalFile": "src/content/docs/build/multi-agent.md",
+    "ownerTitle": "Route between agents with handoff",
+    "sources": [
+      {
+        "id": "examples/multi-agent",
+        "file": "src/content/docs/examples/multi-agent.mdx",
+        "title": "Multi-Agent Patterns in Python with 10xGraph",
+        "anchor": "patterns",
+        "h2": [
+          "What you will build",
+          "Which pattern when",
+          "Which agent uses which model",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/security/tenancy",
+    "url": "/docs/serve/security/tenancy",
+    "ownerOldFile": "src/content/docs/concepts/tenancy-and-access.md",
+    "finalFile": "src/content/docs/serve/security/tenancy.md",
+    "ownerTitle": "Tenancy and access",
+    "sources": [
+      {
+        "id": "examples/multi-user-isolation",
+        "file": "src/content/docs/examples/multi-user-isolation.md",
+        "title": "Two users, one server, no shared threads",
+        "anchor": "example",
+        "h2": [
+          "The agent and the config",
+          "Two users",
+          "What Bob gets",
+          "Where the guarantee comes from",
+          "What this shows"
+        ],
+        "note": "Linked from the home page today."
+      },
+      {
+        "id": "guides/multi-tenant-data",
+        "file": "src/content/docs/guides/multi-tenant-data.mdx",
+        "title": "Multi-tenant data",
+        "anchor": "tenant-data",
+        "h2": [
+          "Tenant columns and extra columns",
+          "Where the values come from",
+          "Declare the same columns on the checkpointer and the store",
+          "Reach",
+          "Filters",
+          "Native row-level security",
+          "Backfill old rows",
+          "Add tenant columns to a `PgVectorStore` table that has data",
+          "Setup on a table that is in use",
+          "Uploaded files",
+          "RAGAgent and tenant stores",
+          "Contains search with `pg_trgm`",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/media",
+    "url": "/docs/build/media",
+    "ownerOldFile": "src/content/docs/concepts/media-and-files.md",
+    "finalFile": "src/content/docs/build/media.md",
+    "ownerTitle": "Media and Files",
+    "sources": [
+      {
+        "id": "examples/multimodal",
+        "file": "src/content/docs/examples/multimodal.mdx",
+        "title": "Multimodal Agents in 10xGraph - Image, Document, Audio and Video Input",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Which provider takes which media",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "examples/realtime-audio",
+        "file": "src/content/docs/examples/realtime-audio.mdx",
+        "title": "Realtime Voice Agent with Gemini Live in 10xGraph (Python)",
+        "anchor": "realtime-audio-example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/send-media",
+        "file": "src/content/docs/guides/send-media.md",
+        "title": "Send media to models",
+        "anchor": "send-media",
+        "h2": [
+          "Content blocks and MediaRef",
+          "Example 1: Image from a public URL",
+          "Control which URLs the server downloads",
+          "Example 2: Inline base64 for small media",
+          "Example 3: Media store for reusable references",
+          "Audio and documents",
+          "Configure media with MultimodalConfig",
+          "Media store backends",
+          "Pitfalls",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-realtime-audio",
+        "file": "src/content/docs/guides/use-realtime-audio.md",
+        "title": "How to build a realtime audio agent",
+        "anchor": "realtime-audio",
+        "h2": [
+          "Install",
+          "Audio format",
+          "Quick start: WAV file in, WAV file out",
+          "Building an AudioAgent",
+          "Driving a session with arealtime",
+          "LiveInputQueue",
+          "Tools",
+          "System prompt, skills, and memory",
+          "Image and video input",
+          "Checkpointing and cross-session resume",
+          "Reconnection behavior",
+          "API server WebSocket bridge",
+          "Live microphone example",
+          "Forcing rules",
+          "Run it in production"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/observability/events",
+    "url": "/docs/serve/observability/events",
+    "ownerOldFile": "src/content/docs/concepts/events-and-observability.md",
+    "finalFile": "src/content/docs/serve/observability/events.md",
+    "ownerTitle": "Events and observability",
+    "sources": [
+      {
+        "id": "examples/observability",
+        "file": "src/content/docs/examples/observability.mdx",
+        "title": "Observability and Event Publishers for 10xGraph Agents",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/use-publishers",
+        "file": "src/content/docs/guides/use-publishers.md",
+        "title": "Emit events from your graph",
+        "anchor": "publishers",
+        "h2": [
+          "Two kinds of publishers",
+          "Add a publisher to your graph",
+          "Publisher types",
+          "Batching",
+          "Fan out to multiple publishers",
+          "Understand event structure",
+          "Send traces to a backend",
+          "Run it in production"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/replay-safe-tools",
+    "url": "/docs/build/replay-safe-tools",
+    "ownerOldFile": "src/content/docs/concepts/replay-safe-tools.md",
+    "finalFile": "src/content/docs/build/replay-safe-tools.md",
+    "ownerTitle": "Replay-safe tools",
+    "sources": [
+      {
+        "id": "examples/payment-tool-replay-safe",
+        "file": "src/content/docs/examples/payment-tool-replay-safe.md",
+        "title": "A payment tool that cannot charge twice",
+        "anchor": "payment-tool",
+        "h2": [
+          "The agent",
+          "What the three layers do",
+          "What happens on a crash and on resume",
+          "Run it over the server",
+          "What this shows"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/models",
+    "url": "/docs/build/models",
+    "ownerOldFile": "src/content/docs/integrations/models.md",
+    "finalFile": "src/content/docs/build/models.md",
+    "ownerTitle": "Model providers",
+    "sources": [
+      {
+        "id": "examples/providers",
+        "file": "src/content/docs/examples/providers.mdx",
+        "title": "LLM Providers in 10xGraph - OpenAI, Gemini, Claude, DeepSeek, Ollama",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Switch models per run",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "integrations",
+        "file": "src/content/docs/integrations/index.md",
+        "title": "Integrations",
+        "anchor": "overview",
+        "h2": [
+          "What you get",
+          "Organize your reading",
+          "Optional extras",
+          "Integration pages",
+          "Next steps"
+        ],
+        "note": "Section intro."
+      },
+      {
+        "id": "integrations/anthropic",
+        "file": "src/content/docs/integrations/anthropic.md",
+        "title": "Anthropic",
+        "anchor": "anthropic",
+        "h2": [
+          "Setup and authentication",
+          "Basic usage",
+          "Choosing a Claude backend",
+          "Output types",
+          "Extended thinking and reasoning",
+          "Token limits and defaults",
+          "Sampling parameters on newer models",
+          "Provider-specific settings",
+          "Client certificate or proxy",
+          "Prompt caching",
+          "Batch processing for high-volume work",
+          "Environment variables",
+          "Common errors and solutions",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "integrations/google",
+        "file": "src/content/docs/integrations/google.md",
+        "title": "Google",
+        "anchor": "google",
+        "h2": [
+          "Choosing Your Backend",
+          "Setup",
+          "Basic usage",
+          "Full example with tools",
+          "Context Caching",
+          "Thinking Models",
+          "Using Vertex AI",
+          "Structured Output",
+          "`llm_kwargs` Reference",
+          "Client certificate or proxy",
+          "Environment Variables",
+          "Common Errors"
+        ],
+        "note": ""
+      },
+      {
+        "id": "integrations/openai",
+        "file": "src/content/docs/integrations/openai.md",
+        "title": "OpenAI",
+        "anchor": "openai",
+        "h2": [
+          "Prerequisites",
+          "Basic usage",
+          "Full example with tools",
+          "Verify it worked",
+          "API Style",
+          "Prompt Caching",
+          "Reasoning Models",
+          "Structured Output",
+          "OpenAI-Compatible Endpoints",
+          "`llm_kwargs` Reference",
+          "Environment Variables",
+          "Common Errors",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "get-started/first-agent",
+    "url": "/docs/get-started/first-agent",
+    "ownerOldFile": "src/content/docs/get-started/first-agent.mdx",
+    "finalFile": "src/content/docs/get-started/first-agent.mdx",
+    "ownerTitle": "Quickstart",
+    "sources": [
+      {
+        "id": "examples/quickstart",
+        "file": "src/content/docs/examples/quickstart.mdx",
+        "title": "10xGraph Quickstart - Your First Python AI Agent with Tools",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": "Duplicate of the Quickstart."
+      },
+      {
+        "id": "get-started/project-structure",
+        "file": "src/content/docs/get-started/project-structure.mdx",
+        "title": "Project structure",
+        "anchor": "project-structure",
+        "h2": [
+          "Generate the project",
+          "See what init creates",
+          "How the pieces connect",
+          "Read the generated files",
+          "Understand the generated 10xgraph.json",
+          "Fix these before you deploy",
+          "What to do next"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/prebuilt/rag-agent",
+    "url": "/docs/build/prebuilt/rag-agent",
+    "ownerOldFile": "src/content/docs/guides/prebuilt/rag-agent.md",
+    "finalFile": "src/content/docs/build/prebuilt/rag-agent.md",
+    "ownerTitle": "RAGAgent",
+    "sources": [
+      {
+        "id": "examples/rag",
+        "file": "src/content/docs/examples/rag.mdx",
+        "title": "RAG Agent with Qdrant and Reranking in 10xGraph (Python)",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/errors-and-limits",
+    "url": "/docs/build/errors-and-limits",
+    "ownerOldFile": "src/content/docs/concepts/errors-and-limits.md",
+    "finalFile": "src/content/docs/build/errors-and-limits.md",
+    "ownerTitle": "Errors and limits",
+    "sources": [
+      {
+        "id": "examples/resilience",
+        "file": "src/content/docs/examples/resilience.mdx",
+        "title": "Retries, Fallback Models and Circuit Breaker for a Python AI Agent in 10xGraph",
+        "anchor": "retries-and-fallbacks",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Using a different model",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "testing/before-production",
+    "url": "/docs/testing/before-production",
+    "ownerOldFile": "src/content/docs/testing/before-production.md",
+    "finalFile": "src/content/docs/testing/before-production.md",
+    "ownerTitle": "Test before production",
+    "sources": [
+      {
+        "id": "examples/security-regression-evals",
+        "file": "src/content/docs/examples/security-regression-evals.md",
+        "title": "Security regression tests for an agent",
+        "anchor": "security-regressions",
+        "h2": [
+          "The agent under test",
+          "Check 1: an eval set where the right answer is no tool call",
+          "Check 2: no tool outside the allow-list, including after a tool result",
+          "Two things worth knowing about the scorers",
+          "What this shows"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/security/auth",
+    "url": "/docs/serve/security/auth",
+    "ownerOldFile": "src/content/docs/server/auth.mdx",
+    "finalFile": "src/content/docs/serve/security/auth.mdx",
+    "ownerTitle": "Set up API authentication and authorization",
+    "sources": [
+      {
+        "id": "examples/serve-with-auth",
+        "file": "src/content/docs/examples/serve-with-auth.md",
+        "title": "Serve an agent with auth, from init to Docker",
+        "anchor": "example",
+        "h2": [
+          "1. Scaffold the Full setup",
+          "2. Configure the environment",
+          "3. Check the checkpointer before you deploy",
+          "4. Start the server and mint tokens",
+          "5. Call it",
+          "6. Build the container files",
+          "What this shows"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/authorization-scopes",
+        "file": "src/content/docs/guides/authorization-scopes.md",
+        "title": "Authorization scopes",
+        "anchor": "scopes",
+        "h2": [
+          "How the identity reaches your code",
+          "Check a permission",
+          "Control access inside a tool",
+          "Reach in your own storage",
+          "Direct SDK calls",
+          "Common errors and fixes",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/call-services-as-the-user",
+        "file": "src/content/docs/guides/call-services-as-the-user.md",
+        "title": "Calling services as the user",
+        "anchor": "call-services-as-the-user",
+        "h2": [
+          "Why this is a hook and not a setting",
+          "Choose a pattern",
+          "Wiring",
+          "Example: RFC 8693 token exchange",
+          "Example: self-issued short-lived token",
+          "Behind the API server",
+          "Things to know",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/run",
+    "url": "/docs/serve/run",
+    "ownerOldFile": "src/content/docs/server/run-the-server.md",
+    "finalFile": "src/content/docs/serve/run.md",
+    "ownerTitle": "Run the API Server",
+    "sources": [
+      {
+        "id": "examples/serving",
+        "file": "src/content/docs/examples/serving.mdx",
+        "title": "Serve a 10xGraph Agent as a REST and SSE API",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/cli",
+        "file": "src/content/docs/server/cli.md",
+        "title": "CLI Overview",
+        "anchor": "cli",
+        "h2": [
+          "Install the CLI",
+          "What each command does",
+          "Development workflow",
+          "Deployment and operations",
+          "Additional commands",
+          "Global options"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/configure",
+        "file": "src/content/docs/server/configure.md",
+        "title": "Configure 10xgraph.json",
+        "anchor": "configure",
+        "h2": [
+          "Minimal configuration",
+          "Enable thread persistence with a checkpointer",
+          "Set up the memory store",
+          "Wire up dependency injection",
+          "Generate readable thread names",
+          "Enable authentication and authorization",
+          "Choose the cache store (rate limits, run locks, token revocation)",
+          "What is on by default",
+          "Set test and evaluation defaults",
+          "Enable AG-UI for client-side agents",
+          "Control WebSocket connections",
+          "Limit concurrent runs per user",
+          "Control who can read the graph structure",
+          "Keys the server owns in request config",
+          "Configure per environment",
+          "Common configuration issues"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/playground",
+        "file": "src/content/docs/server/playground.md",
+        "title": "Playground",
+        "anchor": "playground",
+        "h2": [
+          "Prerequisites",
+          "Start the playground",
+          "Allow the playground to reach your local server",
+          "Verify the playground works",
+          "The playground pages",
+          "Stopping the playground",
+          "Sharing your agent with others",
+          "Troubleshooting",
+          "Next steps",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/project-setup",
+        "file": "src/content/docs/server/project-setup.md",
+        "title": "Initialize a Project",
+        "anchor": "create-a-project",
+        "h2": [
+          "Prerequisites",
+          "Quickstart: interactive mode",
+          "Non-interactive mode: CLI flags",
+          "What init generates",
+          "How 10xgraph.json is generated",
+          "Overwrite and force flags",
+          "After init: next steps",
+          "Troubleshooting",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/skills",
+    "url": "/docs/build/skills",
+    "ownerOldFile": "src/content/docs/guides/use-skills.md",
+    "finalFile": "src/content/docs/build/skills.md",
+    "ownerTitle": "Give an agent Agent Skills",
+    "sources": [
+      {
+        "id": "examples/skills",
+        "file": "src/content/docs/examples/skills.mdx",
+        "title": "Agent Skills in 10xGraph - On-Demand and Per-Tenant Session Mode",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "build/streaming",
+    "url": "/docs/build/streaming",
+    "ownerOldFile": "src/content/docs/concepts/streaming.md",
+    "finalFile": "src/content/docs/build/streaming.md",
+    "ownerTitle": "Streaming",
+    "sources": [
+      {
+        "id": "examples/streaming",
+        "file": "src/content/docs/examples/streaming.mdx",
+        "title": "Streaming a 10xGraph Python AI Agent with astream and StreamEmitter",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/stream-graph",
+        "file": "src/content/docs/guides/stream-graph.md",
+        "title": "Stream graph responses",
+        "anchor": "stream-a-graph",
+        "h2": [
+          "Set up a graph for streaming",
+          "Stream and handle chunks",
+          "Differentiate partial from complete messages",
+          "Control output detail with ResponseGranularity",
+          "Observe tool calls and progress",
+          "Collect the full response",
+          "Stop a stream early",
+          "Pause and resume with interrupts",
+          "Handle errors in streams",
+          "Complete example: streaming chat app",
+          "Run it in production",
+          "Related guides"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "testing/unit-tests",
+    "url": "/docs/testing/unit-tests",
+    "ownerOldFile": "src/content/docs/testing/unit-tests.md",
+    "finalFile": "src/content/docs/testing/unit-tests.md",
+    "ownerTitle": "Unit Testing",
+    "sources": [
+      {
+        "id": "examples/testing",
+        "file": "src/content/docs/examples/testing.mdx",
+        "title": "Test 10xGraph Agents Without an LLM Using pytest",
+        "anchor": "example",
+        "h2": [
+          "What you will build",
+          "Key concepts",
+          "Run it",
+          "How the code works",
+          "Full code",
+          "Expected output",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "testing/run-tests",
+        "file": "src/content/docs/testing/run-tests.md",
+        "title": "Run Tests",
+        "anchor": "run-tests",
+        "h2": [
+          "Prerequisites",
+          "Run your tests",
+          "Target a specific test path",
+          "Measure code coverage",
+          "Filter tests by keyword expression",
+          "Pass raw pytest arguments",
+          "Configure your testing defaults",
+          "Enforce coverage in CI",
+          "Control output verbosity",
+          "Common workflows",
+          "Troubleshoot common errors",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "get-started/tutorial/build-a-graph",
+    "url": "/docs/get-started/tutorial/build-a-graph",
+    "ownerOldFile": "src/content/docs/get-started/tutorial/build-a-graph.md",
+    "finalFile": "src/content/docs/get-started/tutorial/build-a-graph.md",
+    "ownerTitle": "Build a graph by hand",
+    "sources": [
+      {
+        "id": "get-started/tutorial/mental-model",
+        "file": "src/content/docs/get-started/tutorial/mental-model.md",
+        "title": "Mental Model",
+        "anchor": "mental-model",
+        "h2": [
+          "What you build across the tutorial",
+          "The seven core concepts",
+          "How the concepts fit together",
+          "Next step"
+        ],
+        "note": "Becomes the opening of step 1."
+      }
+    ]
+  },
+  {
+    "target": "glossary",
+    "url": "/docs/glossary",
+    "ownerOldFile": "src/content/docs/glossary/index.md",
+    "finalFile": "src/content/docs/glossary.md",
+    "ownerTitle": "AI Agent Glossary",
+    "sources": [
+      {
+        "id": "glossary/what-is-a-react-agent",
+        "file": "src/content/docs/glossary/what-is-a-react-agent.mdx",
+        "title": "What Is a ReAct Agent? Python Guide with Code Examples",
+        "anchor": "react-agent",
+        "h2": [
+          "How the ReAct loop works",
+          "ReAct vs plain LLM call",
+          "Build a ReAct agent in Python",
+          "Building a ReAct agent with a custom graph",
+          "Serving a ReAct agent",
+          "When to use a ReAct agent",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-a-state-graph",
+        "file": "src/content/docs/glossary/what-is-a-state-graph.mdx",
+        "title": "What Is a State Graph? AI Agent Architecture Guide",
+        "anchor": "state-graph",
+        "h2": [
+          "Why graphs for agents?",
+          "Anatomy of a state graph",
+          "Building a state graph with 10xGraph",
+          "State",
+          "State graphs vs alternatives",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-agent-memory",
+        "file": "src/content/docs/glossary/what-is-agent-memory.mdx",
+        "title": "What Is Agent Memory? Types and Python Implementation",
+        "anchor": "agent-memory",
+        "h2": [
+          "The three types of agent memory",
+          "Implementing episodic memory (thread persistence)",
+          "Implementing semantic memory (long-term store)",
+          "Memory and the API server",
+          "Context window management",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-agent-streaming",
+        "file": "src/content/docs/glossary/what-is-agent-streaming.mdx",
+        "title": "What Is AI Agent Streaming? HTTP Streaming Guide for Python",
+        "anchor": "agent-streaming",
+        "h2": [
+          "How streaming works",
+          "NDJSON streaming vs WebSockets",
+          "Streaming from Python with 10xGraph",
+          "Consuming the stream from TypeScript",
+          "Streaming in a React UI",
+          "Streaming with tool calls",
+          "Streaming in the graph",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-an-ai-agent",
+        "file": "src/content/docs/glossary/what-is-an-ai-agent.mdx",
+        "title": "What Is an AI Agent? Definition and Python Guide (2026)",
+        "anchor": "ai-agent",
+        "h2": [
+          "The core loop",
+          "What makes something an \"agent\" vs a chatbot",
+          "How to build an AI agent in Python",
+          "Serving an AI agent as an API",
+          "Types of AI agents",
+          "Why agents need more than a raw LLM call",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-an-audit-log",
+        "file": "src/content/docs/glossary/what-is-an-audit-log.mdx",
+        "title": "What Is an Audit Log?",
+        "anchor": "audit-log",
+        "h2": [
+          "Why does it matter for agents?",
+          "What should it contain?",
+          "How does 10xGraph do it?",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-an-idempotent-tool-call",
+        "file": "src/content/docs/glossary/what-is-an-idempotent-tool-call.mdx",
+        "title": "What Is an Idempotent Tool Call?",
+        "anchor": "idempotent-tool-call",
+        "h2": [
+          "Why does it matter for agents?",
+          "Which tools are naturally idempotent?",
+          "How do you make a tool idempotent?",
+          "How does 10xGraph help?",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-durable-execution",
+        "file": "src/content/docs/glossary/what-is-durable-execution.mdx",
+        "title": "What Is Durable Execution for AI Agents?",
+        "anchor": "durable-execution",
+        "h2": [
+          "Why does it matter for agents?",
+          "How does durable execution work in general?",
+          "At-least-once, at-most-once and exactly-once",
+          "How does 10xGraph implement it?",
+          "Example",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-model-context-protocol",
+        "file": "src/content/docs/glossary/what-is-model-context-protocol.mdx",
+        "title": "What Is the Model Context Protocol (MCP)? Guide for AI Agents",
+        "anchor": "model-context-protocol",
+        "h2": [
+          "The problem MCP solves",
+          "How MCP works",
+          "Using MCP tools in 10xGraph",
+          "Running your own MCP server",
+          "MCP vs custom tool functions",
+          "MCP transports",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-multi-agent-orchestration",
+        "file": "src/content/docs/glossary/what-is-multi-agent-orchestration.mdx",
+        "title": "What Is Multi-Agent Orchestration? Python Guide",
+        "anchor": "multi-agent-orchestration",
+        "h2": [
+          "Why use multiple agents?",
+          "Orchestration patterns",
+          "Building multi-agent systems with 10xGraph",
+          "Orchestration vs single agent",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-multi-tenancy",
+        "file": "src/content/docs/glossary/what-is-multi-tenancy.mdx",
+        "title": "What Is Multi-Tenancy?",
+        "anchor": "multi-tenancy",
+        "h2": [
+          "Why does it matter for agents?",
+          "How does 10xGraph do it?",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-prompt-injection",
+        "file": "src/content/docs/glossary/what-is-prompt-injection.mdx",
+        "title": "What Is Prompt Injection?",
+        "anchor": "prompt-injection",
+        "h2": [
+          "What are the two forms?",
+          "Why is it dangerous for agents?",
+          "What defends against it?",
+          "What does 10xGraph provide?",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-retrieval-augmented-generation",
+        "file": "src/content/docs/glossary/what-is-retrieval-augmented-generation.mdx",
+        "title": "What Is RAG (Retrieval-Augmented Generation)? Python Guide",
+        "anchor": "retrieval-augmented-generation",
+        "h2": [
+          "Why RAG matters",
+          "How RAG works",
+          "Building a RAG agent with 10xGraph",
+          "RAG vs fine-tuning",
+          "Vector stores supported by 10xGraph",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "glossary/what-is-thread-isolation",
+        "file": "src/content/docs/glossary/what-is-thread-isolation.mdx",
+        "title": "What Is Thread Isolation?",
+        "anchor": "thread-isolation",
+        "h2": [
+          "Why does it matter for agents?",
+          "How does ownership work?",
+          "Why can a client not name a new thread id?",
+          "How does 10xGraph enforce it?",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/observability",
+    "url": "/docs/serve/observability",
+    "ownerOldFile": "src/content/docs/observability/index.md",
+    "finalFile": "src/content/docs/serve/observability/index.md",
+    "ownerTitle": "Observability",
+    "sources": [
+      {
+        "id": "guides/metrics-prometheus-grafana",
+        "file": "src/content/docs/guides/metrics-prometheus-grafana.md",
+        "title": "Metrics with Prometheus and Grafana",
+        "anchor": "metrics",
+        "h2": [
+          "Install",
+          "Configure the metrics block",
+          "Option A: Push with OTLP",
+          "Option B: Scrape with Prometheus",
+          "Metric reference",
+          "Example queries",
+          "Latency buckets",
+          "Streaming routes",
+          "Shutdown flush",
+          "Use it with the legacy OTEL_ENABLED settings",
+          "Troubleshooting",
+          "See also"
+        ],
+        "note": ""
+      },
+      {
+        "id": "guides/send-traces",
+        "file": "src/content/docs/guides/send-traces.md",
+        "title": "Send AI traces",
+        "anchor": "traces",
+        "h2": [
+          "Install",
+          "Choose what the spans carry",
+          "Send to an OTLP endpoint",
+          "Send to Arize Phoenix",
+          "Send to Logfire",
+          "Send to LangSmith",
+          "Send traces from the API server",
+          "Several backends from Python",
+          "Troubleshooting"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/observability",
+        "file": "src/content/docs/server/observability.md",
+        "title": "Logs and server telemetry",
+        "anchor": "logs",
+        "h2": [
+          "Logs",
+          "Metrics",
+          "Error tracking with Sentry",
+          "The observability API endpoint",
+          "What is in your traces",
+          "Related docs"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/security/protect-the-server",
+    "url": "/docs/serve/security/protect-the-server",
+    "ownerOldFile": "src/content/docs/concepts/security-and-validators.md",
+    "finalFile": "src/content/docs/serve/security/protect-the-server.md",
+    "ownerTitle": "Security and Validators",
+    "sources": [
+      {
+        "id": "guides/protect-against-prompt-injection",
+        "file": "src/content/docs/guides/protect-against-prompt-injection.md",
+        "title": "Validate input and guard prompts",
+        "anchor": "prompt-injection",
+        "h2": [
+          "Step 1: Register the default validators",
+          "Step 2: Choose strict or lenient mode",
+          "Step 3: Handle validation errors in your API",
+          "Step 4 (optional): Add custom patterns",
+          "Step 5 (optional): Modify messages instead of blocking",
+          "What the default validator detects",
+          "Add your own checks",
+          "Where each check runs",
+          "Validate tool, MCP and RAG output",
+          "Check state with lifecycle hooks",
+          "Verify it worked",
+          "Common errors and fixes",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "security/use-mutual-tls",
+        "file": "src/content/docs/security/use-mutual-tls.md",
+        "title": "Use mutual TLS",
+        "anchor": "mutual-tls",
+        "h2": [
+          "Client to API",
+          "API to Postgres",
+          "API to Redis",
+          "API to the LLM",
+          "API to MCP",
+          "Things to know",
+          "Not covered today"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/cors-and-security-headers",
+        "file": "src/content/docs/server/cors-and-security-headers.md",
+        "title": "CORS and security headers",
+        "anchor": "cors-and-security-headers",
+        "h2": [
+          "CORS",
+          "Security headers",
+          "Request size limits",
+          "Trusted proxies",
+          "Troubleshooting"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/rate-limiting",
+        "file": "src/content/docs/server/rate-limiting.md",
+        "title": "Configure Rate Limiting",
+        "anchor": "rate-limiting",
+        "h2": [
+          "How it works",
+          "Single process (development)",
+          "Another store",
+          "Identity modes",
+          "WebSocket handshakes count too",
+          "Behind a reverse proxy",
+          "Excluding paths",
+          "Disabling rate limiting",
+          "What clients see when limited",
+          "Troubleshooting",
+          "See also"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/jobs",
+    "url": "/docs/serve/jobs",
+    "ownerOldFile": "src/content/docs/jobs/index.md",
+    "finalFile": "src/content/docs/serve/jobs.md",
+    "ownerTitle": "Background jobs",
+    "sources": [
+      {
+        "id": "guides/run-background-tasks",
+        "file": "src/content/docs/guides/run-background-tasks.md",
+        "title": "Run work in the background",
+        "anchor": "in-process",
+        "h2": [
+          "Quick start",
+          "Verify it worked",
+          "Set a timeout",
+          "Track task status",
+          "Wait for all tasks before shutdown",
+          "Graceful shutdown integration",
+          "Common errors",
+          "Run it in production",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/background-tasks",
+        "file": "src/content/docs/server/background-tasks.md",
+        "title": "Run background tasks with a worker",
+        "anchor": "worker",
+        "h2": [
+          "Install",
+          "Configure",
+          "Write a task",
+          "Run the worker and the scheduler",
+          "Start a task from Python",
+          "Schedules",
+          "Start a task over HTTP",
+          "Auth in the worker",
+          "Monitoring and errors",
+          "Cancel and progress",
+          "Status and results",
+          "Retries",
+          "Delivery guarantees",
+          "Shutdown",
+          "Redis keys and outages",
+          "Limits"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "client/frameworks",
+    "url": "/docs/client/frameworks",
+    "ownerOldFile": "src/content/docs/client/nextjs-and-react.md",
+    "finalFile": "src/content/docs/client/frameworks.md",
+    "ownerTitle": "Call 10xGraph from Next.js and React",
+    "sources": [
+      {
+        "id": "integrations/copilotkit",
+        "file": "src/content/docs/integrations/copilotkit.md",
+        "title": "Build a chat frontend with CopilotKit and 10xGraph",
+        "anchor": "copilotkit",
+        "h2": [
+          "System architecture",
+          "Prerequisites",
+          "Set up the Next.js route handler",
+          "Build the chat page",
+          "Frontend tools: run code in the browser",
+          "Human-in-the-loop: approvals with interrupt()",
+          "Shared state and real-time updates",
+          "Frontend context and configuration",
+          "Limitations and known behavior",
+          "What maps to what",
+          "Interrupt mapping"
+        ],
+        "note": "Overlaps examples/copilotkit-agui."
+      }
+    ]
+  },
+  {
+    "target": "serve/platform",
+    "url": "/docs/serve/platform",
+    "ownerOldFile": "src/content/docs/production/index.md",
+    "finalFile": "src/content/docs/serve/platform/index.md",
+    "ownerTitle": "Platform overview",
+    "sources": [
+      {
+        "id": "production/architecture",
+        "file": "src/content/docs/production/architecture.md",
+        "title": "Architecture",
+        "anchor": "architecture",
+        "h2": [
+          "The shape of a deployment",
+          "The request path",
+          "Where state lives",
+          "Stateless and stateful parts",
+          "Where logs and audit lines go",
+          "What this does not give you",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/security",
+    "url": "/docs/serve/security",
+    "ownerOldFile": "src/content/docs/security/index.md",
+    "finalFile": "src/content/docs/serve/security/index.md",
+    "ownerTitle": "Security and access",
+    "sources": [
+      {
+        "id": "production/security-model",
+        "file": "src/content/docs/production/security-model.md",
+        "title": "Security Model",
+        "anchor": "security-model",
+        "h2": [
+          "Trust boundaries",
+          "Threats and what the server does",
+          "What a client can and cannot send",
+          "What production mode refuses at startup",
+          "What you must still do",
+          "What 10xGraph does not protect",
+          "Intentional design",
+          "Verify it yourself",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "production/shared-responsibility",
+        "file": "src/content/docs/production/shared-responsibility.md",
+        "title": "Shared responsibility",
+        "anchor": "shared-responsibility",
+        "h2": [
+          "The recommended setup",
+          "What 10xGraph enforces",
+          "What you own",
+          "What the CLI tells you",
+          "How to evaluate 10xGraph",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/platform/performance",
+    "url": "/docs/serve/platform/performance",
+    "ownerOldFile": "src/content/docs/production/scaling.md",
+    "finalFile": "src/content/docs/serve/platform/performance.md",
+    "ownerTitle": "Scaling and reliability",
+    "sources": [
+      {
+        "id": "production/where-the-time-goes",
+        "file": "src/content/docs/production/where-the-time-goes.md",
+        "title": "Where the time goes",
+        "anchor": "where-the-time-goes",
+        "h2": [
+          "Setup",
+          "Overhead by load level",
+          "Where the time goes, by stage",
+          "Storage calls per run",
+          "Engine only: no API, no database",
+          "Limits of these numbers",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "project",
+    "url": "/docs/project",
+    "ownerOldFile": "src/content/docs/project/index.md",
+    "finalFile": "src/content/docs/project/index.md",
+    "ownerTitle": "Project and releases",
+    "sources": [
+      {
+        "id": "project/roadmap",
+        "file": "src/content/docs/project/roadmap.md",
+        "title": "Roadmap and known gaps",
+        "anchor": "roadmap",
+        "h2": [
+          "In 1.0",
+          "Not implemented yet",
+          "Partial support",
+          "Deliberately out of scope",
+          "Stability commitments"
+        ],
+        "note": ""
+      },
+      {
+        "id": "project/stability",
+        "file": "src/content/docs/project/stability.md",
+        "title": "Stability and deprecation policy",
+        "anchor": "stability-and-deprecation",
+        "h2": [
+          "What does not break in 1.x",
+          "What can change in a minor release",
+          "How a deprecation works",
+          "Already deprecated, removed in 2.0",
+          "Versions across the three packages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "project/support",
+        "file": "src/content/docs/project/support.md",
+        "title": "Getting help",
+        "anchor": "getting-help",
+        "h2": [
+          "Start here",
+          "Ask a question",
+          "File a good bug report",
+          "Commercial support",
+          "Contributing a fix"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "project/upgrade",
+    "url": "/docs/project/upgrade",
+    "ownerOldFile": "src/content/docs/project/upgrade-to-1.1.md",
+    "finalFile": "src/content/docs/project/upgrade.md",
+    "ownerTitle": "Upgrade from 1.0 to 1.1",
+    "sources": [
+      {
+        "id": "project/upgrade-to-0.9",
+        "file": "src/content/docs/project/upgrade-to-0.9.md",
+        "title": "Upgrade to 0.9",
+        "anchor": "to-0-9",
+        "h2": [
+          "Breaking changes",
+          "New defaults that change behaviour",
+          "Database migration",
+          "Verification checklist",
+          "Related"
+        ],
+        "note": ""
+      },
+      {
+        "id": "project/upgrade-to-1.0",
+        "file": "src/content/docs/project/upgrade-to-1.0.md",
+        "title": "Upgrade from 0.x to 1.0",
+        "anchor": "from-0-x-to-1-0",
+        "h2": [
+          "Install 1.0",
+          "Versioning from 1.0",
+          "Auth, roles and reach",
+          "Postgres memory, tenant columns and safer scopes",
+          "Shared state: the cache store",
+          "Core (`10xgraph`)",
+          "API server (`10xgraph-api`)",
+          "TypeScript client (`10xgraph-client`)",
+          "Database migration",
+          "Verification checklist",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/api-cli/configuration",
+    "url": "/docs/reference/api-cli/configuration",
+    "ownerOldFile": "src/content/docs/reference/api-cli/configuration.mdx",
+    "finalFile": "src/content/docs/reference/api-cli/configuration.mdx",
+    "ownerTitle": "10xgraph.json configuration reference",
+    "sources": [
+      {
+        "id": "reference/api-cli/auth",
+        "file": "src/content/docs/reference/api-cli/auth.md",
+        "title": "Authentication",
+        "anchor": "auth",
+        "h2": [
+          "No authentication (default)",
+          "JWT authentication",
+          "Sending auth over WebSocket",
+          "Custom authentication backend",
+          "Authorization (roles, permissions, reach)",
+          "Public paths"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/api-cli/cache-store",
+        "file": "src/content/docs/reference/api-cli/cache-store.md",
+        "title": "BaseCacheStore reference",
+        "anchor": "cache-store",
+        "h2": [
+          "Methods",
+          "Rules a custom store must keep",
+          "See also"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/api-cli/environment",
+        "file": "src/content/docs/reference/api-cli/environment.md",
+        "title": "Environment Variables",
+        "anchor": "environment-variables",
+        "h2": [
+          "Application variables",
+          "Startup check variables",
+          "Security headers",
+          "CORS variables",
+          "Authentication variables",
+          "Redis variables",
+          "Snowflake ID variables",
+          "Observability",
+          "Error tracking and sampling",
+          "Media and multimodal",
+          "Request limits",
+          "API path variables",
+          "Server concurrency",
+          "LLM provider variables",
+          "CLI variables"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/api-cli/rate-limiting",
+        "file": "src/content/docs/reference/api-cli/rate-limiting.md",
+        "title": "Rate Limiting",
+        "anchor": "rate-limiting",
+        "h2": [
+          "Configuration fields",
+          "Bucket keys",
+          "Proxy hops and X-Forwarded-For",
+          "Response headers and errors",
+          "WebSocket handshakes and graph runs",
+          "Cache store",
+          "See also"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/client/client",
+    "url": "/docs/reference/client/client",
+    "ownerOldFile": "src/content/docs/reference/client/client.md",
+    "finalFile": "src/content/docs/reference/client/client.md",
+    "ownerTitle": "TenxGraphClient",
+    "sources": [
+      {
+        "id": "reference/client/auth",
+        "file": "src/content/docs/reference/client/auth.md",
+        "title": "Client authentication",
+        "anchor": "auth",
+        "h2": [
+          "Import",
+          "`TenxGraphAuth` union type",
+          "Bearer token auth",
+          "Basic auth",
+          "Custom header auth",
+          "No auth",
+          "Additional headers",
+          "Auth header precedence",
+          "WebSocket authentication",
+          "Matching client auth to server auth configuration",
+          "Obtaining a JWT token",
+          "Who am I: `me()`",
+          "Cookie credentials",
+          "Common errors",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/client/errors",
+        "file": "src/content/docs/reference/client/errors.md",
+        "title": "Error handling",
+        "anchor": "errors",
+        "h2": [
+          "How the client picks an error class",
+          "TenxGraphError (base class)",
+          "HTTP status errors",
+          "Graph and node errors",
+          "Storage errors",
+          "Serialization, schema and metrics errors",
+          "A complete recovery strategy",
+          "Build errors in your own proxy",
+          "Response shapes",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/client/data",
+    "url": "/docs/reference/client/data",
+    "ownerOldFile": "src/content/docs/reference/client/threads.md",
+    "finalFile": "src/content/docs/reference/client/data.md",
+    "ownerTitle": "Threads",
+    "sources": [
+      {
+        "id": "reference/client/files",
+        "file": "src/content/docs/reference/client/files.md",
+        "title": "Files",
+        "anchor": "files",
+        "h2": [
+          "Upload flow",
+          "`uploadFile(file)`",
+          "`getFile(fileId)`",
+          "`deleteFile(fileId)`",
+          "`getFileInfo(fileId)`",
+          "`getFileAccessUrl(fileId)`",
+          "`getMultimodalConfig()`",
+          "Supported MIME types",
+          "Complete example: image Q&A",
+          "Common errors",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/client/memory",
+        "file": "src/content/docs/reference/client/memory.md",
+        "title": "Memory",
+        "anchor": "memory",
+        "h2": [
+          "Imported enums",
+          "`storeMemory(request)`",
+          "`searchMemory(request)`",
+          "`getMemory(memoryId, options?)`",
+          "`updateMemory(memoryId, content, options?)`",
+          "`deleteMemory(memoryId, options?)`",
+          "`listMemories(options?)`",
+          "`forgetMemories(options?)`",
+          "Filters",
+          "Complete example: memory-enhanced agent",
+          "Common errors",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/client/calls",
+    "url": "/docs/reference/client/calls",
+    "ownerOldFile": "src/content/docs/reference/client/invoke.md",
+    "finalFile": "src/content/docs/reference/client/calls.md",
+    "ownerTitle": "invoke()",
+    "sources": [
+      {
+        "id": "reference/client/graph",
+        "file": "src/content/docs/reference/client/graph.md",
+        "title": "Graph control",
+        "anchor": "graph-control",
+        "h2": [
+          "`ping()`",
+          "`graph()`",
+          "`graphTools()`",
+          "`observability(threadId, runId?)`",
+          "`graphStateSchema()`",
+          "`stopGraph(threadId, config?)`",
+          "`fixGraph(threadId, config?)`",
+          "`AgentState`",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/client/realtime",
+        "file": "src/content/docs/reference/client/realtime.md",
+        "title": "realtime()",
+        "anchor": "realtime",
+        "h2": [
+          "Signature",
+          "Parameters",
+          "`RealtimeSession`",
+          "Event channels",
+          "Authentication",
+          "Reconnect and resume",
+          "Examples",
+          "Audio format",
+          "Common issues",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/client/stream",
+        "file": "src/content/docs/reference/client/stream.md",
+        "title": "stream()",
+        "anchor": "stream",
+        "h2": [
+          "Signature",
+          "Parameters",
+          "Return value: `AsyncGenerator<StreamChunk>`",
+          "`StreamEventType`",
+          "Async iterator examples",
+          "`StreamRequest` (advanced)",
+          "Stream format",
+          "invoke() vs stream() comparison",
+          "Common errors",
+          "What you learned",
+          "Next step"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/agent",
+    "url": "/docs/reference/python/agent",
+    "ownerOldFile": "src/content/docs/reference/python/agent.md",
+    "finalFile": "src/content/docs/reference/python/agent.md",
+    "ownerTitle": "Agent",
+    "sources": [
+      {
+        "id": "reference/python/adapters",
+        "file": "src/content/docs/reference/python/adapters.md",
+        "title": "Response adapters",
+        "anchor": "response-adapters",
+        "h2": [
+          "ConverterType",
+          "BaseConverter",
+          "OpenAIConverter",
+          "OpenAIResponsesConverter",
+          "GoogleGenAIConverter",
+          "AnthropicConverter",
+          "Related pages"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/python/llm",
+        "file": "src/content/docs/reference/python/llm.md",
+        "title": "LLM Utilities",
+        "anchor": "llm-utilities",
+        "h2": [
+          "When to use this",
+          "Import paths",
+          "`call_llm`",
+          "`resolve_provider_and_model`",
+          "`detect_provider`",
+          "`create_llm_client`",
+          "Request timeout",
+          "Common errors",
+          "Related docs"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/runtime-utilities",
+    "url": "/docs/reference/python/runtime-utilities",
+    "ownerOldFile": "src/content/docs/reference/python/runtime-utilities.md",
+    "finalFile": "src/content/docs/reference/python/runtime-utilities.md",
+    "ownerTitle": "Runtime utilities",
+    "sources": [
+      {
+        "id": "reference/python/background-tasks",
+        "file": "src/content/docs/reference/python/background-tasks.md",
+        "title": "Background Task Manager",
+        "anchor": "background-tasks",
+        "h2": [
+          "Import path",
+          "Getting the instance",
+          "`BackgroundTaskManager`",
+          "`TaskMetadata`",
+          "Lifecycle and shutdown",
+          "Common errors and fixes"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/python/id-generator",
+        "file": "src/content/docs/reference/python/id-generator.md",
+        "title": "ID Generator",
+        "anchor": "id-generator",
+        "h2": [
+          "Import path",
+          "Choose a generator",
+          "`IDType`",
+          "`BaseIDGenerator`",
+          "Built-in generators",
+          "Write a custom generator",
+          "Read the generated ID in a node",
+          "Distributed deployments",
+          "Common errors"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/python/stream-emitter",
+        "file": "src/content/docs/reference/python/stream-emitter.md",
+        "title": "StreamEmitter",
+        "anchor": "stream-emitter",
+        "h2": [
+          "Import",
+          "Declare the emitter in a tool",
+          "Methods",
+          "Attributes",
+          "Chunk shape",
+          "Streaming versus invoke",
+          "Thread safety",
+          "Complete example",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/graph",
+    "url": "/docs/reference/python/graph",
+    "ownerOldFile": "src/content/docs/reference/python/graph.md",
+    "finalFile": "src/content/docs/reference/python/graph.md",
+    "ownerTitle": "Graph",
+    "sources": [
+      {
+        "id": "reference/python/control-flow",
+        "file": "src/content/docs/reference/python/control-flow.md",
+        "title": "Control flow",
+        "anchor": "control-flow",
+        "h2": [
+          "Import paths",
+          "`Command`",
+          "`interrupt()`",
+          "`Interrupt`",
+          "`GraphInterrupt`",
+          "`pending_interrupt()`",
+          "`create_handoff_tool()`",
+          "`is_handoff_tool()`",
+          "Common errors"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/evaluation",
+    "url": "/docs/reference/python/evaluation",
+    "ownerOldFile": "src/content/docs/reference/python/evaluation.md",
+    "finalFile": "src/content/docs/reference/python/evaluation.md",
+    "ownerTitle": "Evaluation",
+    "sources": [
+      {
+        "id": "reference/python/evaluation-criteria",
+        "file": "src/content/docs/reference/python/evaluation-criteria.md",
+        "title": "Evaluation criteria",
+        "anchor": "criteria",
+        "h2": [
+          "Import paths",
+          "Which criterion do I want?",
+          "Common interface",
+          "String and keyword criteria",
+          "Base classes for custom criteria",
+          "LLM-judged criteria",
+          "Trajectory criteria",
+          "Composing criteria",
+          "Writing your own criterion",
+          "Simulation goals (UserSimulator only)",
+          "Common errors"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/python/evaluation-harness",
+        "file": "src/content/docs/reference/python/evaluation-harness.md",
+        "title": "Evaluation harness",
+        "anchor": "harness",
+        "h2": [
+          "Import paths",
+          "Quick-start helpers",
+          "Test-authoring helpers",
+          "Batch running",
+          "Reporting",
+          "Result and token data models",
+          "Event capture",
+          "Common errors"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/error-codes",
+    "url": "/docs/reference/error-codes",
+    "ownerOldFile": "src/content/docs/reference/error-codes.md",
+    "finalFile": "src/content/docs/reference/error-codes.md",
+    "ownerTitle": "Error Codes Reference",
+    "sources": [
+      {
+        "id": "reference/python/exceptions",
+        "file": "src/content/docs/reference/python/exceptions.md",
+        "title": "Exceptions",
+        "anchor": "python-exceptions",
+        "h2": [
+          "Exception hierarchy and API status codes",
+          "GraphError",
+          "NodeError",
+          "NodeTimeoutError",
+          "GraphRecursionError",
+          "InterruptMismatchError",
+          "ResumeValidationError",
+          "GraphStopRequested",
+          "StorageError",
+          "TransientStorageError",
+          "SerializationError",
+          "SchemaVersionError",
+          "StaleStateError",
+          "ResourceNotFoundError",
+          "MessageNotFoundError",
+          "ToolDenied",
+          "MetricsError",
+          "UnsupportedMediaInputError",
+          "ModelNotFoundError"
+        ],
+        "note": "One errors page: codes and exceptions."
+      }
+    ]
+  },
+  {
+    "target": "reference/python/callbacks",
+    "url": "/docs/reference/python/callbacks",
+    "ownerOldFile": "src/content/docs/reference/python/callback-manager.md",
+    "finalFile": "src/content/docs/reference/python/callbacks.md",
+    "ownerTitle": "Callback Manager",
+    "sources": [
+      {
+        "id": "reference/python/lifecycle-callbacks",
+        "file": "src/content/docs/reference/python/lifecycle-callbacks.md",
+        "title": "Lifecycle Callbacks",
+        "anchor": "lifecycle-callbacks",
+        "h2": [
+          "Import",
+          "GraphLifecycleContext",
+          "GraphLifecycleHook",
+          "Register a hook",
+          "Common errors"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/state",
+    "url": "/docs/reference/python/state",
+    "ownerOldFile": "src/content/docs/reference/python/state.md",
+    "finalFile": "src/content/docs/reference/python/state.md",
+    "ownerTitle": "State",
+    "sources": [
+      {
+        "id": "reference/python/messages",
+        "file": "src/content/docs/reference/python/messages.md",
+        "title": "Messages",
+        "anchor": "messages",
+        "h2": [
+          "Import paths",
+          "`Message`",
+          "Content blocks",
+          "`MediaRef`",
+          "`AnnotationRef`",
+          "`TokenUsages`",
+          "Inspect the blocks in a message"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/tools",
+    "url": "/docs/reference/python/tools",
+    "ownerOldFile": "src/content/docs/reference/python/tools.md",
+    "finalFile": "src/content/docs/reference/python/tools.md",
+    "ownerTitle": "Tools",
+    "sources": [
+      {
+        "id": "reference/python/prebuilt-tools",
+        "file": "src/content/docs/reference/python/prebuilt-tools.md",
+        "title": "Prebuilt tools",
+        "anchor": "prebuilt-tools",
+        "h2": [
+          "Import",
+          "Use the tools in a ToolNode",
+          "fetch_url",
+          "file_read",
+          "file_write",
+          "file_search",
+          "google_web_search",
+          "vertex_ai_search",
+          "safe_calculator",
+          "make_user_memory_tool",
+          "make_agent_memory_tool"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/python/media",
+    "url": "/docs/reference/python/media",
+    "ownerOldFile": "src/content/docs/reference/python/media.md",
+    "finalFile": "src/content/docs/reference/python/media.md",
+    "ownerTitle": "Media",
+    "sources": [
+      {
+        "id": "reference/python/realtime",
+        "file": "src/content/docs/reference/python/realtime.md",
+        "title": "Realtime audio",
+        "anchor": "realtime",
+        "h2": [
+          "Import paths",
+          "AudioAgent",
+          "CompiledGraph.arealtime() / realtime()",
+          "LiveInputQueue",
+          "LiveInput",
+          "RealtimeConfig",
+          "VADConfig",
+          "ReconnectConfig",
+          "RealtimeEvent",
+          "RealtimeClient (Protocol)",
+          "Lifecycle hooks",
+          "API server integration",
+          "Common errors"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/rest-api/graph",
+    "url": "/docs/reference/rest-api/graph",
+    "ownerOldFile": "src/content/docs/reference/rest-api/graph.md",
+    "finalFile": "src/content/docs/reference/rest-api/graph.md",
+    "ownerTitle": "Graph endpoints",
+    "sources": [
+      {
+        "id": "reference/rest-api/ag-ui",
+        "file": "src/content/docs/reference/rest-api/ag-ui.md",
+        "title": "AG-UI endpoint",
+        "anchor": "ag-ui",
+        "h2": [
+          "Enabling the endpoint",
+          "POST /v1/ag-ui",
+          "Event stream",
+          "Interrupts",
+          "Client tools",
+          "Authentication",
+          "Error responses",
+          "One run per thread",
+          "Idempotency",
+          "Request size limits"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/rest-api/live",
+        "file": "src/content/docs/reference/rest-api/live.md",
+        "title": "Live WebSocket endpoint",
+        "anchor": "live-websocket",
+        "h2": [
+          "Authentication",
+          "Connection limits",
+          "Init frame (client -> server, first frame)",
+          "Upstream frames (client -> server)",
+          "Downstream frames (server -> client)",
+          "WebSocket close codes",
+          "Scope: audio and text only"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/rest-api/overview",
+    "url": "/docs/reference/rest-api/overview",
+    "ownerOldFile": "src/content/docs/reference/rest-api/conventions.md",
+    "finalFile": "src/content/docs/reference/rest-api/overview.md",
+    "ownerTitle": "Conventions and permissions",
+    "sources": [
+      {
+        "id": "reference/rest-api/config",
+        "file": "src/content/docs/reference/rest-api/config.md",
+        "title": "Configuration endpoints",
+        "anchor": "configuration-endpoints",
+        "h2": [
+          "Get the multimodal configuration",
+          "Response fields",
+          "Related"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/rest-api/observability",
+        "file": "src/content/docs/reference/rest-api/observability.md",
+        "title": "Observability endpoints",
+        "anchor": "observability-endpoints",
+        "h2": [
+          "GET /v1/observability/`{thread_id}`",
+          "Availability",
+          "See also"
+        ],
+        "note": ""
+      },
+      {
+        "id": "reference/rest-api/ping",
+        "file": "src/content/docs/reference/rest-api/ping.md",
+        "title": "Health check endpoint",
+        "anchor": "health-check",
+        "h2": [
+          "GET /ping",
+          "GET /health/ready",
+          "Authentication and middleware",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "reference/rest-api/memory-and-files",
+    "url": "/docs/reference/rest-api/memory-and-files",
+    "ownerOldFile": "src/content/docs/reference/rest-api/memory-store.md",
+    "finalFile": "src/content/docs/reference/rest-api/memory-and-files.md",
+    "ownerTitle": "Memory store endpoints",
+    "sources": [
+      {
+        "id": "reference/rest-api/files",
+        "file": "src/content/docs/reference/rest-api/files.md",
+        "title": "File upload endpoints",
+        "anchor": "files",
+        "h2": [
+          "POST /v1/files/upload",
+          "GET /v1/files",
+          "GET /v1/files/{file_id}",
+          "GET /v1/files/{file_id}/info",
+          "GET /v1/files/{file_id}/url",
+          "Using a file_id in a message",
+          "Error responses",
+          "DELETE /v1/files/{file_id}",
+          "Permissions"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/call-your-agent",
+    "url": "/docs/serve/call-your-agent",
+    "ownerOldFile": "src/content/docs/server/invoke-and-stream.md",
+    "finalFile": "src/content/docs/serve/call-your-agent.md",
+    "ownerTitle": "Invoke and stream over REST",
+    "sources": [
+      {
+        "id": "server/ag-ui",
+        "file": "src/content/docs/server/ag-ui.md",
+        "title": "Serve your agent over AG-UI",
+        "anchor": "ag-ui",
+        "h2": [
+          "Install the AG-UI extra",
+          "Enable the endpoint in 10xgraph.json",
+          "Test the endpoint",
+          "Connect your frontend",
+          "Configure for production",
+          "Related"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/files-and-multimodal",
+        "file": "src/content/docs/server/files-and-multimodal.md",
+        "title": "Handle files and multimodal input",
+        "anchor": "files",
+        "h2": [
+          "How it works",
+          "Upload a file",
+          "Reference a file in a message",
+          "Document extraction and caching",
+          "External media URLs",
+          "Delete a file and file lifecycle",
+          "Query the server's media configuration",
+          "Storage backends",
+          "Cloud listing, quotas and thread delete",
+          "Signed URLs and direct access",
+          "Production deployment checklist",
+          "See also"
+        ],
+        "note": ""
+      },
+      {
+        "id": "server/websockets",
+        "file": "src/content/docs/server/websockets.md",
+        "title": "WebSocket streaming and realtime",
+        "anchor": "websockets",
+        "h2": [
+          "When to use WebSocket",
+          "Authentication",
+          "Turn-based streaming: `/v1/graph/ws`",
+          "Realtime audio: `/v1/graph/live`",
+          "Configuration",
+          "Close codes",
+          "Proxy settings",
+          "Example: TypeScript client",
+          "Example: Raw WebSocket in JavaScript",
+          "Troubleshooting",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "serve/data/your-database",
+    "url": "/docs/serve/data/your-database",
+    "ownerOldFile": "src/content/docs/server/bring-your-own-backend.md",
+    "finalFile": "src/content/docs/serve/data/your-database.md",
+    "ownerTitle": "Bring your own backend",
+    "sources": [
+      {
+        "id": "server/backup-and-restore",
+        "file": "src/content/docs/server/backup-and-restore.md",
+        "title": "Backup and restore",
+        "anchor": "backup-and-restore",
+        "h2": [
+          "What is durable and what is not",
+          "The cache and the version guard",
+          "Tables and schema",
+          "Back up",
+          "Restore",
+          "Retention and data deletion",
+          "Test your restore",
+          "Related"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "testing/run-evals",
+    "url": "/docs/testing/run-evals",
+    "ownerOldFile": "src/content/docs/testing/run-evals.md",
+    "finalFile": "src/content/docs/testing/run-evals.md",
+    "ownerTitle": "Run Evaluations",
+    "sources": [
+      {
+        "id": "testing/evals-in-pytest",
+        "file": "src/content/docs/testing/evals-in-pytest.md",
+        "title": "Running Evaluations in pytest",
+        "anchor": "in-pytest",
+        "h2": [
+          "Prerequisites",
+          "Quick start",
+          "Set up evaluation fixtures",
+          "Run evals with the @eval_test decorator",
+          "Run evals with the standalone `run_eval` function",
+          "Assert on specific criteria",
+          "Parametrize tests with individual eval cases",
+          "Build eval sets programmatically",
+          "Common errors and fixes",
+          "Next steps"
+        ],
+        "note": ""
+      },
+      {
+        "id": "testing/reports",
+        "file": "src/content/docs/testing/reports.md",
+        "title": "Evaluation Reports",
+        "anchor": "reports",
+        "h2": [
+          "Report types",
+          "HTML report",
+          "JSON report",
+          "JUnit XML report",
+          "EvalReport object",
+          "ReporterConfig reference",
+          "Running reporters manually",
+          "Combined reports from multiple eval files",
+          "Interpreting results",
+          "Next steps"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "target": "troubleshooting",
+    "url": "/docs/troubleshooting",
+    "ownerOldFile": "src/content/docs/troubleshooting/index.md",
+    "finalFile": "src/content/docs/troubleshooting.md",
+    "ownerTitle": "Troubleshooting",
+    "sources": [
+      {
+        "id": "troubleshooting/api-server",
+        "file": "src/content/docs/troubleshooting/api-server.md",
+        "title": "API Server Troubleshooting",
+        "anchor": "api-server",
+        "h2": [
+          "Server troubleshooting map",
+          "Startup issues",
+          "Request-time issues",
+          "Production and deployment issues",
+          "Error codes",
+          "Related docs",
+          "What you learned"
+        ],
+        "note": ""
+      },
+      {
+        "id": "troubleshooting/client",
+        "file": "src/content/docs/troubleshooting/client.md",
+        "title": "Client Troubleshooting",
+        "anchor": "client",
+        "h2": [
+          "Decide whether the client or the server is at fault",
+          "Fix requests that fail immediately",
+          "Fix 429 responses",
+          "Fix browser requests that fail while curl works",
+          "Fix lost conversations and thread continuity",
+          "Fix streaming that behaves differently from invoke",
+          "Fix WebSocket connection failures",
+          "Error code quick reference",
+          "Related pages",
+          "What you learned"
+        ],
+        "note": ""
+      },
+      {
+        "id": "troubleshooting/installation",
+        "file": "src/content/docs/troubleshooting/installation.md",
+        "title": "Installation troubleshooting",
+        "anchor": "installation",
+        "h2": [
+          "Find the failing layer",
+          "Fix a failed pip install",
+          "Fix a missing 10xgraph command",
+          "Upgrade from the old agentflow packages",
+          "Fix import errors after installing",
+          "Fix optional features that fail at runtime",
+          "Fix environment variables that seem ignored",
+          "Related docs",
+          "What you learned"
+        ],
+        "note": ""
+      },
+      {
+        "id": "troubleshooting/playground",
+        "file": "src/content/docs/troubleshooting/playground.md",
+        "title": "Playground Troubleshooting",
+        "anchor": "playground",
+        "h2": [
+          "How `10xgraph dev` works",
+          "Issue: browser opens but playground cannot connect",
+          "Issue: \"Your browser blocked the local server\"",
+          "Issue: playground loads but requests fail silently",
+          "Issue: every page says you are not connected",
+          "Issue: the Live page will not start a session",
+          "Issue: the microphone does not work on the Live page",
+          "Issue: the paperclip in the chat composer does nothing",
+          "Issue: an Inspect page is empty",
+          "Issue: mixed-content or browser security warnings",
+          "Issue: connection works locally but not when sharing the URL",
+          "Verification checklist",
+          "Related docs",
+          "What you learned"
+        ],
+        "note": ""
+      },
+      {
+        "id": "troubleshooting/providers",
+        "file": "src/content/docs/troubleshooting/providers.md",
+        "title": "Provider errors",
+        "anchor": "providers",
+        "h2": [
+          "Fix a missing SDK extra",
+          "Fix authentication and API key errors",
+          "Fix model name and access errors",
+          "Handle rate limits and transient errors",
+          "Configure Vertex AI",
+          "Configure Claude on Vertex AI or Bedrock",
+          "Fix timeouts and slow responses",
+          "Related pages"
+        ],
+        "note": ""
+      }
+    ]
+  }
+]

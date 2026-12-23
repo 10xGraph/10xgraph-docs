@@ -28,4 +28,4 @@ npm install 10xgraph-client
 
 - `AgentFlowClient`, `AgentFlowConfig`, `AgentFlowError`, `AgentFlowAuth`, `AgentFlowBearerAuth`, `AgentFlowBasicAuth` and `AgentFlowHeaderAuth` are exported as aliases of the same classes and types, so existing code and `instanceof` checks keep working. They are removed in 2.0.
 
-See [Coming from Agentflow](/docs/get-started/coming-from-agentflow) for the full migration.
+See [Coming from Agentflow](/docs/get-started/installation) for the full migration.

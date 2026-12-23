@@ -2,7 +2,7 @@
 title: Thread endpoints
 seoTitle: "Threads REST API reference"
 description: "Reference for the 10xGraph REST endpoints that read and write thread state and messages, with request fields, responses, and auth requirements."
-section: Reference
+section: "Reference"
 group: "REST API"
 order: 340
 label: Threads
@@ -39,14 +39,14 @@ There is no create-thread route: omit `thread_id` on invoke or stream. With `run
 
 ## Response envelope and shared rules
 
-Every successful response is a JSON object with a `data` field holding the result and a `metadata` object with `request_id`, `timestamp` and `message`. The examples below show only the `data` value. If no checkpointer is configured, the routes return `503` with `Checkpointer is not configured`. See [REST API conventions](/docs/reference/rest-api/conventions) for the full envelope and error format.
+Every successful response is a JSON object with a `data` field holding the result and a `metadata` object with `request_id`, `timestamp` and `message`. The examples below show only the `data` value. If no checkpointer is configured, the routes return `503` with `Checkpointer is not configured`. See [REST API conventions](/docs/reference/rest-api/overview) for the full envelope and error format.
 
 | Rule | Behavior |
 | --- | --- |
 | `thread_id` type | String or integer. An empty or whitespace-only string, or an integer below `1`, returns `422`. |
 | `limit` | Default `100`, clamped to a maximum of `1000`. A value of `0` or less returns `422`. |
 | `offset` | Must be `>= 0`, otherwise `422`. |
-| `config` in a request body | Client keys are merged into the checkpointer config. The path `thread_id` always wins; server-owned keys are dropped (see [Conventions](/docs/reference/rest-api/conventions)). |
+| `config` in a request body | Client keys are merged into the checkpointer config. The path `thread_id` always wins; server-owned keys are dropped (see [Conventions](/docs/reference/rest-api/overview)). |
 
 ## List threads
 
@@ -57,7 +57,7 @@ Every successful response is a JSON object with a `data` field holding the resul
 | `search` | string | none | Free-text filter over thread records |
 | `offset` | integer | none | Number of threads to skip. A negative value returns `422` |
 | `limit` | integer | `100` | Page size. A value above `1000` is lowered to `1000`; zero or a negative value returns `422` |
-| `filters` | string (JSON object) | none | Column conditions, for example `{"plan": "pro", "created_at": {"gte": "2026-01-01T00:00:00+00:00"}}`. Filterable: `thread_name`, `created_at`, `updated_at` and the checkpointer's extra columns. Tenant columns and `user_id` are refused. Needs `PgCheckpointer`. Invalid JSON, a column or operator that is not allowed, or a checkpointer without filterable columns returns `422`. At most 8192 characters. See [Filters](/docs/guides/multi-tenant-data#filters) |
+| `filters` | string (JSON object) | none | Column conditions, for example `{"plan": "pro", "created_at": {"gte": "2026-01-01T00:00:00+00:00"}}`. Filterable: `thread_name`, `created_at`, `updated_at` and the checkpointer's extra columns. Tenant columns and `user_id` are refused. Needs `PgCheckpointer`. Invalid JSON, a column or operator that is not allowed, or a checkpointer without filterable columns returns `422`. At most 8192 characters. See [Filters](/docs/serve/security/tenancy#tenant-data) |
 
 ```bash
 # List the first 20 threads whose records match "weather"
@@ -128,7 +128,7 @@ If file or trace cleanup fails after the thread is deleted, the answer is `succe
 
 ## Thread and message ids
 
-Ids must match the rule in [Conventions](/docs/reference/rest-api/conventions#resource-ids).
+Ids must match the rule in [Conventions](/docs/reference/rest-api/overview#resource-ids).
 
 ## Writes while a run is active
 
@@ -277,4 +277,4 @@ curl -X DELETE http://localhost:8000/v1/threads/t1/messages/m1 \
 
 ## Authentication and ownership
 
-Ownership is enforced in storage. With reach `own` another user's thread answers `404`; roles with reach `tenant` or `all` can read, list and delete beyond their own, but state and message writes (`PUT`) and runs stay on the caller's own threads. See [Authentication and authorization](/docs/server/auth).
+Ownership is enforced in storage. With reach `own` another user's thread answers `404`; roles with reach `tenant` or `all` can read, list and delete beyond their own, but state and message writes (`PUT`) and runs stay on the caller's own threads. See [Authentication and authorization](/docs/serve/security/auth).

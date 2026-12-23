@@ -2,7 +2,7 @@
 title: "Message"
 seoTitle: "Message class in the TypeScript client"
 description: "Build user, assistant, system and tool messages with the Message class of the 10xGraph TypeScript client: its factory methods, fields and all 12 content blocks."
-section: Reference
+section: "Reference"
 group: "TypeScript client"
 order: 480
 label: "Message"
@@ -623,4 +623,4 @@ console.log(result.messages);
 
 ## Next step
 
-See [Files and multimodal](/docs/client/files-and-multimodal) for the end-to-end upload-and-send flow, or [invoke reference](/docs/reference/client/invoke) to learn how to send messages and receive responses.
+See [Files and multimodal](/docs/client/media) for the end-to-end upload-and-send flow, or [invoke reference](/docs/reference/client/calls) to learn how to send messages and receive responses.
