@@ -58,19 +58,21 @@ const lastmod = contentLastmod();
 
 // /changelog renders several releases, each with the same headings (Added, Fixed...). Prefix each
 // heading id inside a release with that release's id (api-1-0-0-added), and the in-page links to it.
+/** @param {string} html */
 function prefixReleaseIds(html) {
   const parts = html.split('<li class="cl-item" id="');
   return parts
-    .map((part, i) => {
+    .map((/** @type {string} */ part, /** @type {number} */ i) => {
       if (i === 0) return part;
       const rel = part.slice(0, part.indexOf('"'));
+      /** @type {Set<string>} */
       const changed = new Set();
-      let out = part.replace(/(<h[2-6][^>]*\sid=")([^"]+)"/g, (m, head, id) => {
+      let out = part.replace(/(<h[2-6][^>]*\sid=")([^"]+)"/g, (/** @type {string} */ m, /** @type {string} */ head, /** @type {string} */ id) => {
         if (id.startsWith(`${rel}-`)) return m;
         changed.add(id);
         return `${head}${rel}-${id}"`;
       });
-      out = out.replace(/href="#([^"]+)"/g, (m, id) => (changed.has(id) ? `href="#${rel}-${id}"` : m));
+      out = out.replace(/href="#([^"]+)"/g, (/** @type {string} */ m, /** @type {string} */ id) => (changed.has(id) ? `href="#${rel}-${id}"` : m));
       return out;
     })
     .join('<li class="cl-item" id="');
