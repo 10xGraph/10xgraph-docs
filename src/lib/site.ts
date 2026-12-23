@@ -17,6 +17,15 @@ export const SITE = {
   version: '1.0.0',
   locale: 'en_US',
   org: { name: '10xScale', url: 'https://10xscale.ai' },
+  logo: 'https://10xgraph.com/logo-512.png',
+  // Profiles that identify the same project, for Organization and SoftwareApplication schema.
+  sameAs: [
+    'https://github.com/10xGraph',
+    'https://github.com/10xGraph/10xGraph',
+    'https://pypi.org/project/10xgraph/',
+    'https://pypi.org/project/10xgraph-api/',
+    'https://www.npmjs.com/package/10xgraph-client',
+  ],
   formerName: 'Agentflow',
 } as const;
 

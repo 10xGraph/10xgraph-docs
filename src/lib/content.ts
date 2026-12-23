@@ -152,9 +152,26 @@ export function toMarkdown(entry: Doc | Post, canonicalPath: string): string {
   return `# ${entry.data.title}\n\n> ${entry.data.description}\n\nSource: ${absolute(canonicalPath)}${updated}\n\n${body}${faqMarkdown(entry.data.faq)}\n`;
 }
 
+/** Markdown to plain text for JSON-LD: keep link text, drop URLs, backticks, bold and italics. */
+export const plainText = (md: string) =>
+  md
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(?<![\w*])\*([^*\n]+)\*(?!\w)/g, '$1');
+
+/** Organization JSON-LD shared by the home page and docs pages. */
+export const orgJsonLd = (site: { org: { name: string; url: string }; logo: string; sameAs: readonly string[] }) => ({
+  '@type': 'Organization',
+  name: site.org.name,
+  url: site.org.url,
+  logo: site.logo,
+  sameAs: site.sameAs,
+});
+
 /** FAQPage JSON-LD built from the same text the page shows. */
 export const faqJsonLd = (faq: { q: string; a: string }[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plainText(f.a) } })),
 });

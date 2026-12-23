@@ -3,6 +3,7 @@
 // src/styles/home.css, scoped to .home. This file is now the source of truth for the homepage.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../lib/site';
+import { orgJsonLd, plainText } from '../lib/content';
 import '../styles/home.css';
 
 // One definition sentence, reused in the first FAQ answer, the JSON-LD and the visible definition.
@@ -94,12 +95,7 @@ const faq = [
 const plain = (s: string) => s.replaceAll('`', '');
 const parts = (s: string) => s.split('`');
 const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "10xScale",
-    "url": "https://10xscale.ai/"
-  },
+  { "@context": "https://schema.org", ...orgJsonLd(SITE) },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -119,7 +115,8 @@ const jsonLd = [
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://10xgraph.com/",
     "image": "https://10xgraph.com/logo-512.png",
-    "codeRepository": "https://github.com/10xGraph/10xGraph",
+    "codeRepository": SITE.github,
+    "sameAs": [SITE.github, ...SITE.sameAs.filter((u) => /pypi|npmjs/.test(u))],
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -136,7 +133,7 @@ const jsonLd = [
     "mainEntity": faq.map((f) => ({
       "@type": "Question",
       "name": f.q,
-      "acceptedAnswer": { "@type": "Answer", "text": plain(f.a) }
+      "acceptedAnswer": { "@type": "Answer", "text": plainText(f.a) }
     }))
   }
 ];

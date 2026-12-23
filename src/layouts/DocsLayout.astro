@@ -5,10 +5,11 @@ import DocsMap from '../components/docs/DocsMap.astro';
 import RunBar from '../components/docs/RunBar.astro';
 import NextEdges from '../components/docs/NextEdges.astro';
 import Faq from '../components/Faq.astro';
+import StarCta from '../components/docs/StarCta.astro';
 import AiNote from '../components/AiNote.astro';
 import BuildWithAi from '../components/BuildWithAi.astro';
 import { SECTION_INFO, SITE } from '../lib/site';
-import { absolute, docHref, docMarkdownHref, faqJsonLd, formatDate, readingMinutes, type Doc } from '../lib/content';
+import { absolute, docHref, docMarkdownHref, faqJsonLd, orgJsonLd, formatDate, readingMinutes, type Doc } from '../lib/content';
 import '../styles/docs.css';
 
 interface Props {
@@ -27,6 +28,9 @@ const sectionSize = docs.filter((d) => d.data.section === section).length;
 const editHref = entry.filePath ? `${SITE.docsRepo}/edit/${SITE.docsBranch}/${entry.filePath}` : undefined;
 const issueHref = `${SITE.docsRepo}/issues/new?title=${encodeURIComponent(`Docs: ${title}`)}&body=${encodeURIComponent(`Page: ${absolute(href)}\n\nWhat is wrong or missing:\n`)}`;
 
+// Pages that end with the GitHub star call-to-action: the docs landing page and the quickstart.
+const STAR_PAGES = ['index', 'get-started/first-agent'];
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -38,7 +42,7 @@ const jsonLd = [
     // Only the Get started tutorial is written for beginners; other pages make no level claim.
     ...(group === 'Tutorial' && { proficiencyLevel: 'Beginner' }),
     about: { '@type': 'SoftwareApplication', name: SITE.name, softwareVersion: SITE.version },
-    publisher: { '@type': 'Organization', name: SITE.org.name, url: SITE.org.url },
+    publisher: orgJsonLd(SITE),
     isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
   },
   {
@@ -98,6 +102,7 @@ const jsonLd = [
         <slot />
       </div>
       <Faq faq={faq} />
+      {STAR_PAGES.includes(entry.id) && <StarCta />}
       <div class="doc-foot" data-pagefind-ignore>
         <span>{updated ? <>Last updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></> : 'Docs'} for v{SITE.version}</span>
         <span class="doc-foot-links">

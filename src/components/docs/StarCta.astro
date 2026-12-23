@@ -1,0 +1,18 @@
+---
+// Quiet end-of-page call-to-action: star the repo. One link, no star count (the header has none either).
+import { SITE } from '../../lib/site';
+---
+<aside class="star-cta" data-pagefind-ignore aria-label="Support 10xGraph">
+  <p>10xGraph is open source. If it saved you time, a star helps other developers find it.</p>
+  <a class="star-btn" href={SITE.github} target="_blank" rel="noopener" aria-label="Star 10xGraph on GitHub">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+    <span>Star on GitHub</span>
+  </a>
+</aside>
+<style>
+  .star-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 48px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .star-cta p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  /* Keep the pill visible at narrow widths, where the header variant collapses to an icon. */
+  .star-cta .star-btn { width: auto; padding: 0 12px; justify-content: flex-start; }
+  .star-cta .star-btn span { display: inline; }
+</style>

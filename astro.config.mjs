@@ -9,6 +9,7 @@ import {
   transformerNotationHighlight,
 } from '@shikijs/transformers';
 import { codeFrame } from './src/lib/code-frame.mjs';
+import { buildRedirects } from './src/lib/redirect-rules.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,30 +108,8 @@ const postBuild = {
       // meta-refresh + noindex pages). Deduplicate against rules already in public/_redirects.
       const redirectsPath = join(out, '_redirects');
       const existingRaw = readFileSync(redirectsPath, 'utf8');
-      const existingSources = new Set(
-        existingRaw
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith('#'))
-          .map((l) => l.split(/\s+/)[0]),
-      );
-      const generated = [];
-      for (const [from, to] of Object.entries(redirects)) {
-        const target = typeof to === 'string' ? to : to.destination;
-        for (const source of [from, `${from}.html`]) {
-          if (!existingSources.has(source)) {
-            generated.push(`${source} ${target} 301`);
-            existingSources.add(source);
-          }
-        }
-      }
-      if (generated.length > 0) {
-        const sep = existingRaw.endsWith('\n') ? '' : '\n';
-        writeFileSync(
-          redirectsPath,
-          `${existingRaw}${sep}\n# Generated from src/redirects.json (HTTP 301 on Cloudflare Pages)\n${generated.join('\n')}\n`,
-        );
-      }
+      const { text } = buildRedirects(existingRaw, redirects, out);
+      writeFileSync(redirectsPath, text);
     },
   },
 };

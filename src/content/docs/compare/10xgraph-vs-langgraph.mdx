@@ -6,7 +6,7 @@ section: "Start"
 group: "Compare"
 order: 210
 label: vs LangGraph
-updated: "2026-11-15"
+updated: "2026-12-23"
 faq:
   - q: Is 10xGraph a fork of LangGraph?
     a: No. 10xGraph is an independent open-source project with its own runtime, state types, and CLI. Both frameworks model agents as graphs of nodes and edges.
@@ -20,6 +20,8 @@ faq:
     a: Yes. The framework, the API server and CLI, and the TypeScript client are MIT-licensed. There is no required hosted service or paid tier.
   - q: Is 10xGraph a self-hosted LangGraph alternative?
     a: Yes, for teams that want to run the agent server on their own infrastructure. 10xGraph generates the authenticated REST, streaming and WebSocket API from your graph in the MIT-licensed install, and 10xgraph build writes the Docker files to deploy it.
+  - q: What is a good LangGraph alternative for production?
+    a: If you want a graph runtime plus the server around it, 10xGraph is one option. It generates an authenticated REST, streaming and WebSocket API from your compiled graph, with owner-only threads, replay-safe tools, and Docker and Kubernetes files, all MIT-licensed. If you rely on the LangChain ecosystem or LangSmith, LangGraph is the better fit.
   - q: When should I stay on LangGraph?
     a: Stay on LangGraph if you rely on the LangChain ecosystem, LangSmith tracing, or Studio, or if you need a community and integration list larger than 10xGraph has today.
   - q: "How do I migrate from LangGraph to 10xGraph?"
