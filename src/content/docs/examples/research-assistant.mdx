@@ -2,7 +2,7 @@
 title: "Research Assistant with Plan-Act-Reflect and a Structured Report in 10xGraph"
 seoTitle: "Research assistant agent in Python"
 description: "Build a Python research agent that plans, searches, reflects and writes a Pydantic report, using Claude, GPT-5 mini, Gemini and DeepSeek in one 10xGraph."
-section: Examples
+section: "Examples"
 group: "Use cases"
 order: 350
 label: "Research assistant"
@@ -107,7 +107,7 @@ Model choices: the planner and the reviewer see only text, so they can be any st
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow
+cd 10xGraph
 pip install "10xgraph[anthropic,openai,google-genai]" python-dotenv
 export ANTHROPIC_API_KEY=...
 export OPENAI_API_KEY=...
@@ -142,7 +142,7 @@ The report schema. A `Finding` is one claim with its evidence and a source URL, 
 ### tools.py
 
 <Callout type="warning" title="Deprecated in 1.1.0, removed in 2.0">
-`google_web_search` and `fetch_url` are deprecated in 10xGraph 1.1.0 and will be removed in 2.0. They keep working and emit a `DeprecationWarning`. For your own app, replace the wrappers below with your own `@tool` functions or an MCP server. Write your own `@tool` (see [Use the tool decorator](/docs/guides/use-tool-decorator)) or use an MCP server (see [Use MCP](/docs/guides/use-mcp)).
+`google_web_search` and `fetch_url` are deprecated in 10xGraph 1.1.0 and will be removed in 2.0. They keep working and emit a `DeprecationWarning`. For your own app, replace the wrappers below with your own `@tool` functions or an MCP server. Write your own `@tool` (see [Use the tool decorator](/docs/build/tools)) or use an MCP server (see [Use MCP](/docs/build/mcp)).
 </Callout>
 
 ```python
@@ -690,7 +690,7 @@ def save_markdown(report: ResearchReport, path: Path) -> Path:
 </TabItem>
 </Tabs>
 
-Source on GitHub: [examples/use_cases/research_assistant](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/use_cases/research_assistant)
+Source on GitHub: [examples/use_cases/research_assistant](https://github.com/10xGraph/10xGraph/tree/main/examples/use_cases/research_assistant)
 
 ## Expected output
 
@@ -735,8 +735,8 @@ Run `10xgraph dev` to serve it over HTTP and stream the same node updates to a c
 
 ## Next steps
 
-- [Multi-agent graphs](/docs/examples/multi-agent)
-- [Structured output](/docs/examples/structured-output)
-- [Streaming](/docs/examples/streaming)
-- [Persistence](/docs/examples/persistence)
-- [Serving](/docs/examples/serving)
+- [Multi-agent graphs](/docs/build/multi-agent#patterns)
+- [Structured output](/docs/build/agents#structured-output-example)
+- [Streaming](/docs/build/streaming#example)
+- [Persistence](/docs/serve/data/checkpointing#example)
+- [Serving](/docs/serve/run#example)

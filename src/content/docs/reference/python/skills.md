@@ -2,7 +2,7 @@
 title: Skills
 seoTitle: "Skills API reference (Python)"
 description: "Give agents on-demand instructions with SkillConfig, SkillMeta and SkillsRegistry, load SKILL.md directories, and handle SkillDiagnostic and SkillResourceError."
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 90
 label: Skills
@@ -13,7 +13,7 @@ This page is the Python reference for 10xGraph skills: the `SkillConfig` you pas
 
 ## When to use this
 
-Use skills to give an agent specialised instructions that it loads only when a task needs them. For a step-by-step walkthrough, see [How to give an agent skills](/docs/guides/use-skills). 10xGraph implements the [Agent Skills specification](https://agentskills.io/specification), so a skill written for Claude Code, Codex, GitHub Copilot or any other compatible client works in 10xGraph unchanged, and the other way round.
+Use skills to give an agent specialised instructions that it loads only when a task needs them. For a step-by-step walkthrough, see [How to give an agent skills](/docs/build/skills). 10xGraph implements the [Agent Skills specification](https://agentskills.io/specification), so a skill written for Claude Code, Codex, GitHub Copilot or any other compatible client works in 10xGraph unchanged, and the other way round.
 
 ## Import path
 

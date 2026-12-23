@@ -2,10 +2,11 @@
 title: "10xGraph vs CrewAI: Graphs vs Role-Based Crews"
 seoTitle: "10xGraph vs CrewAI: graphs vs crews compared"
 description: 10xGraph vs CrewAI compared with sources. Production server, auth, thread isolation, replay-safe tools and timeouts, plus where CrewAI is the better pick.
-section: Compare
-order: 30
+section: "Start"
+group: "Compare"
+order: 220
 label: vs CrewAI
-updated: "2026-11-15"
+updated: "2026-12-23"
 faq:
   - q: Can I run CrewAI tools inside a 10xGraph graph?
     a: Any Python callable can be wrapped as a tool in a ToolNode. You typically rewrite the tool definition rather than re-using CrewAI's tool classes directly.
@@ -18,6 +19,7 @@ faq:
   - q: Is 10xGraph free for commercial use?
     a: Yes. 10xGraph, including the API server, CLI and TypeScript client, is MIT-licensed. CrewAI's open-source framework is MIT-licensed too, and its AMP platform has its own plans.
 ---
+
 
 <Callout type="tip" title="10xGraph vs CrewAI">
 
@@ -39,7 +41,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 | Auth (JWT or custom) | JWT (`"auth": "jwt"`) or a custom `BaseAuth` subclass | SSO and role-based access control are listed as Enterprise features ([pricing](https://www.crewai.com/pricing)). Not documented for the open-source package |
 | Authorization | Role permissions (such as `graph:invoke`, `threads:read`) with reach, or a custom `BaseAuth.authorize` | Role-based access control is listed as an Enterprise feature ([pricing](https://www.crewai.com/pricing)) |
 | Thread ownership isolation | Built in: with auth on, every storage query is scoped to the caller, so another user's thread answers 404 | Not documented |
-| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/production/security-model#what-10xgraph-does-not-protect)) | See their docs |
+| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/serve/security#security-model)) | See their docs |
 | Rate limiting | Memory or Redis sliding-window limits on the API, set in `10xgraph.json` | `max_rpm` on an agent limits requests per minute to avoid LLM rate limits ([agents docs](https://docs.crewai.com/en/concepts/agents)). That is outbound, not an API rate limit |
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Flows can persist state with `@persist`. The Flows docs do not address tool call replay ([Flows docs](https://docs.crewai.com/en/concepts/flows)) |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | Not documented |
@@ -55,7 +57,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 
 1. **The server layer is part of the install.** With CrewAI, serving a crew over HTTP with managed auth goes through AMP. With 10xGraph, the `10xgraph-api` server generates the endpoints and the auth, ownership and rate-limit settings live in `10xgraph.json`.
 2. **Control flow is explicit.** Nodes and edges show where a run goes next. In CrewAI's hierarchical process, a manager agent decides at runtime ([processes docs](https://docs.crewai.com/en/concepts/processes)), which suits prototypes and is harder to audit.
-3. **Side effects survive crashes.** If a worker dies after a tool returns, 10xGraph reads its tool ledger on resume and skips tools that already ran. See [replay-safe tools](/docs/concepts/replay-safe-tools).
+3. **Side effects survive crashes.** If a worker dies after a tool returns, 10xGraph reads its tool ledger on resume and skips tools that already ran. See [replay-safe tools](/docs/build/replay-safe-tools).
 4. **State is typed and inspectable.** `AgentState` carries a list of typed `Message` objects you can log and migrate.
 
 ## A two-agent flow in 10xGraph
@@ -117,7 +119,7 @@ router = Agent(
 )
 ```
 
-Add `ROUTER`, `BILLING` and `SHIPPING` nodes to a `StateGraph` and let the router hand off control. The full pattern is in [the handoff how-to](/docs/guides/handoff-between-agents). When routing is deterministic, use a plain Python function as the router and skip the extra model call.
+Add `ROUTER`, `BILLING` and `SHIPPING` nodes to a `StateGraph` and let the router hand off control. The full pattern is in [the handoff how-to](/docs/build/multi-agent). When routing is deterministic, use a plain Python function as the router and skip the extra model call.
 
 ## Serving as an API
 
@@ -175,7 +177,7 @@ Verified on 2026-10-06.
 <CardGrid>
 
 <LinkCard title="Get started with 10xGraph" href="/docs/get-started" description="Install, build an agent, expose an API, connect from TypeScript." eyebrow="Guide" />
-<LinkCard title="Multi-agent handoff patterns" href="/docs/guides/handoff-between-agents" description="Map CrewAI hierarchical flows to routers and handoff tools." eyebrow="Guide" />
-<LinkCard title="Persistence and threads" href="/docs/concepts/checkpointing-and-threads" description="How state survives across calls." eyebrow="Concept" />
+<LinkCard title="Multi-agent handoff patterns" href="/docs/build/multi-agent" description="Map CrewAI hierarchical flows to routers and handoff tools." eyebrow="Guide" />
+<LinkCard title="Persistence and threads" href="/docs/serve/data/checkpointing" description="How state survives across calls." eyebrow="Guide" />
 
 </CardGrid>

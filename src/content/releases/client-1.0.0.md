@@ -6,7 +6,7 @@ summary: The first stable release of the TypeScript client. Its exports do not b
 breaking: true
 ---
 
-The first stable release of `10xgraph-client`. From 1.0 everything exported from the package does not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project/stability). The deprecated `AgentFlow*` aliases keep working until 2.0.
+The first stable release of `10xgraph-client`. From 1.0 everything exported from the package does not break before 2.0, and anything removed is deprecated first: see [Stability and deprecation policy](/docs/project#stability-and-deprecation). The deprecated `AgentFlow*` aliases keep working until 2.0.
 
 ```bash
 npm install 10xgraph-client

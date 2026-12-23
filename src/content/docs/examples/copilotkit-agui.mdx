@@ -2,9 +2,9 @@
 title: CopilotKit Frontend for a 10xGraph Agent over AG-UI
 seoTitle: CopilotKit frontend for a Python agent
 description: "Build a task board with a Next.js CopilotKit chat UI and a Python 10xGraph ReactAgent served over AG-UI, with shared state, approvals and Docker Compose."
-section: Examples
-group: Apps
-order: 390
+section: "Examples"
+group: "Complete apps"
+order: 60
 label: CopilotKit over AG-UI
 updated: "2026-10-28"
 faq:
@@ -139,7 +139,7 @@ Clone the repo and go to the example:
 
 ```bash
 git clone https://github.com/10xGraph/10xGraph.git
-cd 10xGraph/agentflow/examples/apps/copilotkit_agui
+cd 10xGraph/examples/apps/copilotkit_agui
 ```
 
 ### Environment variables
@@ -465,8 +465,8 @@ Also note that `InMemoryAgentRunner` in the CopilotKit route is in-memory too, s
 - Add a field to the board: add it to `BoardState` and read it in `Board.tsx` from `agent.state`. It reaches the browser in the next snapshot.
 - Add a tool: write a function with a docstring and a `state: BoardState | None = None` parameter, then add it to the `tools` list and mention it in the system prompt.
 - Add another browser tool: call `useFrontendTool` in a component under the provider, and tell the model about it in the system prompt. Set `allow_client_tools` to `false` if you do not want browser tools at all.
-- Add durable threads: replace `InMemoryCheckpointer()` with `PgCheckpointer`. See [Persistence](/docs/examples/persistence).
-- Add approvals for other tools: call `interrupt()` first in the tool and render the answer in `Approval.tsx`. See [Human-in-the-loop](/docs/examples/human-in-the-loop).
+- Add durable threads: replace `InMemoryCheckpointer()` with `PgCheckpointer`. See [Persistence](/docs/serve/data/checkpointing#example).
+- Add approvals for other tools: call `interrupt()` first in the tool and render the answer in `Approval.tsx`. See [Human-in-the-loop](/docs/build/human-approval#example).
 
 ## Full code
 
@@ -1052,7 +1052,7 @@ node_modules
 </TabItem>
 </Tabs>
 
-Source on GitHub: [examples/apps/copilotkit_agui](https://github.com/10xGraph/10xGraph/tree/main/agentflow/examples/apps/copilotkit_agui)
+Source on GitHub: [examples/apps/copilotkit_agui](https://github.com/10xGraph/10xGraph/tree/main/examples/apps/copilotkit_agui)
 
 ## Expected output
 
@@ -1070,8 +1070,8 @@ Assistant:  Deleted 2 finished task(s).
 ## Next steps
 
 - [RAG assistant app](/docs/examples/rag-assistant)
-- [Tools](/docs/examples/tools)
-- [Streaming](/docs/examples/streaming)
-- [Human-in-the-loop](/docs/examples/human-in-the-loop)
-- [Persistence](/docs/examples/persistence)
-- [Serving](/docs/examples/serving)
+- [Tools](/docs/build/tools#example)
+- [Streaming](/docs/build/streaming#example)
+- [Human-in-the-loop](/docs/build/human-approval#example)
+- [Persistence](/docs/serve/data/checkpointing#example)
+- [Serving](/docs/serve/run#example)

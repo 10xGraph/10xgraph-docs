@@ -57,27 +57,6 @@ const blog = defineCollection({
   }),
 });
 
-// Build guides: outcome-first, end-to-end builds shown at /build, ahead of the docs. Each one
-// states its time, level and result up front, so a visitor can pick one in seconds.
-const build = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/build' }),
-  schema: z.object({
-    title: z.string(),
-    description,
-    /** Honest time to finish, in minutes, for someone who has Python set up. */
-    minutes: z.number().int().positive(),
-    level: z.enum(['Beginner', 'Intermediate', 'Advanced']),
-    /** What the reader has at the end. Shown as a checklist on the card and the page. */
-    outcome: z.array(z.string()).min(2).max(6),
-    /** Package versions the guide was written and run against. */
-    versions: z.string(),
-    order: z.number().default(100),
-    updated: z.coerce.date(),
-    faq,
-    draft: z.boolean().default(false),
-  }),
-});
-
 // Release notes, one file per published version: src/content/releases/<package>-<version>.md.
 // Versions and dates must match what PyPI / npm actually published.
 const releases = defineCollection({
@@ -91,4 +70,4 @@ const releases = defineCollection({
   }),
 });
 
-export const collections = { docs, blog, build, releases };
+export const collections = { docs, blog, releases };

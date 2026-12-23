@@ -4,11 +4,11 @@ seoTitle: "Prebuilt agents reference for Python"
 description: "API reference for built-in agent patterns: ReactAgent, RAGAgent, PlanActReflectAgent, StructuredOutputAgent, SupervisorTeamAgent, SwarmAgent, and AudioAgent."
 order: 240
 group: "Python library"
-section: Reference
+section: "Reference"
 updated: "2026-11-21"
 ---
 
-Prebuilt agents are ready-made graphs for common patterns such as tool loops, retrieval, planning and teams. Import them from `tenxgraph.prebuilt.agent`, construct one, and call `compile()` to get a `CompiledGraph`. Extra keyword arguments pass through to the internal `Agent`. To choose between them, see the [prebuilt agents guide](/docs/guides/prebuilt-agents).
+Prebuilt agents are ready-made graphs for common patterns such as tool loops, retrieval, planning and teams. Import them from `tenxgraph.prebuilt.agent`, construct one, and call `compile()` to get a `CompiledGraph`. Extra keyword arguments pass through to the internal `Agent`. To choose between them, see the [prebuilt agents guide](/docs/build/prebuilt-agents).
 
 ```python
 from tenxgraph.prebuilt.agent import (
@@ -82,8 +82,8 @@ def __init__(
 | `tools` | `Iterable[Callable] \| None` | `None` | Tools available to the agent. |
 | `client` | `Any` | `None` | MCP client (fastmcp) for tool discovery. |
 | `pass_user_info_to_mcp` | `bool` | `False` | Send the caller as unsigned MCP request metadata (`meta["user"]`: the run's `Identity`, or `{"user_id": ...}`). The server cannot verify it; use it only for a trusted internal server. For per-user or per-tenant access control use `mcp_auth`. Never sent as a tool argument. |
-| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/guides/use-mcp#authenticate-each-call-with-mcp_auth). |
-| `extra_messages` | `list[Message] \| None` | `None` | Additional messages sent after the history on every call. Text supports `{field}` state placeholders. See [Per-request context and prompt caching](/docs/guides/configure-agent#per-request-context-and-prompt-caching). |
+| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/build/mcp#authenticate-each-call-with-mcp_auth). |
+| `extra_messages` | `list[Message] \| None` | `None` | Additional messages sent after the history on every call. Text supports `{field}` state placeholders. See [Per-request context and prompt caching](/docs/build/agents#per-request-context-and-prompt-caching). |
 | `trim_context` | `bool` | `False` | Enable automatic context message trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag (only if tools come from Skills). |
 | `reasoning_config` | `dict \| bool \| None` | `True` | Extended thinking config (provider-dependent). |
@@ -387,7 +387,7 @@ def __init__(
 | `reflect_reasoning_config` | `dict \| bool \| None` | `None` | Override reasoning config for reflector. |
 | `client` | `Any` | `None` | MCP client. |
 | `pass_user_info_to_mcp` | `bool` | `False` | Send the caller as unsigned MCP request metadata (`meta["user"]`: the run's `Identity`, or `{"user_id": ...}`). The server cannot verify it; use it only for a trusted internal server. For per-user or per-tenant access control use `mcp_auth`. Never sent as a tool argument. |
-| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/guides/use-mcp#authenticate-each-call-with-mcp_auth). |
+| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/build/mcp#authenticate-each-call-with-mcp_auth). |
 | `extra_messages` | `list[Message] \| None` | `None` | Messages sent after the history. Text supports `{field}` state placeholders. |
 | `trim_context` | `bool` | `False` | Enable automatic trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag. |
@@ -489,7 +489,7 @@ def __init__(
 | `output_type` | `str` | `"text"` | Output format. |
 | `client` | `Any` | `None` | MCP client. |
 | `pass_user_info_to_mcp` | `bool` | `False` | Send the caller as unsigned MCP request metadata (`meta["user"]`: the run's `Identity`, or `{"user_id": ...}`). The server cannot verify it; use it only for a trusted internal server. For per-user or per-tenant access control use `mcp_auth`. Never sent as a tool argument. |
-| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/guides/use-mcp#authenticate-each-call-with-mcp_auth). |
+| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/build/mcp#authenticate-each-call-with-mcp_auth). |
 | `extra_messages` | `list[Message] \| None` | `None` | Messages sent after the history. Text supports `{field}` state placeholders. |
 | `trim_context` | `bool` | `False` | Enable automatic trimming. |
 | `tools_tags` | `set[str] \| None` | `None` | Filter tools by tag. |
@@ -889,7 +889,7 @@ def __init__(
 | `tools` | `Iterable[Callable] \| None` | `None` | Tools available to the agent. |
 | `client` | `Any` | `None` | MCP client. |
 | `pass_user_info_to_mcp` | `bool` | `False` | Send the caller as unsigned MCP request metadata (`meta["user"]`: the run's `Identity`, or `{"user_id": ...}`). The server cannot verify it; use it only for a trusted internal server. For per-user or per-tenant access control use `mcp_auth`. Never sent as a tool argument. |
-| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/guides/use-mcp#authenticate-each-call-with-mcp_auth). |
+| `mcp_auth` | `Callable[[MCPAuthContext], Awaitable[dict[str, str]]] \| None` | `None` | Async function that returns HTTP headers for each MCP tool listing and call, such as a short-lived signed token the server verifies. Needs fastmcp 4.1.7 or later and an HTTP transport. See [Use MCP tools](/docs/build/mcp#authenticate-each-call-with-mcp_auth). |
 | `skills` | `SkillConfig \| None` | `None` | Skills config. |
 | `memory` | `MemoryConfig \| None` | `None` | Memory config. |
 | `realtime_client_factory` | `Callable[[], RealtimeClient] \| None` | `None` | Factory function for the realtime client. |
@@ -928,4 +928,4 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-For a full microphone and speaker loop, see `agentflow/examples/realtime/audio_agent_mic.py` in the repository. Install the `realtime` extra: `pip install "10xgraph[realtime]"`.
+Install the `realtime` extra: `pip install "10xgraph[realtime]"`.

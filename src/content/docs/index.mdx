@@ -2,7 +2,7 @@
 title: Introduction
 seoTitle: 10xGraph documentation and introduction
 description: "10xGraph (formerly Agentflow) is open-source, self-hosted infrastructure for AI apps: API server, auth and roles, tenant isolation, durable state, jobs."
-section: "Get started"
+section: "Start"
 order: 0
 updated: "2026-11-10"
 faq:
@@ -30,16 +30,16 @@ The `10xgraph` command comes with `10xgraph-api`. Three commands take you from a
 2. `10xgraph dev` starts the API server on `127.0.0.1:8000` and opens the playground in your browser. Chat with your agent, and inspect its threads and runs.
 3. `10xgraph config` opens a browser editor for every server setting in `10xgraph.json`.
 
-When you are ready to deploy, `10xgraph build` writes the Dockerfile, and with flags a docker-compose.yml and a Kubernetes manifest. Pass `--no-open` to `10xgraph dev` if you want the server without the browser tab. See [Playground](/docs/server/playground).
+When you are ready to deploy, `10xgraph build` writes the Dockerfile, and with flags a docker-compose.yml and a Kubernetes manifest. Pass `--no-open` to `10xgraph dev` if you want the server without the browser tab. See [Playground](/docs/serve/run#playground).
 
 ## Your path
 
 1. [Quickstart](/docs/get-started/first-agent): build an agent and serve it over the API.
-2. [Platform overview](/docs/production): what you get when you serve with `10xgraph-api`, and what you still own.
-3. [Security model](/docs/production/security-model): who can do what, and where each check runs.
-4. [Control mapping](/docs/production/control-mapping): most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are built in; your organization brings the policies, processes and environment.
-5. [Production checklist](/docs/server/production-checklist): the settings to confirm before you deploy.
-6. [Build a production agent end to end](/build/production-react-agent): a support agent served with JWT auth, rate limits, Postgres memory, tests and Docker files.
+2. [Platform overview](/docs/serve/platform): what you get when you serve with `10xgraph-api`, and what you still own.
+3. [Security model](/docs/serve/security#security-model): who can do what, and where each check runs.
+4. [Control mapping](/docs/serve/platform/control-mapping): most of the technical controls a SOC 2, ISO 27001 or GDPR review asks for are built in; your organization brings the policies, processes and environment.
+5. [Production checklist](/docs/serve/deploy/production-checklist): the settings to confirm before you deploy.
+6. [Build a production agent end to end](/docs/examples/production-react-agent): a support agent served with JWT auth, rate limits, Postgres memory, tests and Docker files.
 
 <Callout type="note" title="Why 10xGraph: you build the agent, we ship the server">
 Most frameworks stop at the graph. 10xGraph gives you the production API server too: hardened defaults, horizontally scalable and ready to deploy, with every part (authentication, authorization, rate limits, storage) replaceable. Authentication is off until you configure it, and the Full setup turns it on. [See what the server does for you and how to customize it](/docs/get-started/why-10xgraph).
@@ -58,19 +58,19 @@ They work together or standalone.
 The fastest path depends on what you want to build.
 
 <Callout type="tip" title="New to AI agents?">
-Start with [Get Started](/docs/get-started) for installation, a quickstart agent, and what the Full setup generates. Then move to [Concepts](/docs/concepts) to understand state, checkpointing, and the runtime model.
+Start with [Get Started](/docs/get-started) for installation, a quickstart agent, and what the Full setup generates. Then move to [Concepts](/docs/build) to understand state, checkpointing, and the runtime model.
 </Callout>
 
 <Callout type="tip" title="Learn directly from examples">
-Prefer reading code? Every feature has a runnable example: clone the repository, add one API key, run one file. Start with the [quickstart](/docs/examples/quickstart), try a production feature like [human-in-the-loop approval](/docs/examples/human-in-the-loop), or open a full app like the [RAG assistant](/docs/examples/rag-assistant). [Browse all examples](/docs/examples).
+Prefer reading code? Every feature has a runnable example: clone the repository, add one API key, run one file. Start with the [quickstart](/docs/get-started/first-agent#example), try a production feature like [human-in-the-loop approval](/docs/build/human-approval#example), or open a full app like the [RAG assistant](/docs/examples/rag-assistant). [Browse all examples](/docs/examples).
 </Callout>
 
 <Callout type="tip" title="Coming from LangGraph?">
-10xGraph is inspired by LangGraph but simpler. Read [10xGraph vs LangGraph](/docs/compare/10xgraph-vs-langgraph) for a side-by-side comparison. Then follow the [quickstart](/docs/get-started/first-agent) and read [Concepts](/docs/concepts) to see how `StateGraph` and streaming map across.
+10xGraph is inspired by LangGraph but simpler. Read [10xGraph vs LangGraph](/docs/compare/10xgraph-vs-langgraph) for a side-by-side comparison. Then follow the [quickstart](/docs/get-started/first-agent) and read [Concepts](/docs/build) to see how `StateGraph` and streaming map across.
 </Callout>
 
 <Callout type="tip" title="Ready to deploy to production?">
-Read [Why 10xGraph](/docs/get-started/why-10xgraph) for what the server gives you and where its limits are. Then go to [Server](/docs/server) to understand the API server and CLI. Then tackle [authentication](/docs/server/auth), [durable checkpointing](/docs/guides/set-up-checkpointing), and [deployment](/docs/server/deploy). Read [Replay-safe tools](/docs/concepts/replay-safe-tools) before giving your agent tools that move money or send email.
+Read [Why 10xGraph](/docs/get-started/why-10xgraph) for what the server gives you and where its limits are. Then go to [Server](/docs/serve) to understand the API server and CLI. Then tackle [authentication](/docs/serve/security/auth), [durable checkpointing](/docs/serve/data/checkpointing#set-up), and [deployment](/docs/serve/deploy#docker-and-kubernetes). Read [Replay-safe tools](/docs/build/replay-safe-tools) before giving your agent tools that move money or send email.
 </Callout>
 
 ## What the docs cover
@@ -79,19 +79,19 @@ Navigate by the question you want to answer.
 
 **[Get Started](/docs/get-started).** Installation, your first agent, the Full setup, and how to migrate from Agentflow. Read this first.
 
-**[Concepts](/docs/concepts).** The mental model: graphs, state, messages, agents, tools, threads, checkpointers, memory, context, interrupts, streaming, serving and events. Understand how 10xGraph works.
+**[Concepts](/docs/build).** The mental model: graphs, state, messages, agents, tools, threads, checkpointers, memory, context, interrupts, streaming, serving and events. Understand how 10xGraph works.
 
-**[Platform](/docs/production).** What the server gives you and how it works: the security model, architecture, scaling and reliability, and what 10xGraph does not protect. Read this to decide whether to trust it.
+**[Platform](/docs/serve/platform).** What the server gives you and how it works: the security model, architecture, scaling and reliability, and what 10xGraph does not protect. Read this to decide whether to trust it.
 
-**[Build Agents](/docs/guides).** How-to guides for building: custom graphs, prebuilt agents, tools, MCP, state, dependency injection, memory, context, multi-agent orchestration, streaming, media, authentication, interrupts, testing and observability. Each guide is a complete recipe with code.
+**[Build Agents](/docs/build#task-guides).** How-to guides for building: custom graphs, prebuilt agents, tools, MCP, state, dependency injection, memory, context, multi-agent orchestration, streaming, media, authentication, interrupts, testing and observability. Each guide is a complete recipe with code.
 
-**[API Server](/docs/server).** Run and configure the server: the CLI, configuration file, authentication, authorization, rate limiting, REST and WebSocket endpoints, files and multimodal, observability, deployment to Docker and Kubernetes, and production checklist. Use this when you need to serve your agent over HTTP.
+**[API Server](/docs/serve).** Run and configure the server: the CLI, configuration file, authentication, authorization, rate limiting, REST and WebSocket endpoints, files and multimodal, observability, deployment to Docker and Kubernetes, and production checklist. Use this when you need to serve your agent over HTTP.
 
 **[TypeScript Client](/docs/client).** Call the server from a Node.js backend or browser frontend: create a client, invoke the graph, stream responses, manage threads, upload files, retrieve memory. Works with Next.js, React and plain TypeScript.
 
 **[Testing and Evaluation](/docs/testing).** Unit test with mocked models, run eval sets against your agent, define criteria, simulate users, and generate reports. Verify your agent works before it ships.
 
-**[Integrations](/docs/integrations).** Connect to models (OpenAI, Google, Anthropic), frameworks (FastAPI, Next.js, CopilotKit), storage (Postgres, Redis), and coding assistants. Each integration shows how and when to use it.
+**[Integrations](/docs/build/models#overview).** Connect to models (OpenAI, Google, Anthropic), frameworks (FastAPI, Next.js, CopilotKit), storage (Postgres, Redis), and coding assistants. Each integration shows how and when to use it.
 
 **[Examples](/docs/examples).** Runnable code you can clone and modify: simple agents, custom state, tools, streaming, MCP, multi-agent, memory, media, production patterns. Build on these rather than from scratch.
 
@@ -106,5 +106,5 @@ Navigate by the question you want to answer.
 **[Project](/docs/project).** Roadmap, security policy, upgrade guides, support and how to contribute.
 
 <Callout type="note" title="Formerly Agentflow">
-10xGraph was published as Agentflow until 2026. The Python packages are now imported as `tenxgraph` (core library) and `tenxgraph_api` (server), as in `from tenxgraph import StateGraph`. The old `agentflow` and `agentflow_cli` imports stay available as deprecated aliases until 2.0. See [Coming from Agentflow](/docs/get-started/coming-from-agentflow) for the full migration path.
+10xGraph was published as Agentflow until 2026. The Python packages are now imported as `tenxgraph` (core library) and `tenxgraph_api` (server), as in `from tenxgraph import StateGraph`. The old `agentflow` and `agentflow_cli` imports stay available as deprecated aliases until 2.0. See [Coming from Agentflow](/docs/get-started/installation) for the full migration path.
 </Callout>

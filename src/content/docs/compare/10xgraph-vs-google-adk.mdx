@@ -2,10 +2,11 @@
 title: "10xGraph vs Google ADK: Open-Source Alternative"
 seoTitle: "10xGraph vs Google ADK: production layer compared"
 description: "10xGraph vs Google ADK compared with sources: API server, auth, thread isolation, replay-safe tools, sessions, and where ADK is the better pick."
-section: Compare
-order: 60
+section: "Start"
+group: "Compare"
+order: 240
 label: vs Google ADK
-updated: "2026-11-15"
+updated: "2026-12-23"
 faq:
   - q: Does 10xGraph support Vertex AI as well as Google AI Studio?
     a: Yes. The 10xGraph Google provider supports both the Gemini API and Vertex AI. Switch with use_vertex_ai=True on the Agent or the GOOGLE_GENAI_USE_VERTEXAI environment variable. See the providers/google docs for the configuration.
@@ -18,6 +19,7 @@ faq:
   - q: Is 10xGraph free for commercial use?
     a: Yes. 10xGraph, including the API server, CLI and TypeScript client, is MIT-licensed. ADK is Apache-2.0 licensed per its PyPI metadata.
 ---
+
 
 <Callout type="tip" title="10xGraph vs Google ADK">
 
@@ -39,7 +41,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 | Auth (JWT or custom) | JWT (`"auth": "jwt"`) or a custom `BaseAuth` subclass | Not documented on the API server page ([API server docs](https://adk.dev/runtime/api-server/)) |
 | Authorization | Role permissions (such as `graph:invoke`, `threads:read`) with reach, or a custom `BaseAuth.authorize` | Not documented |
 | Thread ownership isolation | Built in: with auth on, every storage query is scoped to the caller, so another user's thread answers 404 | Not documented |
-| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/production/security-model#what-10xgraph-does-not-protect)) | See their docs |
+| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/serve/security#security-model)) | See their docs |
 | Rate limiting | Memory or Redis sliding-window limits on the API, set in `10xgraph.json` | Not documented |
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Not documented |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | `DatabaseSessionService` uses in-process locking, and row-level locking on PostgreSQL and MySQL, to prevent races ([sessions docs](https://adk.dev/sessions/session/)) |
@@ -55,7 +57,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 ## Why teams choose 10xGraph over ADK
 
 1. **Auth and isolation are generated.** The `adk api_server` page documents session and run endpoints but no authentication ([API server docs](https://adk.dev/runtime/api-server/)). 10xGraph's Full setup turns on JWT auth, owner-only threads and a Redis rate limit in `10xgraph.json`.
-2. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/concepts/replay-safe-tools).
+2. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/build/replay-safe-tools).
 3. **Compare-and-swap on durable writes.** `PgCheckpointer` checks a state version on write and guards the Redis cache write by version, so a stale run cannot overwrite a newer one.
 4. **Deploy files for two targets.** `10xgraph build --docker-compose` or `10xgraph build --k8s` writes the files you would otherwise write by hand.
 
@@ -65,16 +67,13 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 from tenxgraph.prebuilt.agent import ReactAgent
 from tenxgraph.storage.checkpointer import InMemoryCheckpointer
 
-
 def lookup_order(order_id: str) -> dict:
     """Return status and total for an order."""
     return {"order_id": order_id, "status": "delivered", "total": 59.0}
 
-
 def refund_order(order_id: str, amount: float) -> str:
     """Refund part or all of an order."""
     return f"Refunded {amount} on {order_id}"
-
 
 agent = ReactAgent(
     model="google/gemini-2.5-flash",  # add use_vertex_ai=True to route through Vertex AI
@@ -86,7 +85,7 @@ agent = ReactAgent(
 app = agent.compile(checkpointer=InMemoryCheckpointer())
 ```
 
-The model string selects the provider, so the same graph and tools can run on another provider by changing the string and installing its extra. See [the Google provider docs](/docs/integrations/google) for Vertex AI configuration. For the ADK version, see ADK's [documentation](https://adk.dev/).
+The model string selects the provider, so the same graph and tools can run on another provider by changing the string and installing its extra. See [the Google provider docs](/docs/build/models#google-gemini-api-and-vertex-ai) for Vertex AI configuration. For the ADK version, see ADK's [documentation](https://adk.dev/).
 
 ## Workflow patterns
 
@@ -190,7 +189,7 @@ Verified on 2026-10-06.
 <CardGrid>
 
 <LinkCard title="Get started with 10xGraph" href="/docs/get-started" description="Install, build an agent, expose an API, connect from TypeScript." eyebrow="Guide" />
-<LinkCard title="Google provider configuration" href="/docs/integrations/google" description="Gemini API and Vertex AI." eyebrow="Reference" />
-<LinkCard title="Deployment guide" href="/docs/server/deploy" description="Run 10xGraph in production on any cloud." eyebrow="Guide" />
+<LinkCard title="Google provider configuration" href="/docs/build/models#google-gemini-api-and-vertex-ai" description="Gemini API and Vertex AI." eyebrow="Guide" />
+<LinkCard title="Deployment guide" href="/docs/serve/deploy#docker-and-compose" description="Run 10xGraph in production on any cloud." eyebrow="Guide" />
 
 </CardGrid>

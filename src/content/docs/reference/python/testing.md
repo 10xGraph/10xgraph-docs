@@ -2,7 +2,7 @@
 title: Testing
 seoTitle: "Testing API reference (Python)"
 description: "Test graphs without LLM calls using TestAgent, QuickTest, TestContext and mocks from tenxgraph.qa.testing, and run quick evaluations with QuickEval."
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 260
 label: Testing
@@ -354,4 +354,4 @@ Every method takes `graph` and `collector` first, and ends with `verbose=True` a
 | `from_builder` | `builder` (`EvalSetBuilder`), `config=None` | Build the set from a builder. Defaults to `quick_check`. |
 | `run_sync` | `eval_set` (`EvalSet` or JSON path), `config=None` | Blocking version. It calls `asyncio.run`, so do not use it inside a running event loop. |
 
-All methods return an `EvalReport`. For presets, criteria and reports, see [Evaluation reference](/docs/reference/python/evaluation) and [Presets](/docs/testing/presets).
+All methods return an `EvalReport`. For presets, criteria and reports, see [Evaluation reference](/docs/reference/python/evaluation) and [Presets](/docs/testing/evaluation#presets).

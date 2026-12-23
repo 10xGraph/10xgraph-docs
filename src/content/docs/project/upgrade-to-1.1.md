@@ -1,21 +1,22 @@
 ---
 slug: project/upgrade-to-1.1
-title: Upgrade from 1.0 to 1.1
+title: "Upgrade from 1.0 to 1.1"
 seoTitle: "Upgrade 10xGraph to 1.1: what changes"
 description: "What a 10xgraph 1.0 and 10xgraph-api 1.0 user must know before moving to 1.1: behavior changes first, then deprecations with replacements, then new features."
-section: Project
-order: 19
-label: Upgrade to 1.1
-updated: "2026-11-28"
+section: "Reference"
+group: "Project"
+order: 911
+label: "1.0 to 1.1"
+updated: "2026-12-23"
 ---
 
-1.1 keeps the 1.0 public API (see [Stability](/docs/project/stability)). Nothing you call is
+1.1 keeps the 1.0 public API (see [Stability](/docs/project#stability-and-deprecation)). Nothing you call is
 removed in this release: things are deprecated, and they keep working until 2.0. One unfinished
 batch feature, the `10xgraph revoke` command and the tracing `setup_*` helpers are the only
 exceptions, listed under Removed. Some behavior does change without a
 code change on your side. Read the behavior changes first.
 
-This page covers `10xgraph` 1.0, `10xgraph-api` 1.0 and `10xgraph-client` 1.0. The 1.1 entries
+This section covers `10xgraph` 1.0, `10xgraph-api` 1.0 and `10xgraph-client` 1.0. The 1.1 entries
 below come from the changelogs of the three packages, which still list them as unreleased. The
 client has one change: `invoke()` returns `thread_id` and `run_id` (see the API section).
 
@@ -134,8 +135,8 @@ These work differently after the upgrade, with no code change. Check each one ag
   - **LLM end events** are built from the converted reply. Google's finish reason is the enum name
     (`STOP`), and OpenAI's is `UNKNOWN` when the provider sends none.
 
-  See [Events and observability](/docs/concepts/events-and-observability) and
-  [Use publishers](/docs/guides/use-publishers) for the event list and fields.
+  See [Events and observability](/docs/serve/observability/events) and
+  [Use publishers](/docs/serve/observability/events#publishers) for the event list and fields.
 - **Publishers batch events, always.** `RabbitMQPublisher`, `KafkaPublisher` and `RedisPublisher`
   put each event in a bounded queue, and one worker per publisher sends a batch every
   `batch_size` events (default 100) or `flush_interval_ms` (default 20), in order. `queue_size`
@@ -145,7 +146,7 @@ These work differently after the upgrade, with no code change. Check each one ag
   queue. `publisher.publish(event)` still sends one event at once. The Kafka message key is now
   the thread id, so one thread's events keep their order. All three encode an event with
   `model_dump_json()`: the payload parses to the same value, but the bytes differ (compact
-  separators, UTF-8 instead of `\uXXXX` escapes). See [Use publishers](/docs/guides/use-publishers)
+  separators, UTF-8 instead of `\uXXXX` escapes). See [Use publishers](/docs/serve/observability/events#publishers)
   and the [publishers reference](/docs/reference/python/publishers).
 - **A run saves the next node.** The durable save after each step names the node that runs
   next. It named the node that had just finished, so a crash after that save with the Redis cache
@@ -222,7 +223,7 @@ These work differently after the upgrade, with no code change. Check each one ag
   provenance; an unrecognized value reads as unknown. Rename such keys before you upgrade.
 - **`PgVectorStore` schema version 3.** `asetup()` adds two nullable columns and a partial index
   on its own. During a rolling deploy, 1.0 processes keep working but do not hide expired rows
-  and do not write `origin`. See [Schema version 3](/docs/guides/use-pgvector-store#table-layout).
+  and do not write `origin`. See [Schema version 3](/docs/build/memory#pgvectorstore).
 
 - **A cross-provider fallback with `http_client` raises `ValueError`.** An Agent with `http_client`
   refuses a `(model, provider)` fallback on another provider when it is built. That fallback was
@@ -232,6 +233,7 @@ These work differently after the upgrade, with no code change. Check each one ag
 - **`SummaryContextManager.trim_context` is async.** It was a sync method wrapping `asyncio.run`;
   it is now `async def`, so call it with `await`. `atrim_context` still works but is deprecated
   (see Deprecations). `MessageContextManager.trim_context` stays sync.
+- **`PgCheckpointer` message methods need a user.** `aget_message`, `alist_messages`, `adelete_message` and `aupdate_message_metadata` now raise `ValueError` unless the config has both `thread_id` and a user (`user_id` or an identity). `enforce_user_isolation=False` does not lift this.
 
 ### API
 
@@ -248,7 +250,7 @@ These work differently after the upgrade, with no code change. Check each one ag
     bodies) is logged only at `LOG_LEVEL=DEBUG`. The INFO line for a named thread now has the id
     only.
   - Core `SecretRedactionFilter` and `mask_secrets` also mask DSN passwords and traceback text.
-  - See [What the framework redacts, and what is yours](/docs/concepts/events-and-observability#what-the-framework-redacts-and-what-is-yours).
+  - See [What the framework redacts, and what is yours](/docs/serve/observability/events#what-the-framework-redacts-and-what-is-yours).
 - **`"id_generator": "uuid"` maps to `DefaultIDGenerator`**, so it stays valid and does not warn.
   uuid is the default, so `10xgraph init` Production no longer writes `id_generator`.
 - **Ids follow the id generator.** New thread ids and run ids come from the generator bound in
@@ -319,26 +321,26 @@ These work differently after the upgrade, with no code change. Check each one ag
 - **`10xgraph build --k8s` images run one Uvicorn process.** The `CMD` is now
   `python -m tenxgraph_api.src.app.serve` instead of Gunicorn. Regenerate the Dockerfile to pick it
   up. Existing images keep working. `WEB_CONCURRENCY` no longer applies to that image; scale with
-  replicas. See [Kubernetes](/docs/server/kubernetes).
+  replicas. See [Kubernetes](/docs/serve/deploy#kubernetes).
 
 ### Jobs
 
-Changes to the worker and the scheduler. See [Run background tasks with a worker](/docs/server/background-tasks) for each.
+Changes to the worker and the scheduler. See [Run background tasks with a worker](/docs/serve/jobs#worker) for each.
 
 - **`worker.retries` means retries.** `"retries": 3` now gives 3 retries (4 runs). Before, it gave
   2, and `"retries": 1` never retried. Cancelled, refused, bad-argument and over-delivered runs
-  are never retried. See [Retries](/docs/server/background-tasks#retries).
+  are never retried. See [Retries](/docs/serve/jobs#worker).
 - **The scheduler runs nothing at start.** An `every` schedule first runs one interval after the
   scheduler starts, so a daily job no longer reruns at each deploy. `10xgraph scheduler` also
   passes `--send-timeout 30` and refuses the `memory` broker. See
-  [What runs at start](/docs/server/background-tasks#what-runs-at-start).
+  [What runs at start](/docs/serve/jobs#worker).
 - **One scheduler, enforced by a Redis lease.** A second scheduler waits as a standby and takes
   over when the first stops. There are at most 100 schedules per user (429 above that).
 - **Schedules are strict and UTC only.** Cron must have 5 fields with every value in range, `every`
   must be 10 seconds to one year, and a bad schedule answers 422 on create and on PATCH. Cron is
   always UTC, an `at` with an offset is converted to UTC, and an `at` without one is UTC. Other
   time zones are not supported. See
-  [Time zones](/docs/server/background-tasks#time-zones).
+  [Time zones](/docs/serve/jobs#worker).
 - **A call that does not fit the task is 422.** An unknown, missing or repeated argument answers
   422 on `POST /v1/tasks/{name}` (run and schedule). Before, it answered 202 and the worker failed
   with a `TypeError`.
@@ -348,7 +350,7 @@ Changes to the worker and the scheduler. See [Run background tasks with a worker
 - **`REDIS_KEY_PREFIX` now applies to jobs keys.** The stream, results, schedules and the
   scheduler lease get the prefix. If you set one, drain the queue and move your schedules before
   you deploy. Without a prefix nothing changes. See
-  [Key names](/docs/server/background-tasks#key-names).
+  [Key names](/docs/serve/jobs#worker).
 - **The worker waits like the build image.** `10xgraph worker` passes `--wait-tasks-timeout 600`
   and `--shutdown-timeout 60`. The generated worker's kill grace is 720 seconds (was 660).
 - **The Redis worker takes one message at a time**, survives a Redis restart, and fails a message
@@ -372,7 +374,7 @@ Changes to the worker and the scheduler. See [Run background tasks with a worker
   status and duration at DEBUG, replacing "Graph execution completed successfully". If you grep
   INFO logs for node, tool or request lines, set `LOG_LEVEL=DEBUG` (API) or raise the logger
   (for example `logging.getLogger("tenxgraph.graph").setLevel(logging.DEBUG)`). See
-  [Logs](/docs/server/observability#logs).
+  [Logs](/docs/serve/observability#logs).
 
 ---
 
@@ -441,7 +443,7 @@ cache store (`InjectQ.get_instance().get(BaseCacheStore)`) from your own code.
   through your own async httpx client, on the Gemini Developer API and on Vertex AI, so a client
   certificate (mTLS) or a proxy works as for OpenAI and Anthropic. It must be an
   `httpx.AsyncClient` with google-genai 1.x and 2.x; 3.x also takes an `httpx2.AsyncClient`. See
-  [Use mutual TLS](/docs/security/use-mutual-tls).
+  [Use mutual TLS](/docs/serve/security/protect-the-server#mutual-tls).
 - **`Agent(provider="google", api_key=...)` is honoured.** The Google client ignored it and read
   only `GEMINI_API_KEY` and `GOOGLE_API_KEY`.
 - **`MessageNotFoundError`** from `tenxgraph.core.exceptions`.
@@ -457,7 +459,7 @@ cache store (`InjectQ.get_instance().get(BaseCacheStore)`) from your own code.
   remembers; `MemoryConfig(origins=list(TRUSTED_ORIGINS))` turns on trusted-only retrieval, which
   also hides the model's own memories. Both are off by default. Expired memories are hidden from
   every read, and `adelete_expired()` removes them. See
-  [Memory origin and expiry](/docs/concepts/memory-and-store#memory-origin-and-expiry).
+  [Memory origin and expiry](/docs/build/memory#memory-origin-and-expiry).
 
 ### API
 
@@ -507,8 +509,8 @@ The changelog states these measurements:
 - A pool that `PgCheckpointer` or `PgVectorStore` builds from a DSN no longer runs asyncpg's reset
   query when a connection returns to the pool (one round trip saved per release). To get it back,
   pass `pool_config={"reset": None}`. See
-  [Performance tuning](/docs/production/scaling#performance-tuning).
+  [Performance tuning](/docs/serve/platform/performance#performance-tuning).
 - `10xgraph-api` now depends on `uvloop` and `httptools`, which Uvicorn uses by default. uvloop is
   skipped on Windows, Cygwin and PyPy. To opt out, set `TENXGRAPH_LOOP=asyncio` and/or
   `TENXGRAPH_HTTP=h11`. See
-  [Performance tuning](/docs/production/scaling#performance-tuning).
+  [Performance tuning](/docs/serve/platform/performance#performance-tuning).

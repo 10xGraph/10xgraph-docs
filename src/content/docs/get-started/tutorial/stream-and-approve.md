@@ -3,8 +3,8 @@ title: Stream and approve
 seoTitle: "Stream an agent and add human approval"
 description: "Stream an agent run in Python with astream(), pause it for human approval with interrupt() inside a tool, then resume the same thread with a decision."
 order: 100
+section: "Start"
 group: "Tutorial"
-section: "Get started"
 label: Stream and approve
 updated: "2026-11-25"
 faq:
@@ -217,8 +217,8 @@ The resumed tool starts from its first line, so anything before the `interrupt()
 
 Resuming a thread that is not paused at an `interrupt()` raises a `ValueError`.
 
-The same pause works without streaming. With `ainvoke(..., response_granularity=ResponseGranularity.FULL)` the result contains the state, and `pending_interrupt(result["state"])` returns the request. The full model, including `interrupt_before` and `interrupt_after`, is in [Interrupts](/docs/concepts/interrupts), and a task-focused version is in [Add human approval](/docs/guides/add-human-approval).
+The same pause works without streaming. With `ainvoke(..., response_granularity=ResponseGranularity.FULL)` the result contains the state, and `pending_interrupt(result["state"])` returns the request. The full model, including `interrupt_before` and `interrupt_after`, is in [Interrupts](/docs/build/human-approval), and a task-focused version is in [Add human approval](/docs/build/human-approval#add-approval).
 
 ## Next step
 
-Learn how to unit test your agent in [Test and evaluate](/docs/get-started/tutorial/test-and-evaluate). For streaming internals, see [Streaming](/docs/concepts/streaming).
+Learn how to unit test your agent in [Test and evaluate](/docs/get-started/tutorial/test-and-evaluate). For streaming internals, see [Streaming](/docs/build/streaming).

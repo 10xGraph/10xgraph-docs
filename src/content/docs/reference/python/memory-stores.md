@@ -2,7 +2,7 @@
 title: Memory stores
 seoTitle: "Memory stores API reference (Python)"
 description: "Keep long-term agent memory across threads with BaseStore, PgVectorStore, QdrantStore, embedding classes, MemoryConfig and ReadMode, with install extras."
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 220
 label: Memory stores
@@ -11,7 +11,7 @@ updated: "2026-11-28"
 
 A memory store keeps facts, preferences and past interactions across conversation threads, so an agent can recall them later. This page documents the `tenxgraph.storage.store` API: embeddings, `PgVectorStore`, `QdrantStore`, memory configuration, retrieval helpers and factories. A checkpointer, by contrast, saves state within one thread.
 
-For the concepts and a walkthrough, see [Long-term memory](/docs/concepts/memory-and-store) and [Use a memory store](/docs/guides/use-memory-store).
+For the concepts and a walkthrough, see [Long-term memory](/docs/build/memory) and [Use a memory store](/docs/build/memory#set-up-a-store).
 
 ## Import paths
 
@@ -84,7 +84,7 @@ pip install "10xgraph[qdrant]"  # QdrantStore (qdrant-client >= 1.10)
 | Value | Description |
 |---|---|
 | `NO_RETRIEVAL` | Value `"no_retrieval"`. The model cannot read past memories and no memory tools are registered. |
-| `PRELOAD` | Value `"preload"`. Relevant memories are searched once per graph invocation and added to the latest user message, for that request only. Every model call in the run reuses the same block. See [Why memories are not system text](/docs/concepts/memory-and-store#why-memories-are-not-system-text). |
+| `PRELOAD` | Value `"preload"`. Relevant memories are searched once per graph invocation and added to the latest user message, for that request only. Every model call in the run reuses the same block. See [Why memories are not system text](/docs/build/memory#why-memories-are-not-system-text). |
 | `POSTLOAD` | Value `"postload"`. The model decides when to search by calling `user_memory_tool` or `agent_memory_tool`. |
 
 ---
@@ -214,7 +214,7 @@ Primary configuration object for `Agent(..., memory=...)`. A `str` retrieval mod
 | `origins` | `list[MemoryOrigin \| None] \| None` | None | Opt-in trusted-only retrieval for the preload search and the memory tools' searches. `None` means no filter; `None` inside the list keeps unknown origin. With it set, memories the model wrote (`agent`) are not read back unless `MemoryOrigin.AGENT` is listed. Never applied to the duplicate check of a write. |
 | `ttl` | `timedelta \| None` | None | Opt-in expiry for what the model remembers: `expires_at = now + ttl`. Must be positive. |
 
-`origins` and `ttl` need a store with `supports_provenance`; otherwise the Agent refuses them. See [Memory origin and expiry](/docs/concepts/memory-and-store#memory-origin-and-expiry).
+`origins` and `ttl` need a store with `supports_provenance`; otherwise the Agent refuses them. See [Memory origin and expiry](/docs/build/memory#memory-origin-and-expiry).
 
 ```python title="memory_config.py"
 from tenxgraph.core import Agent
@@ -333,7 +333,7 @@ user_memory = UserMemoryConfig(collection=company_collection)
 agent_memory = AgentMemoryConfig(enabled=True, agent_id="support-bot", collection="agent_notes")
 ```
 
-A collection function must read the authenticated identity (`cfg["user"]`, set by the auth backend, or `cfg["user_id"]`), never state. See [Collections: keeping data apart](/docs/concepts/memory-and-store#collections-keeping-data-apart) for the full guidance and the two company patterns.
+A collection function must read the authenticated identity (`cfg["user"]`, set by the auth backend, or `cfg["user_id"]`), never state. See [Collections: keeping data apart](/docs/build/memory#collections-keeping-data-apart) for the full guidance and the two company patterns.
 
 ---
 
@@ -363,7 +363,7 @@ In `preload` mode, the Agent runs the search itself, once per invocation (one `i
 
 ### `make_user_memory_tool(memory_config)` and `make_agent_memory_tool(memory_config)`
 
-Factories that build the model-facing tools. `Agent(memory=...)` calls them for you in `postload` mode. Import them from `tenxgraph.storage.store` or `tenxgraph.prebuilt.tools` only if you register the tools by hand. See [Prebuilt tools](/docs/reference/python/prebuilt-tools).
+Factories that build the model-facing tools. `Agent(memory=...)` calls them for you in `postload` mode. Import them from `tenxgraph.storage.store` or `tenxgraph.prebuilt.tools` only if you register the tools by hand. See [Prebuilt tools](/docs/reference/python/tools#prebuilt-tools).
 
 | Factory | Tool name | Model arguments | Can write |
 |---|---|---|---|
@@ -387,7 +387,7 @@ Abstract base class that every store backend implements. Every method takes a `c
 | `aupdate` | `async (config, memory_id, content, metadata=None, **kwargs) -> Any` | Update a memory's content. |
 | `adelete` | `async (config, memory_id, **kwargs) -> Any` | Delete a memory by ID. |
 | `adelete_expired` | `async (batch_size=1000, collection=None) -> int` | Delete every record whose `expires_at` has passed, over all owners, and return the count. Maintenance, not scoped by owner or tenant. `PgVectorStore` deletes in short batches, `QdrantStore` by filter per collection (pass `collection` when the default is a function). The base class raises `NotImplementedError`. |
-| `aforget_memory` | `async (config, **kwargs) -> Any` | Delete memories for the `user_id` in `config`. `thread_id` is an optional extra filter. `QdrantStore` and `PgVectorStore` also narrow by the keyword arguments `memory_type`, `category` and `filters` (combined with AND). On `QdrantStore` a `filters` key that is `user_id` or a tenant column, or a value that is not a string, integer or boolean, raises `FilterError` (a `ValueError`), and `InMemoryStore` refuses a `user_id` key the same way; on `PgVectorStore` see [filters](/docs/guides/multi-tenant-data#filters). |
+| `aforget_memory` | `async (config, **kwargs) -> Any` | Delete memories for the `user_id` in `config`. `thread_id` is an optional extra filter. `QdrantStore` and `PgVectorStore` also narrow by the keyword arguments `memory_type`, `category` and `filters` (combined with AND). On `QdrantStore` a `filters` key that is `user_id` or a tenant column, or a value that is not a string, integer or boolean, raises `FilterError` (a `ValueError`), and `InMemoryStore` refuses a `user_id` key the same way; on `PgVectorStore` see [filters](/docs/serve/security/tenancy#tenant-data). |
 | `asetup` | `async () -> Any` | Create the collection or other backing resources. Implemented by `QdrantStore` and `PgVectorStore`; the base class raises `NotImplementedError`. |
 | `aping` | `async () -> None` | Abstract. Return when the store's backend is reachable, raise when it is not. Must be read-only and cheap, because a server may call it on every readiness probe. An in-process store just returns. `10xgraph-api` calls it for `/health/ready` and at startup. A custom store that does not implement it raises `TypeError` when created. |
 | `arelease` | `async () -> None` | Release connections. Not abstract, but the base implementation raises `NotImplementedError`; `PgVectorStore` overrides it. |
@@ -440,7 +440,7 @@ This applies to `astore`, `asearch`, `aget`, `aget_all`, `aupdate`, `adelete` an
 
 Two rules refine this:
 
-- **Wide reads.** When the caller's identity has reach `all` (see [Multi-tenant data](/docs/guides/multi-tenant-data)), reads and updates (`asearch`, `aget`, `aget_all`, `aupdate`, `adelete`) skip the user filter and see every user's memories. Writes (`astore`) and `aforget_memory` still need a concrete `user_id` under this reach.
+- **Wide reads.** When the caller's identity has reach `all` (see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data)), reads and updates (`asearch`, `aget`, `aget_all`, `aupdate`, `adelete`) skip the user filter and see every user's memories. Writes (`astore`) and `aforget_memory` still need a concrete `user_id` under this reach.
 - **`aforget_memory`** always filters by `user_id`. `thread_id` is an optional extra filter, never a replacement. A narrowing argument is never dropped silently: it is applied or the call raises, so a narrow forget cannot delete everything.
 
 Data that belongs to no person, such as agent/app memory and RAG knowledge bases, is owned by a reserved system id. Three names are exported from `tenxgraph.storage.store` and `tenxgraph.storage`:
@@ -547,7 +547,7 @@ asyncio.run(store.asetup())  # creates the collection; pass the store to graph.c
 
 ## `PgVectorStore`
 
-Long-term memory and RAG in Postgres with the pgvector extension, in one table next to the `PgCheckpointer` tables. For a walkthrough see [How to use PgVectorStore](/docs/guides/use-pgvector-store); for tenant and extra columns see [Multi-tenant data](/docs/guides/multi-tenant-data).
+Long-term memory and RAG in Postgres with the pgvector extension, in one table next to the `PgCheckpointer` tables. For a walkthrough see [How to use PgVectorStore](/docs/build/memory#pgvectorstore); for tenant and extra columns see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
 
 Requires PostgreSQL 14 or newer, the pgvector extension 0.7.0 or newer, and `pip install "10xgraph[pgvector]"`. A text-only store (`embedding=None`) does not need the extension.
 
@@ -568,7 +568,7 @@ await store.asetup()
 | `embedding` | `BaseEmbedding \| None` | required | Embedding service, or `None` for a text-only store (no `embedding` column). |
 | `dsn` | `str \| None` | `None` | Connection string. The store creates a pool and closes it in `arelease()`. |
 | `pool` | asyncpg `Pool` \| None | `None` | Existing pool. Never closed by the store. Pass `dsn` or `pool`, not both. |
-| `pool_config` | `dict \| None` | `None` | Extra `asyncpg.create_pool` arguments for a pool built from `dsn`, merged over the defaults `command_timeout` 60, `timeout` 30 and `reset` skipped (no reset query on release). `{"reset": None}` restores asyncpg's reset. See [Performance tuning](/docs/production/scaling#performance-tuning). |
+| `pool_config` | `dict \| None` | `None` | Extra `asyncpg.create_pool` arguments for a pool built from `dsn`, merged over the defaults `command_timeout` 60, `timeout` 30 and `reset` skipped (no reset query on release). `{"reset": None}` restores asyncpg's reset. See [Performance tuning](/docs/serve/platform/performance#performance-tuning). |
 | `schema` | `str` | `"public"` | Postgres schema of the table. |
 | `table` | `str` | `"tenxgraph_memories"` | Table name, at most 48 characters. |
 | `collection` | `str \| Callable[[dict], str] \| None` | `None` | Default collection: a name or a function of the config. |
@@ -585,7 +585,7 @@ await store.asetup()
 | `row_level_security` | `bool` | `False` | Also enforce tenant columns with native row-level security. Needs `tenant_columns`. |
 | `ddl_lock_timeout` | `float \| None` | `10.0` | Seconds a setup DDL statement waits for a table lock; on timeout setup raises `SetupLockTimeoutError`. `None` waits forever. |
 
-Methods specific to this store: `await store.adrop_legacy_key_index() -> list[str]` drops the `memory_key` index of an earlier declaration after tenant columns were added (see [Multi-tenant data](/docs/guides/multi-tenant-data#add-tenant-columns-to-a-pgvectorstore-table-that-has-data)). It is deprecated and will be removed in the next breaking release (1.5 or 2.0). Column names `user_id`, `kind`, `tenant`, `roles`, `permissions`, `reach` and `claims` are reserved.
+Methods specific to this store: `await store.adrop_legacy_key_index() -> list[str]` drops the `memory_key` index of an earlier declaration after tenant columns were added (see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data)). It is deprecated and will be removed in the next breaking release (1.5 or 2.0). Column names `user_id`, `kind`, `tenant`, `roles`, `permissions`, `reach` and `claims` are reserved.
 
 ### Methods beyond `BaseStore`
 
@@ -595,7 +595,7 @@ Methods specific to this store: `await store.adrop_legacy_key_index() -> list[st
 | `filter_schema` | Attribute. The `FilterSchema` for `tenxgraph.storage.sql_filter.validate_filters`. |
 | `tenant_column_names` | Attribute. The declared tenant column names. |
 
-`asearch`, `aget_all` and `aforget_memory` take `filters`; see [Filters](/docs/guides/multi-tenant-data#filters) for operators and limits. Keys that are not columns match top-level `metadata` keys exactly.
+`asearch`, `aget_all` and `aforget_memory` take `filters`; see [Filters](/docs/serve/security/tenancy#tenant-data) for operators and limits. Keys that are not columns match top-level `metadata` keys exactly.
 
 ---
 
@@ -700,7 +700,7 @@ graph.add_edge("MAIN", END)
 app = graph.compile(store=store)  # the store is injected into memory tools and nodes
 ```
 
-Memory is scoped by the `user_id` you pass in the invoke `config`. See [Use a memory store](/docs/guides/use-memory-store) for a full run.
+Memory is scoped by the `user_id` you pass in the invoke `config`. See [Use a memory store](/docs/build/memory#set-up-a-store) for a full run.
 
 ---
 

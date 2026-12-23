@@ -25,4 +25,4 @@ It requires `10xgraph` 1.0.0rc5. Breaking changes since rc4 and the upgrade step
 - **Background jobs on TaskIQ.** `from tenxgraph_api.jobs import broker`, `10xgraph worker`, `10xgraph scheduler` and the `/v1/tasks` routes. Jobs run as the caller and check `tasks:trigger`.
 - **Audit log and JSON logs.** A metadata-only audit log (`audit` key; sinks `log`, `publisher` or your own `BaseAuditSink`) and `LOG_FORMAT=json`. The production template turns the audit log on, and `10xgraph build` sets `LOG_FORMAT=json`.
 - **Prometheus metrics** for the API and the job worker through the `metrics` block, by scrape or OTLP push.
-- **Built for teams going through SOC 2 and ISO 27001 audits.** See the [control mapping](/docs/production/control-mapping).
+- **Built for teams going through SOC 2 and ISO 27001 audits.** See the [control mapping](/docs/serve/platform/control-mapping).

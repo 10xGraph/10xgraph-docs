@@ -36,4 +36,4 @@ Agentflow is now 10xGraph. This package replaces `10xscale-agentflow-cli`. The s
 
 - The error code `AGENTFLOW_VALIDATION_ERROR`, the `agentflow.cli/v1` schema id in `--format json` output, and the `AF-*` CLI error codes, so scripts that match on them keep working.
 
-See [Coming from Agentflow](/docs/get-started/coming-from-agentflow) for the full migration.
+See [Coming from Agentflow](/docs/get-started/installation) for the full migration.

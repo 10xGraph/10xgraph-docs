@@ -2,7 +2,7 @@
 title: Context Manager
 seoTitle: "Context manager API reference (Python)"
 description: Reference for MessageContextManager, SummaryContextManager and BaseContextManager, which trim or summarize message history before each LLM call.
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 70
 label: Context Manager
@@ -11,7 +11,7 @@ updated: "2026-10-08"
 
 A context manager shortens the message history in `state.context` so a long conversation stays inside the model's context window. You pass one to `StateGraph(context_manager=...)`. Two are built in: `MessageContextManager` drops old turns, and `SummaryContextManager` replaces them with an LLM-written summary.
 
-For a task-oriented walkthrough, see [Use a context manager](/docs/guides/use-context-manager). For the state fields these classes edit, see [State and messages](/docs/concepts/state-and-messages).
+For a task-oriented walkthrough, see [Use a context manager](/docs/build/context#context-manager). For the state fields these classes edit, see [State and messages](/docs/build/graphs#state-and-messages).
 
 ## Import path
 
@@ -228,7 +228,7 @@ StateGraph(context_manager=manager)
        -> manager.trim_context(state)    # before each LLM call
 ```
 
-The graph also runs the manager when it persists state at the end of a run, so the trimmed context is what the checkpointer stores. See [Set up checkpointing](/docs/guides/set-up-checkpointing) for how state is saved.
+The graph also runs the manager when it persists state at the end of a run, so the trimmed context is what the checkpointer stores. See [Set up checkpointing](/docs/serve/data/checkpointing#set-up) for how state is saved.
 
 ## Access the manager in a node
 
@@ -252,7 +252,7 @@ async def my_node(
     return state
 ```
 
-See [Dependency injection](/docs/concepts/dependency-injection) for the other injectable objects.
+See [Dependency injection](/docs/build/dependency-injection) for the other injectable objects.
 
 ## Common errors
 
@@ -265,4 +265,4 @@ See [Dependency injection](/docs/concepts/dependency-injection) for the other in
 | `DeprecationWarning: atrim_context is deprecated` | Your code calls `atrim_context`. | Call `trim_context` instead (`await` it when the manager is async). |
 | Summaries are slow | Each summarization is an extra LLM call that blocks the node. | Use a smaller summarizer model, or raise `token_budget` or `max_messages` so it runs less often. |
 | Context never shrinks with `SummaryContextManager` | Both triggers are `None`, the context is not past a threshold, the summarizer failed, or it returned an empty string. | Set `max_messages` or `token_budget` and check the logs for "Summarisation LLM call failed". |
-| 400 "Invalid `signature` in `thinking` block" with Claude | Trimming or summarizing removed messages that Claude's signed thinking blocks were bound to. | Pass `thinking` with `block_binding` and the beta header to the `Agent`. See [Context managers and thinking signatures](/docs/integrations/anthropic#context-managers-and-thinking-signatures). |
+| 400 "Invalid `signature` in `thinking` block" with Claude | Trimming or summarizing removed messages that Claude's signed thinking blocks were bound to. | Pass `thinking` with `block_binding` and the beta header to the `Agent`. See [Context managers and thinking signatures](/docs/build/models#anthropic). |

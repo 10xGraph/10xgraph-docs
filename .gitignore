@@ -28,3 +28,11 @@ __pycache__/
 
 # Local build checks
 .tmp-check-build/
+
+# Local planning notes for the docs restructure (not published)
+AI_READINESS_GUIDE.md
+DOCS_RESTRUCTURE_PLAN.md
+mockups/
+
+# Local SEO research notes (not published)
+KEYWORD_RESEARCH.md

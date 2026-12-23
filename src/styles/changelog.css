@@ -47,3 +47,15 @@
   .cl-item { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .cl-when time { position: static; }
 }
+
+/* Older releases: one compact row each, full notes on /changelog/<release>. */
+.cl-older { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 32px; }
+.cl-older h2 { margin: 0 0 6px; }
+.cl-older-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 4px; }
+.cl-older-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cl-older-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.cl-older-list a:hover strong { color: var(--accent); }
+.cl-older-list time { color: var(--muted); font-size: 0.9rem; }
+.cl-older-list p { margin: 4px 0 0; color: var(--sub); font-size: 0.95rem; }
+.cl-back { display: inline-block; margin-bottom: 18px; }
+.cl-changed { font-size: 1.2rem; margin: 24px 0 8px; }

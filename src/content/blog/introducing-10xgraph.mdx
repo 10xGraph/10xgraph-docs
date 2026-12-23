@@ -19,18 +19,18 @@ Your agents are the core workload, and multi-agent handoff is one feature among 
 
 ## What it runs for you
 
-1. **Security and access on every endpoint.** JWT or custom auth, roles with a reach of `own`, `tenant` or `all`, and ownership enforced in storage: a thread outside the caller's reach answers 404. The server refuses to boot if a route has no permission guard. Auth is off until you configure it; the production template turns it on. See [Auth](/docs/server/auth) and the [platform overview](/docs/production).
-2. **Data and state.** Threads live in Postgres with Redis as a hot cache, and writes are versioned so two runs on one thread cannot overwrite each other. Memory and RAG can use pgvector in the same Postgres. Tenant isolation uses columns you declare, filled from the verified identity. See [Multi-tenant data](/docs/guides/multi-tenant-data) and [Checkpointing and threads](/docs/concepts/checkpointing-and-threads).
-3. **Background jobs.** A thin TaskIQ layer: `10xgraph worker`, `10xgraph scheduler` and `/v1/tasks` routes. Delivery is at-least-once, so write tasks that are safe to rerun. See [Background tasks](/docs/server/background-tasks).
-4. **Observability.** Tracing through OTLP, Phoenix, Logfire or LangSmith, Prometheus or OTLP metrics for the API and the worker, JSON logs, and a metadata-only audit log that you ship to your own storage. See [Observability](/docs/server/observability) and [Audit log](/docs/server/audit-log). For teams going through SOC 2 and ISO 27001 audits, the [control mapping](/docs/production/control-mapping) says which controls the platform supports and which stay with you.
-5. **Correct under failure.** Finished tool calls are recorded and not run again when a run resumes after a crash, and nodes and tools have real timeouts. The limit: a crash before a tool returns can repeat it, so send idempotency keys to anything that moves money. Read [Replay-safe tools](/docs/concepts/replay-safe-tools) and [Your agent charged the card twice](/blog/your-agent-charged-the-card-twice).
-6. **Deploy it yourself.** `10xgraph build` writes a Dockerfile, a Compose file and a Kubernetes manifest. See [Deploy](/docs/server/deploy).
-7. **One stack, backend to frontend.** A typed TypeScript client covers invoke, stream, threads, memory and files, and tools can run in the user's browser. See [Connecting clients](/docs/client) and [Remote tools](/docs/concepts/remote-tools).
-8. **You own it.** MIT licensed, self-hosted, no hosted service to depend on, and not tied to one model vendor: OpenAI, Google Gemini, Anthropic and any OpenAI-compatible endpoint. See [Providers](/docs/integrations/models).
+1. **Security and access on every endpoint.** JWT or custom auth, roles with a reach of `own`, `tenant` or `all`, and ownership enforced in storage: a thread outside the caller's reach answers 404. The server refuses to boot if a route has no permission guard. Auth is off until you configure it; the production template turns it on. See [Auth](/docs/serve/security/auth) and the [platform overview](/docs/serve/platform).
+2. **Data and state.** Threads live in Postgres with Redis as a hot cache, and writes are versioned so two runs on one thread cannot overwrite each other. Memory and RAG can use pgvector in the same Postgres. Tenant isolation uses columns you declare, filled from the verified identity. See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data) and [Checkpointing and threads](/docs/serve/data/checkpointing).
+3. **Background jobs.** A thin TaskIQ layer: `10xgraph worker`, `10xgraph scheduler` and `/v1/tasks` routes. Delivery is at-least-once, so write tasks that are safe to rerun. See [Background tasks](/docs/serve/jobs#worker).
+4. **Observability.** Tracing through OTLP, Phoenix, Logfire or LangSmith, Prometheus or OTLP metrics for the API and the worker, JSON logs, and a metadata-only audit log that you ship to your own storage. See [Observability](/docs/serve/observability#logs) and [Audit log](/docs/serve/security/audit-log). For teams going through SOC 2 and ISO 27001 audits, the [control mapping](/docs/serve/platform/control-mapping) says which controls the platform supports and which stay with you.
+5. **Correct under failure.** Finished tool calls are recorded and not run again when a run resumes after a crash, and nodes and tools have real timeouts. The limit: a crash before a tool returns can repeat it, so send idempotency keys to anything that moves money. Read [Replay-safe tools](/docs/build/replay-safe-tools) and [Your agent charged the card twice](/blog/your-agent-charged-the-card-twice).
+6. **Deploy it yourself.** `10xgraph build` writes a Dockerfile, a Compose file and a Kubernetes manifest. See [Deploy](/docs/serve/deploy#docker-and-kubernetes).
+7. **One stack, backend to frontend.** A typed TypeScript client covers invoke, stream, threads, memory and files, and tools can run in the user's browser. See [Connecting clients](/docs/client) and [Remote tools](/docs/build/tools#remote-tools).
+8. **You own it.** MIT licensed, self-hosted, no hosted service to depend on, and not tied to one model vendor: OpenAI, Google Gemini, Anthropic and any OpenAI-compatible endpoint. See [Providers](/docs/build/models).
 
 Graph orchestration, tool-calling loops, MCP and streaming are in there too, but every serious framework has those. The list above is why you would pick this one.
 
-**Since then:** the hardening that followed the rename is written up in [What production-ready means in 10xGraph](/blog/what-production-ready-means-in-10xgraph), and the full list of defaults is on the [platform overview](/docs/production).
+**Since then:** the hardening that followed the rename is written up in [What production-ready means in 10xGraph](/blog/what-production-ready-means-in-10xgraph), and the full list of defaults is on the [platform overview](/docs/serve/platform).
 
 ## What stays the same
 
@@ -68,11 +68,11 @@ You should know where we are behind before you choose us.
 - **Auth is off until configured,** and tenant isolation needs columns you declare. Neither is automatic.
 - **Python 3.12 or newer, and code-first.** This is not a no-code builder.
 
-The [roadmap](/docs/project/roadmap) lists what is missing or partial.
+The [roadmap](/docs/project#roadmap) lists what is missing or partial.
 
 ## Next steps
 
-- New to the project: follow [Get started](/docs/get-started) or the [beginner path](/docs/get-started/tutorial/mental-model).
+- New to the project: follow [Get started](/docs/get-started) or the [beginner path](/docs/get-started/tutorial/build-a-graph#mental-model).
 - Moving an existing install: read [Installation](/docs/get-started/installation) and the [changelog](/changelog).
 - Choosing between frameworks: see the [comparisons](/docs/compare).
-- Questions or bugs: see [Support](/docs/project/support), or the [maintainers page](/maintainers) for who to contact.
+- Questions or bugs: see [Support](/docs/project#getting-help), or the [maintainers page](/maintainers) for who to contact.

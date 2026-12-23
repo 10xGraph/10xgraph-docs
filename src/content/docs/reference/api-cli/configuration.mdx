@@ -1,9 +1,9 @@
 ---
-title: 10xgraph.json configuration reference
-description: Every key the 10xgraph.json config file accepts, with defaults, types, purposes, and complete examples for rate limiting, auth, and servers.
-section: Reference
+title: "10xgraph.json, auth and environment reference"
+description: "Every 10xgraph.json key with types and defaults, plus API authentication, rate limiting, the BaseCacheStore interface and all server environment variables."
+section: "Reference"
 order: 420
-updated: "2026-11-26"
+updated: "2026-12-23"
 group: "CLI and configuration"
 faq:
   - q: Which key is required in 10xgraph.json?
@@ -16,6 +16,24 @@ faq:
 
 `agentflow.json` is read when `10xgraph.json` is missing (until 2.0).
 
+This page also covers [authentication and authorization](#auth), [rate limiting](#rate-limiting), the [cache store interface](#cache-store) and every [environment variable](#environment-variables) the server and CLI read. Use it when you write or review a `10xgraph.json` file or a deployment environment.
+
+## On this page
+
+- [Which keys does it accept?](#which-keys-does-it-accept)
+- [runs](#runs)
+- [rate_limit](#rate-limiting)
+- [websocket, ag_ui and observability](#websocket-ag_ui-and-observability)
+- [metrics](#metrics)
+- [audit](#audit)
+- [memory_cleanup](#memory_cleanup)
+- [media](#media)
+- [remote_tools](#remote_tools)
+- [test and evaluation](#test-and-evaluation)
+- [Authentication and authorization](#auth)
+- [BaseCacheStore interface](#cache-store)
+- [Environment variable reference](#environment-variables)
+
 ## Which keys does it accept?
 
 | Key | Type | Default | Purpose |
@@ -25,11 +43,11 @@ faq:
 | `auth` | string, object or null | `null` | Authentication: `"jwt"`, or `{"method": "custom", "path": "module:Class"}` |
 | `injectq` | string or null | none | Import path of an InjectQ container. It must be the container passed to `StateGraph(container=...)`: set both to the same container, or neither. The server refuses to start when the graph's container is another one |
 | `store` | string or null | none | Import path of a `BaseStore` for long-term memory |
-| `store_allow_tenant_mismatch` | boolean | `false` | Boot even when the `store` declares different tenant columns than the checkpointer (production refuses otherwise). Use for a store that holds only shared data. See [Multi-tenant data](/docs/guides/multi-tenant-data) |
+| `store_allow_tenant_mismatch` | boolean | `false` | Boot even when the `store` declares different tenant columns than the checkpointer (production refuses otherwise). Use for a store that holds only shared data. See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data) |
 | `thread_name_generator` | string or null | none | `random`, `first_message`, `none` or a `module:attr` path. See [thread_name_generator](#thread_name_generator) |
 | `id_generator` | string or null | graph's own | `uuid`, `hex`, `short`, `int`, `bigint`, `timestamp`, `snowflake` or a `module:attr` path. See [id_generator](#id_generator) |
 | `cache_store` | object or null | in-memory | One object that holds the cache store and what it backs: `type`, `url`, `path`, `rate_limit`, `token_revocation`. See [cache_store](#cache_store) |
-| `worker` | object | absent | TaskIQ broker and task modules for `10xgraph worker`: `broker`, `result_backend`, `tasks`, `result_ttl`, `retries` (retries after the first run, default 3). On Redis Streams, `broker.options.max_deliveries` (default 5) caps redeliveries of one message, and `xread_count` and `unacknowledged_batch_size` other than 1 are refused. See [Run background tasks with a worker](/docs/server/background-tasks) |
+| `worker` | object | absent | TaskIQ broker and task modules for `10xgraph worker`: `broker`, `result_backend`, `tasks`, `result_ttl`, `retries` (retries after the first run, default 3). On Redis Streams, `broker.options.max_deliveries` (default 5) caps redeliveries of one message, and `xread_count` and `unacknowledged_batch_size` other than 1 are refused. See [Run background tasks with a worker](/docs/serve/jobs#worker) |
 | `remote_tools` | array | `[]` | Schemas of tools that run in the client |
 | `runs` | object | built-in defaults | Who names threads, which client input reaches the graph, and run limits |
 | `websocket` | object | built-in caps | WebSocket connection limits |
@@ -44,7 +62,7 @@ faq:
 
 Import paths use `module:attribute`. Unknown top-level keys are kept in the file but ignored, except `redis`, `rate_limit` and `token_revocation` (they belong inside `cache_store`), `checkpointer`, `authorization` and `graph_introspection`: those stop the load with an error. Pass the checkpointer to `graph.compile(checkpointer=...)` and use `auth.roles` instead of `authorization`.
 
-For what each key does when it is absent, and what `10xgraph init` writes, see [What is on by default](/docs/server/configure#what-is-on-by-default).
+For what each key does when it is absent, and what `10xgraph init` writes, see [What is on by default](/docs/serve/run#configure).
 
 ### thread_name_generator
 
@@ -66,7 +84,7 @@ The server saves every generated name in the background after the run.
 | `"snowflake"` | `SnowFlakeIdGenerator`. Needs the `snowflakekit` extra and reads the `SNOWFLAKE_*` environment variables |
 | `"module:attr"` | A `BaseIDGenerator` instance, subclass or zero-argument factory |
 
-The server binds the generator for the loaded graph, so new thread ids, message ids and memory ids all come from it. It refuses to boot when the graph code also sets a generator (`StateGraph(id_generator=...)`), and when the id columns of an existing `PgCheckpointer` table cannot hold the ids the generator makes. The checkpointer's id type follows the generator (default string, Snowflake gives bigint). Pick one place to set it. See [Configure the ID generator](/docs/guides/configure-id-generator).
+The server binds the generator for the loaded graph, so new thread ids, message ids and memory ids all come from it. It refuses to boot when the graph code also sets a generator (`StateGraph(id_generator=...)`), and when the id columns of an existing `PgCheckpointer` table cannot hold the ids the generator makes. The checkpointer's id type follows the generator (default string, Snowflake gives bigint). Pick one place to set it. See [Configure the ID generator](/docs/serve/deploy#id-generators).
 
 ### cache_store
 
@@ -76,23 +94,12 @@ One object. The cache store holds the run locks and caps, idempotency state, tok
 |---|---|---|---|
 | `type` | string | `memory` | `memory` (per process), `redis` or `custom`. Absent `cache_store` or `type` is `memory` |
 | `url` | string | empty | Type `redis` only. Empty uses the `REDIS_URL` environment variable. A set value wins, as a literal or `$VAR` / `${VAR}` (an unset variable is a config error), so the cache store can use a different Redis than the checkpointer. Valkey, Dragonfly and KeyDB work too |
-| `path` | string | none | Type `custom` only, required. `module:attr` of a `BaseCacheStore` instance or zero-argument factory. See [Bring your own backend](/docs/server/bring-your-own-backend) |
+| `path` | string | none | Type `custom` only, required. `module:attr` of a `BaseCacheStore` instance or zero-argument factory. See [Bring your own backend](/docs/serve/data/your-database) |
 | `rate_limit` | object | absent (off) | Request rate limiting. See [rate_limit](#rate_limit) |
 | `token_revocation` | boolean or object | `false` | Refuse revoked tokens. `true`, or `{"enabled": true, "token_lifetime": <seconds>, "user_ttl": <seconds>}`. `user_ttl` defaults to 30 days; `null` keeps entries forever. Needs auth. A string value is a config error |
 
 Type `redis` without the `redis` package refuses to boot (`pip install "10xgraph-api[redis]"`). Unknown keys inside `cache_store` are config errors that list the valid ones.
 
-### auth
-
-| Value | Meaning |
-|---|---|
-| `null` or absent | No authentication. Every request runs as `anonymous`, and the server logs a warning |
-| `"jwt"` | Verify bearer JWTs. Needs `JWT_SECRET_KEY` (and optionally `JWT_ALGORITHM`, default `HS256`), and PyJWT (`pip install "10xgraph-api[jwt]"`). The string must be exactly `jwt`; any other string, such as `JWT`, is refused at startup |
-| `{"method": "custom", "path": "auth.agent_auth:AgentAuth"}` | Load a `BaseAuth` subclass. Both `method` and `path` are required |
-
-See [Server authentication](/docs/server/auth) for the full guide.
-
-Role-based access keys (`roles_claim`, `permissions_claim`, `tenant_claims`, `roles`, `default_role`, `system_identities`) sit next to `method` and apply to any auth class. Roles, permissions and reach are listed in [Authentication](/docs/reference/api-cli/auth#authorization-roles-permissions-reach).
 
 ## runs
 
@@ -151,9 +158,109 @@ List only keys a client may be trusted with. A tool or node that trusts a value 
 
 A run that passes `timeout` is cancelled. Invoke answers `504`, and a stream, `/v1/graph/ws` run or AG-UI run ends with an error. The message reads `Graph run passed the runs.timeout limit of 300s and was cancelled. Raise "runs.timeout" in 10xgraph.json to allow longer runs.` An explicit `null` means no limit. Realtime sessions have no limit.
 
+<a id="rate-limiting"></a>
+
 ## rate_limit
 
-`cache_store.rate_limit` is documented in [Rate limiting](/docs/reference/api-cli/rate-limiting).
+The `rate_limit` object inside `cache_store` in `10xgraph.json` turns on a sliding-window limiter for the API server. It counts REST requests, WebSocket handshakes and WebSocket graph runs against one bucket per client.
+
+### Configuration fields
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | boolean | `true` | Enable the rate limiter when the `cache_store.rate_limit` block exists. Set to `false` to temporarily disable without removing the block. |
+| `requests` | integer | `100` | Maximum requests allowed per window. Must be positive. |
+| `window` | integer | `60` | Window size in seconds. Must be positive. |
+| `by` | string | `"ip"` | Bucket key: `"ip"` (client address), `"user"` (authenticated user ID), or `"global"` (whole service). See [Bucket keys](#bucket-keys). |
+| `exclude_paths` | array | `[]` | Exact request paths to exclude from rate limiting (no wildcards). `/ping` and `/health/ready` are always exempt. |
+| `trusted_proxy_headers` | boolean | `false` | Honor the `X-Forwarded-For` header to extract the client IP. Only enable behind a proxy you control. |
+| `trusted_proxy_hops` | integer | `1` | Number of proxies (counted from the right of `X-Forwarded-For`) that your infrastructure operates. Requires `trusted_proxy_headers: true`. Must be >= 1. |
+| `trusted_proxies` | array | `[]` | IP addresses or CIDR ranges your proxies connect from. `[]` means loopback and private networks only (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, link-local, CGNAT and IPv6 equivalents). `X-Forwarded-For` is honored only from the listed networks. `0.0.0.0/0` and `::/0` trust every peer. |
+| `fail_open` | boolean | `true` | When `true`, requests are allowed if the cache store raises an error (fail-open). When `false`, requests are denied with `503` `RATE_LIMIT_UNAVAILABLE` (fail-closed). |
+
+The `rate_limit` object sits inside `cache_store`, and the counters are kept in that cache store. Set `cache_store.type` to `redis` to share them between workers, or `custom` with a `path` for your own store. An unknown key inside `rate_limit` stops the server with an error that lists the valid ones.
+
+Invalid values stop the server at startup.
+
+### Bucket keys
+
+The `by` field determines which bucket counts a request.
+
+| Value | Behavior |
+|---|---|
+| `"ip"` | One bucket per client IP address (the default). The IP is resolved from the peer address or, if `trusted_proxy_headers` is enabled, from `X-Forwarded-For`. |
+| `"user"` | One bucket per authenticated user (keyed as `user:<user_id>`). Falls back to the client IP (`ip:<address>`) for unauthenticated requests, so anonymous traffic is still rate-limited per caller. |
+| `"global"` | One bucket for the entire service (`__global__`). All clients share the limit. |
+
+### Proxy hops and X-Forwarded-For
+
+The `X-Forwarded-For` header is a comma-separated list where each proxy appends the client it observed. The caller's original value is on the left; entries on the right were added by your infrastructure.
+
+`trusted_proxy_hops` specifies how many proxies of yours sit in front of the app. It counts entries from the **right** of the list. With the default of `1` (one proxy), the last entry is the true client address as seen by that proxy. If the header has fewer entries than configured hops, it is ignored entirely and the peer address is used instead, with a warning.
+
+See [Behind a reverse proxy](/docs/serve/security/protect-the-server#rate-limiting).
+
+### Response headers and errors
+
+Every response to a rate-limited path includes these headers:
+
+| Header | Description |
+|---|---|
+| `X-RateLimit-Limit` | Configured request limit. |
+| `X-RateLimit-Remaining` | Requests remaining in the current window. |
+| `X-RateLimit-Reset` | Unix timestamp when the window resets. |
+| `X-RateLimit-Reset-After` | Seconds until the window resets. |
+| `Retry-After` | Present on `429` responses, equal to `X-RateLimit-Reset-After`, and on `503` `RATE_LIMIT_UNAVAILABLE` responses (`5`). |
+
+When a client exceeds the limit, the server responds with status `429 Too Many Requests` and the following body:
+
+```json
+{
+  "error": {
+    "code": "RATE_LIMIT_EXCEEDED",
+    "message": "Too many requests. Limit: 100 per 60s. Retry after 12s.",
+    "limit": 100,
+    "window_seconds": 60,
+    "retry_after_seconds": 12
+  },
+  "metadata": {
+    "request_id": "...",
+    "status": "error"
+  }
+}
+```
+
+When the cache store raises an error and `fail_open` is `false`, the server responds with `503 Service Unavailable` and `Retry-After: 5` instead of 429. A real limit hit stays 429.
+
+```json
+{
+  "error": {
+    "code": "RATE_LIMIT_UNAVAILABLE",
+    "message": "Rate limiter unavailable: its backend could not be reached.",
+    "retry_after_seconds": 5
+  },
+  "metadata": {
+    "request_id": "...",
+    "status": "error"
+  }
+}
+```
+
+### WebSocket handshakes and graph runs
+
+WebSocket handshakes bypass HTTP middleware, so the server re-applies the same check when a client connects to `/v1/graph/ws` or `/v1/graph/live`. A handshake counts like an HTTP request against the same bucket and cache store. If the bucket is full, the handshake is rejected with close code `1013` (Try Again Later) and the reason `Rate limit exceeded`.
+
+Each graph run sent over an open `/v1/graph/ws` connection also counts against the bucket. When the bucket is full, the connection stays open, the run is skipped, and the server sends an `error` stream event whose data holds `reason` (`Rate limit exceeded. Retry after <n>s.`) and `retry_after_seconds`.
+
+### Cache store (rate-limit counters)
+
+Counters live in the API's `cache_store` (one slot per request, never released, expires after `window`). See [BaseCacheStore](#cache-store).
+
+### See also
+
+- [Rate limiting guide](/docs/serve/security/protect-the-server#rate-limiting): how to set up and troubleshoot
+- [Configuration reference](/docs/reference/api-cli/configuration): all `10xgraph.json` keys
+- [Environment variables](#environment-variables): server environment settings
 
 ## websocket, ag_ui and observability
 
@@ -169,24 +276,24 @@ A run that passes `timeout` is cancelled. Invoke answers `504`, and a stream, `/
 
 ### observability
 
-The destinations below are AI tracing (observability) publishers. They receive graph, node, LLM and tool spans, AI errors included. Event publishers (Kafka, Redis, RabbitMQ, console) are not set in this file: you bind them in code, and they also receive task lifecycle events. Request, task and LLM numbers belong to `metrics`, which never goes through publishers. See [Publishers, AI tracing and metrics](/docs/concepts/events-and-observability#publishers-ai-tracing-and-metrics).
+The destinations below are AI tracing (observability) publishers. They receive graph, node, LLM and tool spans, AI errors included. Event publishers (Kafka, Redis, RabbitMQ, console) are not set in this file: you bind them in code, and they also receive task lifecycle events. Request, task and LLM numbers belong to `metrics`, which never goes through publishers. See [Publishers, AI tracing and metrics](/docs/serve/observability/events#publishers-ai-tracing-and-metrics).
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
 | `observability.level` | string | `full` | `spans`, `standard` or `full`. `full` (default) sends prompts, completions and tool I/O to the trace backend, and graph state too with Phoenix, and may record PII. `standard` drops prompts, completions and tool I/O but keeps graph state on Phoenix node spans and error messages. `spans` is timing and structure only; errors keep the exception type. If the graph already has an observability publisher, the server reuses it and ignores this block, level included |
-| `observability.user_id_mode` | string | `raw` | How traces carry the user id: `raw`, `hash` or `mask`. See [Hide the user id in traces](/docs/guides/send-traces#hide-the-user-id-in-traces) |
+| `observability.user_id_mode` | string | `raw` | How traces carry the user id: `raw`, `hash` or `mask`. See [Hide the user id in traces](/docs/serve/observability#traces) |
 | `observability.logfire` | object | none | Keys include `enabled`, `service_name`, `send_to_logfire`, `console` |
 | `observability.langsmith` | object | none | Keys include `enabled`, `project`, `endpoint` |
-| `observability.otlp.enabled` | boolean | `false` | Send AI traces to any OTLP HTTP endpoint. See [Send AI traces](/docs/guides/send-traces#send-to-an-otlp-endpoint) |
+| `observability.otlp.enabled` | boolean | `false` | Send AI traces to any OTLP HTTP endpoint. See [Send AI traces](/docs/serve/observability#traces) |
 | `observability.otlp.endpoint` | string or null | `null` | OTLP HTTP base URL, `/v1/traces` appended. With `null`, `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` must be set |
 | `observability.otlp.use_metrics_endpoint` | boolean | `false` | Use the metrics OTLP endpoint (`metrics.otlp.endpoint`, else the standard OTLP env variables) as the trace endpoint. Needs `metrics` enabled with `export: "otlp"` |
-| `observability.phoenix` | object | none | Keys include `enabled`, `project`, `endpoint`. See [Send AI traces](/docs/guides/send-traces#send-to-arize-phoenix) |
+| `observability.phoenix` | object | none | Keys include `enabled`, `project`, `endpoint`. See [Send AI traces](/docs/serve/observability#traces) |
 
-OTLP auth headers come from `OTEL_EXPORTER_OTLP_HEADERS` in the environment. Tokens stay in the environment: `LOGFIRE_TOKEN`, `LANGSMITH_API_KEY` and `PHOENIX_API_KEY` are never read from the file. Phoenix also reads `PHOENIX_COLLECTOR_ENDPOINT` and `PHOENIX_PROJECT` (or `PHOENIX_PROJECT_NAME`) when `endpoint` or `project` is not set. With `user_id_mode` set to `hash`, `TENXGRAPH_TRACE_USER_ID_KEY` (also from the environment) makes the hash keyed. See [What is in your traces and events](/docs/concepts/events-and-observability#what-is-in-your-traces-and-events).
+OTLP auth headers come from `OTEL_EXPORTER_OTLP_HEADERS` in the environment. Tokens stay in the environment: `LOGFIRE_TOKEN`, `LANGSMITH_API_KEY` and `PHOENIX_API_KEY` are never read from the file. Phoenix also reads `PHOENIX_COLLECTOR_ENDPOINT` and `PHOENIX_PROJECT` (or `PHOENIX_PROJECT_NAME`) when `endpoint` or `project` is not set. With `user_id_mode` set to `hash`, `TENXGRAPH_TRACE_USER_ID_KEY` (also from the environment) makes the hash keyed. See [What is in your traces and events](/docs/serve/observability/events#what-is-in-your-traces-and-events).
 
 ## metrics
 
-Off by default. See [Metrics with Prometheus and Grafana](/docs/guides/metrics-prometheus-grafana).
+Off by default. See [Metrics with Prometheus and Grafana](/docs/serve/observability#metrics).
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
@@ -201,7 +308,7 @@ Needs `pip install '10xgraph-api[metrics]'`. Auth headers come from `OTEL_EXPORT
 
 ## audit
 
-Off unless set. One JSON line per event with ids and results only: no prompts, answers, message text, file contents or tokens. 10xGraph stores nothing; your log pipeline collects and retains the lines. See [Audit log](/docs/server/audit-log).
+Off unless set. One JSON line per event with ids and results only: no prompts, answers, message text, file contents or tokens. 10xGraph stores nothing; your log pipeline collects and retains the lines. See [Audit log](/docs/serve/security/audit-log).
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
@@ -213,7 +320,7 @@ Unknown keys inside `audit` are config errors. With auth off, events carry `user
 
 ## memory_cleanup
 
-Off unless set. Expired memories are always hidden from reads; nothing is deleted unless this is on. When on, `10xgraph scheduler` runs a task every `interval_seconds` that calls the store's `adelete_expired(batch_size)` and logs the count. See [Memory origin and expiry](/docs/concepts/memory-and-store#memory-origin-and-expiry).
+Off unless set. Expired memories are always hidden from reads; nothing is deleted unless this is on. When on, `10xgraph scheduler` runs a task every `interval_seconds` that calls the store's `adelete_expired(batch_size)` and logs the count. See [Memory origin and expiry](/docs/build/memory#memory-origin-and-expiry).
 
 ```json
 "memory_cleanup": {"enabled": true, "interval_seconds": 3600, "batch_size": 1000}
@@ -225,7 +332,7 @@ Off unless set. Expired memories are always hidden from reads; nothing is delete
 | `memory_cleanup.interval_seconds` | integer | `3600` | Seconds between runs. At least 1 |
 | `memory_cleanup.batch_size` | integer | `1000` | Rows deleted per statement. At least 1 |
 
-It needs a `worker` key, a running `10xgraph worker` and one `10xgraph scheduler` (see [Run background tasks with a worker](/docs/server/background-tasks)), and a `store` that supports expiry (`PgVectorStore`, `QdrantStore` or `InMemoryStore`). Without them the server and worker refuse to boot with a message. Unknown keys inside `memory_cleanup` are config errors. The setting is also in `10xgraph config`.
+It needs a `worker` key, a running `10xgraph worker` and one `10xgraph scheduler` (see [Run background tasks with a worker](/docs/serve/jobs#worker)), and a `store` that supports expiry (`PgVectorStore`, `QdrantStore` or `InMemoryStore`). Without them the server and worker refuse to boot with a message. Unknown keys inside `memory_cleanup` are config errors. The setting is also in `10xgraph config`.
 
 ## media
 
@@ -233,7 +340,7 @@ It needs a `worker` key, a running `10xgraph worker` and one `10xgraph scheduler
 |---|---|---|---|
 | `media.delete_with_thread` | boolean | `true` | Delete an uploaded file when the last message or thread that references it is deleted. `false` keeps recording links but never deletes a file automatically |
 
-Files uploaded before link tracking existed are never deleted automatically, whatever this is set to. See [Delete a file and file lifecycle](/docs/server/files-and-multimodal#delete-a-file-and-file-lifecycle). The setting is also in `10xgraph config`.
+Files uploaded before link tracking existed are never deleted automatically, whatever this is set to. See [Delete a file and file lifecycle](/docs/serve/call-your-agent#files). The setting is also in `10xgraph config`.
 
 ## remote_tools
 
@@ -260,6 +367,683 @@ Each entry declares a tool the model can call that runs in the client. Unknown f
 | `evaluation.max_concurrency` | integer | `4` | Concurrent cases when parallel |
 | `evaluation.open_report` | boolean | `true` | Open the HTML report in the browser when `10xgraph eval` ends |
 
-## Environment variables
+<a id="auth"></a>
 
-Environment variables are listed in [Environment variables](/docs/reference/api-cli/environment). Set them in the process or in the `.env` file named by `env`.
+## Authentication and authorization
+
+The `auth` key accepts these values:
+
+| Value | Meaning |
+|---|---|
+| `null` or absent | No authentication. Every request runs as `anonymous`, and the server logs a warning |
+| `"jwt"` | Verify bearer JWTs. Needs `JWT_SECRET_KEY` (and optionally `JWT_ALGORITHM`, default `HS256`), and PyJWT (`pip install "10xgraph-api[jwt]"`). The string must be exactly `jwt`; any other string, such as `JWT`, is refused at startup |
+| `{"method": "custom", "path": "auth.agent_auth:AgentAuth"}` | Load a `BaseAuth` subclass. Both `method` and `path` are required |
+
+See [Server authentication](/docs/serve/security/auth) for the full guide.
+
+Role-based access keys (`roles_claim`, `permissions_claim`, `tenant_claims`, `roles`, `default_role`, `system_identities`) sit next to `method` and apply to any auth class. Roles, permissions and reach are listed in [Authorization (roles, permissions, reach)](#authorization-roles-permissions-reach).
+
+By default, the 10xGraph API accepts all requests without authentication (suitable for local development). For production, set the `auth` key to JWT or to a custom `BaseAuth` class to verify identity, and add roles to control what each user may do and how far their data reaches. This section is the reference. See [Set up API authentication](/docs/serve/security/auth) for a walk-through.
+
+### No authentication (default)
+
+```json
+{
+  "agent": "graph.react:app",
+  "auth": null
+}
+```
+
+All endpoints are publicly accessible, no thread has an owner, and `GET /v1/me` answers `{"auth": "off"}`. `"auth": {"method": "none"}` is the same. RBAC keys with auth off refuse to boot.
+
+### JWT authentication
+
+Set `auth` to `"jwt"` in `10xgraph.json`:
+
+```json
+{
+  "agent": "graph.react:app",
+  "auth": "jwt"
+}
+```
+
+Install the JWT extra:
+
+```bash
+pip install "10xgraph-api[jwt]"
+```
+
+Set the required environment variables:
+
+```bash
+JWT_SECRET_KEY=your-secret-key
+JWT_ALGORITHM=HS256  # optional, default HS256
+```
+
+Startup stops when PyJWT is missing, `JWT_ALGORITHM` is not an allowed algorithm, or, in production, an HS secret is shorter than 32 bytes. A missing `JWT_SECRET_KEY` answers 500 `JWT_SETTINGS_NOT_CONFIGURED` on the first request.
+
+Send `Authorization: Bearer <token>`. The resolved `Identity` becomes `config["user"]`.
+
+#### Required JWT claims
+
+The built-in backend requires:
+
+| Claim | Notes |
+|---|---|
+| `exp` | Expiry time, required. No token is treated as permanently valid; a missing `exp` is rejected with 401. |
+| `user_id` | Identity key. The `sub` claim is not accepted; you must use `user_id`. It must be a non-empty string or a whole number (not a boolean). A number is stored as a string. Anything else, such as an empty or whitespace-only string, a boolean, a float, a list or an object, is rejected with 401. |
+
+`JWT_ISSUER` and `JWT_AUDIENCE` are both off when unset or empty. With `JWT_ISSUER` unset, the issuer is not checked: a token with any `iss`, or none, is accepted. With it set, the token must carry `iss` and it must match exactly. With `JWT_AUDIENCE` unset, a token without `aud` is accepted, but a token that carries an `aud` claim is refused. With it set, the token must carry `aud` and it must match. A failure of either check answers 401 `INVALID_TOKEN`. Set both in production when the same signing key or identity provider also issues tokens for other services.
+
+Other claims (`roles`, `scopes`, `email`, custom fields) are kept in `identity.claims`. The claims named in `auth.roles_claim`, `auth.permissions_claim` and `auth.tenant_claims` also drive permissions, reach and tenant values.
+
+Two claims are also read by the server:
+
+- `scope` (a space-separated string, as in OAuth) and `scopes` (a list of strings, or a space-separated string). Both only **narrow** the permissions the roles grant: the effective set is the granted set intersected with the permission-shaped entries (`*` or anything containing `:`). A scope matches by exact name or wildcard. Plain OAuth scopes such as `openid profile` are ignored, so they do not narrow. A token with no permission-shaped scope is not narrowed. A scope claim of the wrong type (a number, an object, or a list that holds non-strings) is rejected with 401.
+- `jti`, the token ID. When `cache_store.token_revocation` is on in `10xgraph.json`, a revoked `jti` is refused. The check runs even when `user_id` is missing or unusual. See [Token revocation](#token-revocation).
+
+#### Rotating the signing key
+
+Set `JWT_SECRET_KEYS` to a JSON list so tokens signed with an old key keep working while new tokens use a new one. Each entry is an object with a `key` and an optional `kid`, or a plain string (a key with no `kid`). `JWT_SECRET_KEY` keeps working unchanged and is tried too.
+
+```bash
+JWT_SECRET_KEY=the-new-secret
+JWT_SECRET_KEYS='[{"kid": "2026-09", "key": "the-old-secret"}, "an-older-secret-without-kid"]'
+```
+
+A token whose header names a `kid` is checked against the keys with that `kid`, then the keys without one. A token with no `kid` is tried against every key. The first key that verifies wins. Remove an old key from the list once its tokens have expired.
+
+#### Limiting token age
+
+Set `JWT_MAX_TOKEN_AGE_SECONDS` to refuse tokens older than that many seconds, counted from the `iat` claim, even when `exp` is far away. A token with no `iat` is refused. Both settings are off by default.
+
+#### Status codes for JWT failures
+
+| Status | `error_code` | Cause |
+|---|---|---|
+| 401 | `INVALID_TOKEN` | No credential was presented (missing Authorization header, missing WebSocket auth, missing query param) |
+| 401 | `EXPIRED_TOKEN` | Token `exp` is in the past, or the token is older than `JWT_MAX_TOKEN_AGE_SECONDS` by its `iat` |
+| 401 | `INVALID_TOKEN` | Signature or structure is invalid, `user_id` is missing or malformed, or a `scope` or `scopes` claim has the wrong type |
+| 401 | `INVALID_TOKEN` (message "Invalid token, please login again") | A configured `tenant_claims` claim is missing, or the roles or permissions claim is malformed |
+| 401 | `INVALID_TOKEN` | The `user_id` starts with the reserved prefix `__system__`, or `cache_store.token_revocation` is on and the token has no usable `jti` (message "Invalid token, jti missing") |
+| 401 | `REVOKED_TOKEN` | The token, or all of the user's tokens, were revoked |
+| 500 | `JWT_SETTINGS_NOT_CONFIGURED` | `JWT_SECRET_KEY` is unset, or `JWT_ALGORITHM` is not an allowed value, at request time |
+
+On WebSocket routes, errors become a clean close with code 1008 instead of an HTTP response.
+
+Client action: refresh the token on `EXPIRED_TOKEN`; sign in again on `INVALID_TOKEN` or `REVOKED_TOKEN`.
+
+### Sending auth over WebSocket
+
+WebSocket routes check two places in order for a credential:
+
+1. **`Authorization: Bearer <token>`**: for non-browser clients.
+2. **`Sec-WebSocket-Protocol: 10xgraph-bearer, <token>`**: preferred for browsers (the token stays in headers, never in URLs or logs). The server echoes the sentinel back on accept, which browsers require.
+A `?token=` query parameter is not accepted: a token in the URL would land in access logs, proxy logs and trace spans, so it is ignored.
+
+HTTP routes read the `Authorization` header only. The subprotocol is honoured on WebSocket connections and nowhere else.
+
+Example:
+
+```javascript
+const ws = new WebSocket(
+  "ws://localhost:8000/v1/graph/ws",
+  ["10xgraph-bearer", token],  // sentinel, then raw JWT
+);
+```
+
+The subprotocol offer must start with the sentinel, followed by the token. With anything else, no credential is found and the handshake is refused with close code `1008`.
+
+`agentflow-bearer` is accepted as a deprecated alias until 2.0.
+
+### Custom authentication backend
+
+Provide your own `BaseAuth` subclass when you need integration with an internal identity system:
+
+```json
+{
+  "agent": "graph.react:app",
+  "auth": {
+    "method": "custom",
+    "path": "graph.auth:MyAuthBackend"
+  }
+}
+```
+
+The `path` accepts four forms: `auth_app:Cls` (a top-level module in the project folder), `auth_app.py:Cls`, `pkg.mod:Cls` (a dotted package path) and `pkg/mod.py:Cls` (a file path). A path that does not exist raises an error naming it.
+
+Subclass `BaseAuth` and implement `authenticate`. The method is `async def` (the server awaits it) and receives the connection, the response (or `None`) and the credential:
+
+```python
+from typing import Any
+from fastapi import HTTPException, Response
+from fastapi.security import HTTPAuthorizationCredentials
+from starlette.requests import HTTPConnection
+from tenxgraph_api import BaseAuth
+
+class MyAuthBackend(BaseAuth):
+    async def authenticate(
+        self,
+        request: HTTPConnection,  # HTTP request or WebSocket
+        response: Response | None,
+        credential: HTTPAuthorizationCredentials | None,  # bearer token or None
+    ) -> dict[str, Any] | None:
+        """Return the verified claims, or raise to reject.
+
+        - Return a dict with at least 'user_id' to authenticate.
+        - Returning None or {} answers 401 "Authentication required".
+        - Raise UserAccountError (401) or HTTPException (your status) to reject.
+        - On WebSocket: either becomes a clean 1008 close.
+        """
+        if credential is None:
+            raise HTTPException(status_code=401, detail="Missing credentials")
+        claims = my_identity_service.verify(credential.credentials)
+        return {
+            "user_id": claims["sub"],
+            "email": claims.get("email"),
+            "roles": claims.get("roles", []),
+            "scopes": claims.get("scopes", []),
+        }
+```
+
+<Callout type="warning" title="authenticate must be async def">
+
+`authenticate` must be `async def`; the server awaits it. For non-Bearer schemes (API keys, cookies), ignore `credential` and read `request.headers` directly.
+
+</Callout>
+
+Override `downstream_credential(connection, credential, claims)` to change the credential runs use to call other services; the default returns the bearer token. See [Calling services as the user](/docs/serve/security/auth#call-services-as-the-user).
+
+### Authorization (roles, permissions, reach)
+
+Authorization decides what an authenticated user may do and whose data they can see. It sits under the same `auth` key as authentication.
+
+#### The `auth` object
+
+```json
+{
+  "auth": {
+    "method": "jwt",
+    "path": null,
+    "roles_claim": "roles",
+    "permissions_claim": null,
+    "tenant_claims": ["org_id"],
+    "roles": {
+      "member": {"permissions": ["graph:*", "threads:*", "store:*", "files:*"], "reach": "own"},
+      "org_admin": {"inherits": ["member"], "permissions": ["admin:read"], "reach": "tenant"}
+    },
+    "default_role": "member",
+    "system_identities": {"nightly": {"roles": ["member"], "tenant": {"org_id": "acme"}}}
+  }
+}
+```
+
+| Key | Type | Meaning |
+|---|---|---|
+| `method` | `none` \| `jwt` \| `custom` | Which class verifies the credential. Default `none`. `null` and `"jwt"` are accepted as shortcuts. |
+| `path` | string | `"module:Class"` of a `BaseAuth` subclass. Only with `custom`, and required there. |
+| `roles` | object | Role name to `{permissions, inherits, reach}`. `reach` is required, `permissions` and `inherits` are lists. |
+| `roles_claim` | string | Claim holding the caller's role names (list or space-separated string). Defaults to `roles` when `roles` is set. Refused without `roles`. |
+| `permissions_claim` | string | Claim holding permissions directly. Cannot be combined with `roles`. A missing claim gives no permissions. |
+| `tenant_claims` | list of strings | Claims that name the caller's tenant. Each must be a non-empty string or whole number on every token, else 401. |
+| `default_role` | string | Role for a token with no roles claim. Must be in `roles`. |
+| `system_identities` | object | Name to `{roles, tenant}`, for background tasks. |
+
+With no RBAC keys, every authenticated user gets the default permission set (every permission except `admin:*`) and reach `own`.
+
+#### Permissions
+
+Permissions are `resource:action` from one registry. A role naming anything else refuses to boot. `resource:*` and `*` are wildcards.
+
+| Resource | Actions |
+|---|---|
+| `graph` | `read`, `invoke`, `stream`, `stop`, `fix` |
+| `threads` | `read`, `write`, `delete` |
+| `store` | `read`, `write`, `delete` |
+| `files` | `read`, `upload`, `delete` |
+| `config` | `read` |
+| `tasks` | `trigger`, `read`, `cancel` |
+| `admin` | `read`, `write` |
+| `tools` | A tool name (1 to 128 of `A-Z a-z 0-9 _ - .`) or `*`. Checked by `ToolGuard`, never by a route. The default set holds none, so grant `tools:<name>` or `tools:*` in a role or token claim. See [Zero-trust agents](/docs/serve/security/zero-trust-agents#on-the-api-server) |
+
+The route guards:
+
+| Routes | Permission |
+|---|---|
+| `POST /v1/graph/invoke` | `graph:invoke` |
+| `POST /v1/graph/stream`, `/v1/graph/ws`, `/v1/graph/live`, `POST /v1/ag-ui` | `graph:stream` |
+| `GET /v1/graph`, `GET /v1/graph/tools`, `GET /v1/graph:StateSchema`, `GET /v1/observability/{thread_id}` | `graph:read` |
+| `POST /v1/graph/stop` | `graph:stop` |
+| `POST /v1/graph/fix` | `graph:fix` |
+| Thread, state and message reads | `threads:read` |
+| Thread state and message writes | `threads:write` |
+| Thread, state and message deletes | `threads:delete` |
+| Store search, get and list | `store:read` |
+| Store create and update | `store:write` |
+| Store delete and forget | `store:delete` |
+| File downloads, info, urls and list | `files:read` |
+| File upload | `files:upload` |
+| File delete | `files:delete` |
+| Server config read | `config:read` |
+| `POST /v1/tasks/{name}`, `PATCH /v1/tasks/{schedule_id}` | `tasks:trigger` |
+| `GET /v1/tasks/{id}` | `tasks:read` |
+| `POST /v1/tasks/{id}/cancel` | `tasks:cancel` |
+| `GET /v1/me` | Authentication only |
+
+A refusal answers 403 `Missing required permission: <resource>:<action>`.
+
+#### Reach
+
+| Reach | Rows a caller's queries match |
+|---|---|
+| `own` | This `user_id`, within their tenant values |
+| `tenant` | Any user, with the caller's tenant values. Needs `tenant_claims` and tenant columns on the checkpointer |
+| `all` | No filter |
+
+A caller with several roles gets the union of their permissions and the widest reach. Reach widens reads, lists, deletes and stop only. Runs and state or message writes always stay `own`. A thread, message, memory, file or run outside the caller's reach answers 404. Token claims cannot name a reach.
+
+#### Resolving a token
+
+1. `authenticate` returns claims with a `user_id` (a string, or a whole number stored as a string).
+2. Tenant values are read from each `tenant_claims` claim.
+3. With `roles`, the roles come from `roles_claim` (names not in `roles` are ignored), or from `default_role` when the claim is absent. With `permissions_claim`, the permissions come from that claim. Otherwise the default set applies.
+4. Token `scope` and `scopes` narrow the result.
+5. A `__system__` user id is refused (401). A revoked token is refused (401).
+
+The result is an `Identity` (`user_id`, `kind`, `tenant`, `roles`, `permissions`, `reach`, `claims`), stored as `config["user"]`.
+
+#### `GET /v1/me`
+
+Returns the resolved caller. Needs only authentication.
+
+```json
+{"data": {"user_id": "u-42", "tenant": {"org_id": "acme"}, "roles": ["member"], "permissions": ["graph:invoke", "graph:stream"], "reach": "own"}}
+```
+
+An identity with no permission restriction reports `["*"]`. With auth off the answer is `{"auth": "off"}`.
+
+#### Token revocation
+
+Revoke a token (by `jti`) or all of a user's tokens by calling `revoke_token` or `revoke_user` from your own code in the server process (a tool, a custom `BaseAuth` class or a hook). There is no CLI command. The revocations live in the API's cache store, so with Redis they reach every worker at once and the server needs no restart. Turn the check on inside `cache_store` in `10xgraph.json`. It needs `auth` and a cache store the server can reach; with `token_revocation` on, an unreachable cache store stops the boot:
+
+```json
+{
+  "auth": "jwt",
+  "cache_store": {"type": "redis", "token_revocation": true}
+}
+```
+
+With `token_revocation` on, every token must carry a `jti` claim (a non-empty string or an integer). A token without it answers 401 `INVALID_TOKEN` ("Invalid token, jti missing"), because one token is revoked by its `jti`. A custom `BaseAuth` class must return `jti` in its claims too. With revocation off, `jti` stays optional. A revoked token answers 401 `REVOKED_TOKEN`, or a 1008 close on a WebSocket.
+
+See [Set up API authentication](/docs/serve/security/auth) for revoking from your own code.
+
+The accepted values of `cache_store.token_revocation` are listed under [cache_store](/docs/reference/api-cli/configuration#cache_store).
+
+Revocation fails closed: if the cache store raises an error, requests that need the check answer `503`. With an in-memory cache store in production, or `WEB_CONCURRENCY` above 1, the server warns that revocations only reach this process; set `cache_store.type` to `redis` (or a shared custom store).
+
+#### `BaseAuth.authorize`
+
+```python
+from tenxgraph_api import BaseAuth
+
+class MyAuth(BaseAuth):
+    async def authenticate(self, request, response, credential): ...
+
+    async def authorize(self, identity, permission, resource=None) -> bool:
+        """True to allow, False for 403."""
+        return await super().authorize(identity, permission, resource)
+```
+
+- The default returns `identity.can(permission)`.
+- `permission` is `resource:action`. `resource` is the thread id, memory id, namespace or file id from the path or the JSON body, the task name for a background task, or `None`.
+- It takes no request, so the jobs worker calls it too (`tasks:trigger`).
+- If you override it and `roles` is set, the roles apply only when you call `super().authorize`. Boot warns about it.
+- An `HTTPException` keeps its status; any other exception fails the request. Nothing counts as allowed on an error.
+
+#### Boot-time checks
+
+The same validator runs at boot, `10xgraph config`, `10xgraph audit` and `10xgraph build`.
+
+| Setup | Result |
+|---|---|
+| RBAC key with `auth` off | Refused |
+| Top-level `authorization` or `graph_introspection` key | Refused |
+| `custom` without a valid `path`, or `path` with another method | Refused |
+| `permissions_claim` with `roles` or `roles_claim` | Refused |
+| `roles_claim` without `roles` | Refused |
+| `default_role`, `inherits` or a system identity role naming an unknown role | Refused |
+| Inheritance cycle, unknown permission, missing or unknown `reach` | Refused |
+| Role with reach `tenant` and no `tenant_claims` | Refused |
+| `tenant_claims` and checkpointer or store tenant columns differ | Refused in production, warning otherwise |
+| `authorize` overridden with `roles` set | Warning |
+| Role with reach `all` | Warning listing the roles |
+| `MODE=production` with auth off | Warning |
+
+#### Ownership and data isolation
+
+Storage enforces ownership by the caller's reach; a thread, message, memory or file outside it answers 404. See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
+
+### Public paths
+
+`/ping` and `/health/ready` need no credentials; every other route needs `RequirePermission`.
+
+<a id="cache-store"></a>
+
+## BaseCacheStore interface
+
+The cache store holds the state the API shares between its workers: run locks and caps, idempotency records, token revocation and rate-limit counters. Every one of those features uses two primitives, timed slots and keys with a TTL. `BaseCacheStore` is the abstract class that defines them.
+
+Source: [`tenxgraph_api/src/app/core/cache_store/base.py`](https://github.com/10xGraph/10xgraph-api/blob/main/tenxgraph_api/src/app/core/cache_store/base.py)
+
+Select a custom store with `cache_store.type` `custom` and `path`; see [cache_store](/docs/reference/api-cli/configuration#cache_store) and [Bring your own backend](/docs/serve/data/your-database).
+
+### Methods
+
+`BaseCacheStore` has 10 methods: 8 abstract and 2 optional (`describe` and `aclose`). `SlotResult` is the frozen model that `acquire` returns; its fields are `granted: bool`, `count: int`, `oldest_expiry: float | None` and `slot_id: str | None`.
+
+| Method | Required | What it must do |
+|---|---|---|
+| `async def aping(self) -> None` | Yes | Return when the store answers; raise otherwise. |
+| `async def now(self) -> float` | Yes | Return the store's clock, in seconds since the epoch. |
+| `async def acquire(self, key: str, limit: int, ttl: float) -> SlotResult` | Yes | Take one of `limit` slots for `key`, expiring `ttl` seconds from now. |
+| `async def renew(self, key: str, slot_id: str, ttl: float) -> bool` | Yes | Move a held slot's expiry to `now() + ttl`. Return `False` when the slot is gone. |
+| `async def release(self, key: str, slot_id: str) -> None` | Yes | Remove a slot. No error when it is already gone. |
+| `async def get(self, key: str) -> bytes \| None` | Yes | Return the value stored under `key`, or `None`. |
+| `async def set(self, key: str, value: bytes, ttl: float \| None, mode: SetMode = "always") -> bool` | Yes | Store `value` under `key`. `mode` is `"always"`, `"if_absent"` or `"if_greater"`. Return `True` when it wrote. |
+| `async def delete(self, key: str) -> None` | Yes | Remove `key`. No error when it does not exist. |
+| `def describe(self) -> str \| None` | No | Say where the store lives (for example `host:port`) for logs and startup checks. Never include credentials. Return `None` when there is nothing useful to name. |
+| `async def aclose(self) -> None` | No | Release resources. Called once on app shutdown. |
+
+`SetMode` is `Literal["always", "if_absent", "if_greater"]`.
+
+### Rules a custom store must keep
+
+The contract suite (`tenxgraph_api.testing.cache_store_contract`) checks these rules.
+
+- **`acquire` is atomic.** Drop expired slots, and only if the live count is below `limit`, add a new slot expiring at `now() + ttl`. Two callers can never both take the last slot. `limit < 1` always denies.
+- **A denied `acquire` adds nothing.** The rate limiter relies on this: a client over its limit does not extend its own penalty.
+- **`renew` never re-creates a slot.** It returns `False` when the slot expired or was released.
+- **`release` of a missing slot is not an error.**
+- **`set(mode="if_absent")`** writes only when the key does not exist.
+- **`set(mode="if_greater")`** treats the value as a decimal number and writes only when it is greater than the stored one, or nothing is stored. It is atomic. Token revocation uses it so an older cutoff never overwrites a newer one. A value that is not a decimal number raises `ValueError`.
+- **`ttl` is in seconds and must be positive.** `set(ttl=None)` keeps the key until it is deleted. A write replaces the TTL of the key it writes.
+- **TTLs are never dropped early.** A key or slot must not disappear before its TTL. A store that evicts data under memory pressure breaks locks: two workers run the same thread. For Redis this means `maxmemory-policy` must be `noeviction` or a `volatile-*` policy. Any other policy is a deployment mistake.
+- **Every method touches exactly one key.** That keeps the store safe on Redis Cluster and on sharded stores.
+- **Raise on errors.** When the backend fails, raise any exception. The features decide whether to fail open or closed. The store never swallows errors.
+- **Use the store's clock.** All times come from `now()`, so pods with skewed clocks agree on when a slot expires.
+
+Keys arrive as `"<feature>:<id>"`, for example `concurrency:runs:thread:42`. The store may map the feature segment to its own namespace and add a deployment prefix, but two different keys must never land on the same entry, and any string (with `:`, spaces or unicode) is a valid key. A key holds either slots or a value, never both.
+
+### See also
+
+- [Bring your own backend](/docs/serve/data/your-database): the skeleton, the contract test suite and the `aping()` rules
+- [Rate limiting reference](#rate-limiting): how the limiter uses the cache store
+- [Configuration reference](/docs/reference/api-cli/configuration): all `10xgraph.json` keys
+
+<a id="environment-variables"></a>
+
+## Environment variable reference
+
+The 10xGraph API server and CLI read configuration from environment variables. This section lists every variable with its default and effect, grouped by area. Set server variables in the process environment or in the `.env` file named by `env` in `10xgraph.json`. CLI variables control terminal output.
+
+### Application variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `APP_NAME` | `MyApp` | Application name shown in logs |
+| `APP_VERSION` | `0.1.0` | Application version |
+| `MODE` | `development` | `production` (or `prod`), or `development` (or `dev`, `local`). Trimmed and case-insensitive. Unset means `development`. Any other value stops the server at startup. The message lists the accepted values. Drives several defaults, including debug mode (on in development, off in production), the run timeout and the strict startup checks. |
+| `STRICT_PRODUCTION_CHECKS` | on in production | In production, refuse to start on a wildcard `ALLOWED_HOST`, a wildcard `ORIGINS`, or an enabled `DOCS_PATH` or `REDOCS_PATH`. Set `false` to log warnings instead. Has no effect outside production. |
+| `LOG_LEVEL` | `INFO` | Logging level: `DEBUG`, `INFO`, `WARNING`, `ERROR`. Message text (thread names, invalid tool arguments, supervisor replies, provider response bodies) is logged only at `DEBUG` |
+| `LOG_REDACT_SECRETS` | `true` | Redacts tokens, JWTs, passwords, API keys, signed URL signatures and DSN passwords in the API logs and in Sentry, also inside tracebacks. `false` keeps them for local debugging and logs one WARNING at boot in production. Control characters are always escaped and the access log always redacts. See [What the framework redacts](/docs/serve/observability/events#what-the-framework-redacts-and-what-is-yours) |
+| `LOG_FORMAT` | `text` | `json` writes every application log line as one JSON object (`ts`, `level`, `logger`, `message`, plus `request_id`, `transport` and `user_id` when known and `exc_info` for an exception). Secret redaction still applies. `10xgraph build` sets `json` in the generated production env. See [Observability](/docs/serve/observability#logs). |
+| `SUMMARY` | `10xGraph Backend` | One-line service summary shown in the OpenAPI schema |
+| `LOGGER_NAME` | `10xgraph-api` | Name of the root logger the server writes under. Read at import time, so it must be a process environment variable; setting it in `.env` is too late. |
+| `GRAPH_PATH` | `10xgraph.json` | Path to the config file the ASGI app loads. `10xgraph dev --config` sets this for you; set it directly when running the app under an external server such as Gunicorn or Uvicorn. |
+| `TENXGRAPH_LOOP` | `auto` | Event loop for `10xgraph dev`, the Gunicorn image and the `--k8s` image: `auto` (uvloop when installed), `asyncio` or `uvloop`. Case-insensitive. Any other value refuses to start. |
+| `TENXGRAPH_HTTP` | `auto` | HTTP parser for the same paths: `auto` (httptools when installed), `h11` or `httptools`. Case-insensitive. Any other value refuses to start. |
+
+---
+
+### Startup check variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `STARTUP_CHECKS` | `true` | Before serving, ping every configured backend and refuse to start while one stays unreachable. Applies in development and production. `false` skips the check and logs a warning. |
+| `STARTUP_CHECK_TIMEOUT_SECONDS` | `30` | Seconds the check keeps retrying an unreachable backend (with a short backoff) before it gives up, so services started together can come up in any order. Must be 0 or more. |
+
+Before serving, the server calls `aping()` on the checkpointer, the store and the cache store; the cache store is fatal only when `token_revocation` or `rate_limit` with `fail_open: false` uses it. See [Startup check](/docs/serve/deploy/production-checklist#startup-check) and [Backend unreachable at startup](/docs/troubleshooting#api-server).
+
+---
+
+### Security headers
+
+Applied by the security-headers middleware when `SECURITY_HEADERS_ENABLED` is true.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SECURITY_HEADERS_ENABLED` | `true` | Add security headers to all responses |
+| `HSTS_ENABLED` | `true` | Add `Strict-Transport-Security` |
+| `HSTS_MAX_AGE` | `31536000` | HSTS max age in seconds (one year) |
+| `HSTS_INCLUDE_SUBDOMAINS` | `true` | Add `includeSubDomains` to the HSTS header |
+| `HSTS_PRELOAD` | `false` | Add `preload` to the HSTS header. Only enable if you intend to submit the domain to the preload list; it is hard to undo. |
+| `FRAME_OPTIONS` | `DENY` | `X-Frame-Options` value: `DENY`, `SAMEORIGIN`, or `ALLOW-FROM` |
+| `CONTENT_TYPE_OPTIONS` | `nosniff` | `X-Content-Type-Options` value |
+| `XSS_PROTECTION` | `1; mode=block` | `X-XSS-Protection` value |
+| `REFERRER_POLICY` | `strict-origin-when-cross-origin` | `Referrer-Policy` value |
+| `PERMISSIONS_POLICY` | `null` | `Permissions-Policy` value. Unset uses the middleware's built-in default. |
+| `CSP_POLICY` | `null` | `Content-Security-Policy` value. Unset uses the middleware's built-in default. |
+
+---
+
+### CORS variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ORIGINS` | `*` | Comma-separated allowed origins. Set to specific domains in production. |
+| `ALLOWED_HOST` | `*` | Allowed `Host` header values |
+| `CORS_ALLOW_CREDENTIALS` | `true` | Whether cross-origin requests may carry cookies or auth headers |
+
+<Callout type="danger" title="Wildcard origins plus credentials refuses to start in production">
+
+With `MODE=production`, wildcard `ORIGINS` together with `CORS_ALLOW_CREDENTIALS=true` raises `InsecureCorsConfigError` and the server does not boot, whatever `STRICT_PRODUCTION_CHECKS` says. Name the origins, or set `CORS_ALLOW_CREDENTIALS=false`. See [CORS and security headers](/docs/serve/security/protect-the-server#cors-and-security-headers).
+
+</Callout>
+
+---
+
+### Authentication variables
+
+| Variable | Description | Required for |
+| --- | --- | --- |
+| `JWT_SECRET_KEY` | Secret key for JWT signing and verification. No default. | `auth: "jwt"` |
+| `JWT_ALGORITHM` | JWT algorithm. Default `HS256`. Allowed values: `HS256`, `HS384`, `HS512`, `RS256`, `RS384`, `RS512`, `ES256`, `ES384`, `ES512`, `PS256`, `PS384`, `PS512` and `EdDSA`, spelled exactly. `none`, an empty value or any other value stops startup. | Optional |
+| `JWT_ISSUER` | Required `iss` claim. Unset or empty: the issuer is not checked and a token with any `iss`, or none, is accepted. Set: the token must carry `iss` and it must match exactly, else 401 `INVALID_TOKEN`. | Optional |
+| `JWT_AUDIENCE` | Required `aud` claim. Unset or empty: a token without `aud` is accepted, but a token that carries `aud` is refused (401 `INVALID_TOKEN`). Set: the token must carry `aud` and it must match, else 401 `INVALID_TOKEN`. | Optional |
+| `JWT_SECRET_KEYS` | Extra verification keys for rotation, as a JSON list of `{"kid": "...", "key": "..."}` objects or plain strings. Tried beside `JWT_SECRET_KEY`, which keeps working unchanged. Unset by default. See [rotate the signing key](/docs/reference/api-cli/configuration#auth). | Optional |
+| `JWT_MAX_TOKEN_AGE_SECONDS` | Refuse a token older than this many seconds by its `iat` claim, and refuse a token with no `iat`. Unset (off) by default. | Optional |
+
+With `"auth": "jwt"` the server needs `JWT_SECRET_KEY` (a request answers 500 `JWT_SETTINGS_NOT_CONFIGURED` without it) and PyJWT (`pip install "10xgraph-api[jwt]"`). Startup stops when PyJWT is missing, the algorithm is not allowed, or, in production, an HS secret is under 32 bytes.
+
+---
+
+### Redis variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `REDIS_URL` | `null` | Redis connection URL, for example `redis://localhost:6379/0`. Feeds `cache_store` of type `redis` when it has no `url`. Not read by the API in any other case |
+| `REDIS_SOCKET_TIMEOUT` | `5.0` | Seconds a Redis call may take before it fails, so a Redis that stops answering does not hang the request. `0` turns the timeout off. |
+| `REDIS_CONNECT_TIMEOUT` | `5.0` | Seconds to wait when opening a Redis connection. `0` turns it off. |
+| `REDIS_MAX_CONNECTIONS` | `50` | Pool size of each Redis client the API opens. `0` means no bound. |
+| `REDIS_POOL_TIMEOUT` | `5.0` | Seconds a request waits for a free pooled connection. `0` means no timeout. |
+| `REDIS_KEY_PREFIX` | `""` | Put in front of every key the API writes to Redis (run locks and caps, idempotency, token revocation, rate limiting), so two deployments sharing one Redis cannot read each other's entries. The core checkpointer has its own `redis_key_prefix` option for its cache keys. To separate a whole deployment, set both to the same value. |
+| `REDIS_HEALTH_CHECK_INTERVAL` | `30.0` | Seconds between health checks of an idle connection. `0` turns them off. |
+
+The `REDIS_*` limits apply to the Redis client behind the API's cache store (`RedisCacheStore`).
+
+`REDIS_URL` is **optional everywhere**. The API reads it only when `cache_store` has `"type": "redis"` and no `url` (or a `url` such as `${REDIS_URL}` that expands it). `REDIS_URL` alone never selects Redis: with no `cache_store` the API uses the in-memory store even when the variable is set. A `cache_store.url` you set wins over the variable, so the cache store can use a different Redis than your checkpointer. The server logs one INFO line at boot that names the store and the config key it came from.
+
+- **The cache store.** `RedisCacheStore` shares run locks, run and WebSocket caps, idempotency, token revocation and rate limiting between workers. With the in-memory type they live in each process. Valkey, Dragonfly and KeyDB work through the same URL.
+- **`PgCheckpointer`.** It requires a Redis connection (`redis_url`, `redis_pool` or `redis`) as the hot cache in front of Postgres; constructing it without one raises `ValueError`. It does not read `REDIS_URL` itself, so pass the URL to its constructor in your own code, for example `redis_url=os.environ["REDIS_URL"]`. The durable data lives in Postgres.
+
+---
+
+### Snowflake ID variables
+
+Read only by `SnowFlakeIdGenerator`, and only when it is constructed with no arguments.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SNOWFLAKE_EPOCH` | `1723323246031` | Custom epoch in milliseconds |
+| `SNOWFLAKE_TOTAL_BITS` | `64` | Total bits in the generated id |
+| `SNOWFLAKE_TIME_BITS` | `39` | Bits reserved for the timestamp |
+| `SNOWFLAKE_NODE_BITS` | `7` | Bits reserved for the node id |
+| `SNOWFLAKE_NODE_ID` | derived from the host name | This node's id. A warning is logged when unset |
+| `SNOWFLAKE_WORKER_BITS` | `5` | Bits reserved for the worker id |
+| `SNOWFLAKE_WORKER_ID` | derived from the process id | This worker's id. A warning is logged when unset |
+
+The generator reads these variables itself; the same-named fields on the settings model are not used.
+
+See [ID Generator](/docs/reference/python/runtime-utilities#id-generator) for the constructor contract.
+
+---
+
+### Observability
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `OTEL_ENABLED` | `false` | Enable OpenTelemetry tracing |
+| `OTEL_SERVICE_NAME` | `10xgraph-api` | Service name reported in spans |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `null` | OTLP collector endpoint. Unset: spans print to the console in development; with `MODE=production` nothing is exported and a warning is logged |
+| `OTEL_EXPORTER_OTLP_HEADERS` | none | Standard OpenTelemetry variable. Auth headers for OTLP trace and metric export from the `observability.otlp` and `metrics` blocks, as `key=value,key2=value2` |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | none | OTLP HTTP trace URL, used when `observability.otlp.endpoint` is `null`. `OTEL_EXPORTER_OTLP_ENDPOINT` is not used for this |
+| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | none | OTLP HTTP metrics URL, used when `metrics.otlp.endpoint` is not set |
+| `OTEL_SEMCONV_STABILITY_OPT_IN` | `http` | The server sets it to `http` when unset, so HTTP metrics use the stable names. See [Metrics with Prometheus and Grafana](/docs/serve/observability#metrics) |
+| `OTEL_LEVEL` | `full` | Trace detail: `spans`, `standard`, or `full`. `full` sends message content and graph state to the trace backend; `standard` keeps graph state but drops prompts, completions and tool I/O; `spans` is timing and structure only |
+
+OpenTelemetry needs the extra: `pip install "10xgraph-api[otel]"`, which also brings the FastAPI instrumentation and the OTLP exporter.
+
+Logfire and LangSmith are configured through the `observability` block in `10xgraph.json`; their secrets (`LOGFIRE_TOKEN`, `LANGSMITH_API_KEY`) come from the environment.
+
+---
+
+### Error tracking and sampling
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SENTRY_DSN` | `null` | Sentry DSN for error tracking (optional) |
+| `SENTRY_TRACES_SAMPLE_RATE` | `0.1` | Fraction of requests to trace. Range: 0.0 to 1.0. A value of 0.1 means 10% of requests are traced. Set to 0.0 to disable tracing without disabling error tracking. |
+| `SENTRY_PROFILES_SAMPLE_RATE` | `0.0` | Fraction of traced requests to profile. Range: 0.0 to 1.0. Profiling is expensive; most deployments use 0.0 or a very low rate like 0.01. Requires `SENTRY_TRACES_SAMPLE_RATE > 0`. |
+
+For Sentry integration, install: `pip install "10xgraph-api[sentry]"`.
+
+---
+
+### Media and multimodal
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MEDIA_STORAGE_TYPE` | `local` | `memory`, `local`, or `cloud` |
+| `MEDIA_STORAGE_PATH` | `./uploads` | Directory used by the `local` store |
+| `MEDIA_MAX_SIZE_MB` | `25.0` | Maximum upload size in megabytes |
+| `DOCUMENT_HANDLING` | `extract_text` | `extract_text`, `pass_raw`, or `skip` |
+| `MEDIA_ALLOWED_CONTENT_TYPES` | `""` | Comma-separated MIME allowlist for uploads. **Empty means allow every type.** Entries may be exact (`image/png`) or wildcard subtype (`image/*`). |
+| `MEDIA_REQUIRE_OWNER` | Unset (on in production, off in development) | Deny access to files with no recorded owner (uploaded before ownership tracking was enabled, or while auth was disabled). An explicit `true` or `false` always wins. |
+| `MEDIA_MAX_FILES_PER_USER` | `0` | Maximum number of stored files per user, checked on upload. `0` means no limit. Off by default; set a positive number to turn it on. With a quota on, every upload reads the metadata of each stored file. Needs a store that can list its files (memory and local); on the cloud store the quota is skipped and a warning is logged. |
+| `MEDIA_MAX_USER_STORAGE_MB` | `0` | Maximum total storage per user in megabytes, checked on upload. `0` means no limit. Off by default; set a positive number to turn it on. Same cost and store requirement as `MEDIA_MAX_FILES_PER_USER`. |
+| `MEDIA_MAX_IMAGE_PIXELS` | `50000000` | An image with more pixels than this is refused before it is stored. `0` means no limit. Needs Pillow; without it the check is skipped. |
+| `MEDIA_MAX_PDF_MB` | `10` | A larger PDF is refused with `413` before text extraction. `0` means no limit. Applies while `DOCUMENT_HANDLING=extract_text`. |
+| `MEDIA_MAX_PDF_PAGES` | `500` | A PDF with more pages is refused with `413` before text extraction. `0` means no limit. Applies while `DOCUMENT_HANDLING=extract_text`. |
+| `MEDIA_INLINE_MAX_BYTES` | `50000` | Inline base64 media in a run request larger than this is moved into the media store and replaced by a reference. `0` turns this off. |
+| `MEDIA_SWEEP_INTERVAL_SECONDS` | `3600` | Seconds between sweeps that delete files a crash left behind. Local store only. `0` turns the sweeper off. |
+| `MEDIA_CLOUD_PROVIDER` | `aws` | `aws` or `gcp`. Cloud storage only. |
+| `MEDIA_CLOUD_BUCKET` | `""` | Bucket name |
+| `MEDIA_CLOUD_REGION` | `us-east-1` | Bucket region |
+| `MEDIA_CLOUD_PREFIX` | `10xgraph-media` | Key prefix inside the bucket |
+| `MEDIA_CLOUD_ACCESS_KEY_ID` | `null` | AWS access key |
+| `MEDIA_CLOUD_SECRET_ACCESS_KEY` | `null` | AWS secret key |
+| `MEDIA_CLOUD_SESSION_TOKEN` | `null` | AWS session token |
+| `MEDIA_CLOUD_PROJECT_ID` | `null` | GCP project id |
+| `MEDIA_CLOUD_CREDENTIALS_JSON` | `null` | GCP service-account credentials JSON |
+| `MEDIA_SIGNED_URL_TTL_SECONDS` | `3600` | Lifetime of a signed direct URL |
+| `MEDIA_SIGNED_URL_REFRESH_BUFFER_SECONDS` | `60` | Re-sign this many seconds before expiry |
+
+Document text extraction needs the extra: `pip install "10xgraph-api[media]"`.
+
+See [Files and multimodal](/docs/serve/call-your-agent#files) for how these fit together.
+
+---
+
+### Request limits
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MAX_REQUEST_SIZE` | `10485760` (10MB) | Maximum request body size in bytes |
+| `MAX_NESTING_DEPTH` | `64` | Deepest nesting of objects and lists accepted in client messages (`metadata`, `raw`, content blocks), `initial_state`, `config`, `resume` and `filters`. Deeper input is refused with 422 before the graph runs. Allowed range 1 to 900 |
+| `IDEMPOTENCY_TTL_SECONDS` | `86400` | How long a finished run is remembered under its `Idempotency-Key`. The header is opt-in. See [idempotency keys](/docs/reference/rest-api/graph#idempotency-keys). |
+
+Client dicts and lists (`config`, `initial_state`, `resume`, `metadata`, `filters`) also have fixed structure caps (the nesting depth is `MAX_NESTING_DEPTH` above) that have no setting: 1000 keys per object, 10000 items per list and 200000 values in all. A larger body gets 422 `VALIDATION_ERROR`.
+
+`MAX_REQUEST_SIZE` is enforced by HTTP middleware and applies to requests that declare a `Content-Length`. It does not cover WebSocket frames (bounded separately at 1 MiB per frame on `/v1/graph/live`) or chunked uploads (bounded by `MEDIA_MAX_SIZE_MB` as the body is read).
+
+---
+
+### API path variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ROOT_PATH` | `/` | Root path prefix (useful for reverse proxy sub-paths) |
+| `DOCS_PATH` | `/docs` | Swagger UI path (set to empty to disable) |
+| `REDOCS_PATH` | `/redocs` | ReDoc path (set to empty to disable) |
+
+<Callout type="tip" title="Disable docs in production">
+
+With `MODE=production`, both paths default to empty (docs off) unless you set them explicitly. In development you can disable them by clearing the variables:
+
+```bash
+# Turn off Swagger UI and ReDoc
+DOCS_PATH=
+REDOCS_PATH=
+```
+
+</Callout>
+
+---
+
+### Server concurrency
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `WEB_CONCURRENCY` | Unset (`2` in the generated Dockerfile) | Number of Gunicorn workers. Gunicorn reads this variable natively; without it Gunicorn runs one worker. The Dockerfile from `10xgraph build` sets `ENV WEB_CONCURRENCY=2`; override it at deploy time, for example `docker run -e WEB_CONCURRENCY=8 ...`. |
+
+Only Gunicorn reads this variable, so it does not apply to the `10xgraph build --k8s` image, which runs one Uvicorn process, for example when started as `gunicorn -k uvicorn_worker.UvicornWorker tenxgraph_api.src.app.main:app`. The development server (`10xgraph dev`) does not use it.
+
+#### Shutdown
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SHUTDOWN_GRACE_SECONDS` | `10` | Seconds the lifespan lets active runs finish on their own when it calls `graph.aclose()`. |
+| `SHUTDOWN_STOP_SECONDS` | `10` | Seconds to wait after the stop request; each run saves its thread INTERRUPTED. |
+| `SHUTDOWN_TIMEOUT_SECONDS` | `30` | Seconds for the hard cancel and the background drain. |
+| `TENXGRAPH_GRACEFUL_SHUTDOWN_SECONDS` | `540` | Seconds the worker waits for open responses after SIGTERM before it cancels them. Read by `TenxGraphUvicornWorker`, the Gunicorn worker class of the generated image, and by `tenxgraph_api.src.app.serve`, which the `--k8s` image runs. A value that is not a positive integer falls back to `540`. Keep it below the Gunicorn `--graceful-timeout` (600 in the generated image) so the lifespan shutdown can finish before the kill. Open NDJSON streams get a final "interrupted" chunk 5 seconds before this deadline. |
+
+---
+
+### LLM provider variables
+
+Model provider keys and `TENXGRAPH_LLM_TIMEOUT` are read by the core package: see [Configure Agent](/docs/build/agents) and the integration pages.
+
+---
+
+### CLI variables
+
+These variables control how the `10xgraph` command-line interface renders output: animation, the full-screen frame, and Unicode symbols. A flag is on when the value is `1`, `true`, `yes`, or `on` (case-insensitive).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TENXGRAPH_NO_SPINNER` | `false` | Disable the animated spinner and other command animation. Set to `1`, `true`, `yes`, or `on` to disable animation. Falls back to `AGENTFLOW_NO_SPINNER` if set. |
+| `TENXGRAPH_FULLSCREEN` | `false` | Opt in to the full-screen terminal frame (pinned header and footer, branded intro). Off by default: output goes to normal scrollback. Same as the `--fullscreen` flag. |
+| `TENXGRAPH_NO_FULLSCREEN` | `false` | Force the full-screen frame off even when `TENXGRAPH_FULLSCREEN` is set. Falls back to `AGENTFLOW_NO_FULLSCREEN` if set. |
+| `TENXGRAPH_ASCII` | `false` | Disable Unicode symbols in output; use ASCII equivalents instead. Set to `1`, `true`, `yes`, or `on` for ASCII-only mode. Falls back to `AGENTFLOW_ASCII` if set. Useful in terminals with poor Unicode support. |
+
+Each CLI variable has a deprecated `AGENTFLOW_*` equivalent that is used only when the `TENXGRAPH_*` name is not set.

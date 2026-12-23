@@ -2,10 +2,11 @@
 title: "10xGraph vs LlamaIndex Agents: Runtime vs RAG"
 seoTitle: "10xGraph vs LlamaIndex Agents: compared"
 description: "10xGraph vs LlamaIndex Agents compared with sources: server, auth, thread isolation, replay-safe tools, and using LlamaIndex retrieval inside 10xGraph."
-section: Compare
-order: 50
+section: "Start"
+group: "Compare"
+order: 250
 label: vs LlamaIndex Agents
-updated: "2026-11-15"
+updated: "2026-12-23"
 faq:
   - q: Can I use my LlamaIndex indexes inside a 10xGraph agent?
     a: Yes. Wrap your query engine in a Python function, hand it to a ToolNode, and the agent calls it like any other tool. Your indexing and retrieval stack stays the same.
@@ -18,6 +19,7 @@ faq:
   - q: Is 10xGraph free for commercial use?
     a: Yes. 10xGraph, including the API server, CLI and TypeScript client, is MIT-licensed. llama-index-core is MIT-licensed too.
 ---
+
 
 <Callout type="tip" title="10xGraph vs LlamaIndex Agents">
 
@@ -39,7 +41,7 @@ The first rows are where the two differ most. Orchestration and retrieval basics
 | Auth (JWT or custom) | JWT (`"auth": "jwt"`) or a custom `BaseAuth` subclass | Local development runs unprotected. Cloud deployments use a LlamaCloud API token ([workflow server docs](https://developers.llamaindex.ai/python/llamaagents/llamactl/workflow-api/)) |
 | Authorization | Role permissions (such as `graph:invoke`, `threads:read`) with reach, or a custom `BaseAuth.authorize` | Not documented |
 | Thread ownership isolation | Built in: with auth on, every storage query is scoped to the caller, so another user's thread answers 404 | Not documented |
-| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/production/security-model#what-10xgraph-does-not-protect)) | See their docs |
+| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/serve/security#security-model)) | See their docs |
 | Rate limiting | Memory or Redis sliding-window limits on the API, set in `10xgraph.json` | Not documented |
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Not documented. The docs mention durable workflows without detail ([workflow server docs](https://developers.llamaindex.ai/python/llamaagents/llamactl/workflow-api/)) |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | Not documented |
@@ -56,7 +58,7 @@ The first rows are where the two differ most. Orchestration and retrieval basics
 
 1. **Retrieval is one tool, not the whole app.** Agent products also call APIs, issue refunds and route between specialists. 10xGraph models the whole flow as a graph, and retrieval is one tool.
 2. **Auth and isolation are generated.** The workflow server docs describe an API token for LlamaCloud deployments and an unprotected local server. 10xGraph's Full setup adds JWT auth, owner-only threads and a Redis rate limit.
-3. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/concepts/replay-safe-tools).
+3. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/build/replay-safe-tools).
 4. **Threads persist without extra code.** The checkpointer stores state per `thread_id`, so you do not serialize a context yourself.
 
 ## Using 10xGraph with LlamaIndex
@@ -69,7 +71,6 @@ from llama_index.core import StorageContext, load_index_from_storage
 storage = StorageContext.from_defaults(persist_dir="./index_store")
 index = load_index_from_storage(storage)
 query_engine = index.as_query_engine()
-
 
 def search_policies(query: str) -> str:
     """Search the returns and refund policy documents."""
@@ -84,16 +85,13 @@ from tenxgraph.storage.checkpointer import InMemoryCheckpointer
 
 from graph.tools import search_policies
 
-
 def lookup_order(order_id: str) -> dict:
     """Return status and total for an order."""
     return {"order_id": order_id, "status": "delivered", "total": 59.0}
 
-
 def refund_order(order_id: str, amount: float) -> str:
     """Refund part or all of an order."""
     return f"Refunded {amount} on {order_id}"
-
 
 agent = ReactAgent(
     model="google/gemini-2.5-flash",
@@ -168,7 +166,7 @@ console.log(result.messages.at(-1)?.text());
 
 ## Where LlamaIndex is the better choice
 
-- **Retrieval is the product.** For document chat or corpus search, LlamaIndex's indexing, parsing and query engines are the core of the framework, and 10xGraph has none of them.
+- **Retrieval is the product.** For document chat or corpus search, LlamaIndex's indexing, parsing and query engines are the core of the framework, and 10xGraph does not bundle them.
 - **A single retrieval agent.** A `FunctionAgent` over a query engine is a short path to a working assistant. 10xGraph pays off once you add side-effect tools, persistent threads or a separate frontend.
 - **Managed document services.** LlamaCloud offers Parse, Extract and Classify as hosted services ([overview](https://developers.llamaindex.ai/python/llamaagents/overview/)). 10xGraph does not replace them.
 - **A TypeScript-first stack.** LlamaIndex.TS is a full TypeScript framework, where 10xGraph's TypeScript package is a client.
@@ -199,8 +197,8 @@ Verified on 2026-10-06.
 <CardGrid>
 
 <LinkCard title="Get started with 10xGraph" href="/docs/get-started" description="Install, build an agent, expose an API, connect from TypeScript." eyebrow="Guide" />
-<LinkCard title="Add a tool" href="/docs/get-started/tutorial/build-a-graph" description="Wrap any retriever as a tool the agent can call." eyebrow="Tutorial" />
-<LinkCard title="Memory and store" href="/docs/concepts/memory-and-store" description="Persistence patterns for agent state." eyebrow="Concept" />
-<LinkCard title="RAG agent reference architecture" href="/docs/examples/rag" description="Production-shaped agentic RAG with hybrid search and citations." eyebrow="Guide" />
+<LinkCard title="Add a tool" href="/docs/get-started/tutorial/build-a-graph" description="Wrap any retriever as a tool the agent can call." eyebrow="Guide" />
+<LinkCard title="Memory and store" href="/docs/build/memory" description="Persistence patterns for agent state." eyebrow="Guide" />
+<LinkCard title="RAG agent reference architecture" href="/docs/build/prebuilt/rag-agent#example" description="Production-shaped agentic RAG with hybrid search and citations." eyebrow="Guide" />
 
 </CardGrid>

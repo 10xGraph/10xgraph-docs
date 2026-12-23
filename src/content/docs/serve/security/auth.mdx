@@ -1,0 +1,1006 @@
+---
+title: "Authentication, roles and permissions"
+seoTitle: "AI agent API auth: JWT, roles and permissions"
+description: "Enable JWT or custom auth in 10xGraph, map roles to permissions and reach, check permissions in tools, call services as the user, and deploy with auth on."
+section: "Serve & operate"
+group: "Security"
+order: 110
+label: "Authentication and roles"
+updated: "2026-12-23"
+faq:
+  - q: "Which claims must my JWT contain?"
+    a: "Every token needs `exp` (expiration) and `user_id` claims. If you set JWT_ISSUER or JWT_AUDIENCE, the token must also carry matching `iss` or `aud` claims. A token without `user_id` is rejected with status 401, code `INVALID_TOKEN`."
+  - q: "Why do I get 401 with code INVALID_TOKEN and no token?"
+    a: "The request had no Authorization header, or it was not a Bearer credential. Send `Authorization: Bearer <token>` on every HTTP request, or use the `10xgraph-bearer` subprotocol on WebSocket."
+  - q: "Does a role with reach all let an admin run inside another user's thread?"
+    a: "No. Reach `tenant` and `all` widen reads, lists, deletes and stop. Runs and state or message writes always stay on the caller's own threads, admins included."
+  - q: "What happens when I ask for another user's thread?"
+    a: "The server answers 404, the same as for a thread that does not exist. Storage filters every query by the caller's reach, so a foreign thread is invisible."
+  - q: "What is the difference between identity and permissions?"
+    a: "Identity is the caller: user_id, tenant, roles and reach. Permissions are resource:action strings such as graph:invoke or store:read. The API server builds one Identity per request and puts it in config user, so your nodes and tools can read both."
+  - q: "Can I use these functions in direct SDK calls?"
+    a: "Yes. Pass config user as an Identity or a dict that validates into one. If you pass none, get_identity returns None and can returns True, so there are no checks."
+  - q: "Who fills the identity when I use the API server?"
+    a: "The API server fills config user after it authenticates and authorizes the request. It runs before your graph and clients cannot override it."
+  - q: "Can I forward the user's token to my MCP server?"
+    a: "Only if that server accepts the same token, meaning the token was issued for it. Sending a token to a server it was not issued for is token passthrough, which the MCP spec forbids. Use forward_credential for that one case, and a token exchange, a service token or a self-issued token otherwise."
+  - q: "Does the credential reach logs, events or checkpoints?"
+    a: "No. The credential lives in the run config only. Config copies that leave the run (publisher events, callbacks, traces) go through public_config, which drops it. It is never sent in MCP _meta and never given to background tasks."
+  - q: Does the Full setup run with no auth?
+    a: "No. With --auth jwt the generated 10xgraph.json sets \"auth\": \"jwt\" and the server needs JWT_SECRET_KEY. If you set \"auth\": null and MODE=production, the server starts open and nothing refuses it, so configure auth yourself."
+  - q: Why replace InMemoryCheckpointer before deploying?
+    a: The generated image starts Gunicorn with WEB_CONCURRENCY=2, and an in-memory checkpointer lives inside one process. Use PgCheckpointer so threads, ownership and the tool ledger survive a restart and are shared between workers.
+  - q: "How do I add JWT authentication to an AI agent API?"
+    a: "Install 10xgraph-api[jwt], set JWT_SECRET_KEY (and JWT_ALGORITHM, which defaults to HS256) in the environment, and set \"auth\": \"jwt\" in 10xgraph.json. Clients then send Authorization: Bearer <token> with a token that carries exp and user_id claims."
+---
+
+Authentication answers "who is calling the API?" Authorization answers "what may they do, and whose data may they see?" In 10xGraph both live under one `auth` key in `10xgraph.json`. This page covers JWT auth and custom auth for an AI agent API, roles and permissions, reach, ownership, and the checks the server runs at boot. It then shows how to [check permissions in nodes and tools](#scopes), how to [call other services as the user](#call-services-as-the-user), and ends with an [example](#example) that takes an agent from `10xgraph init` to a Docker build with auth on.
+
+10xGraph is a resource server. It verifies tokens and reads claims. It does not issue tokens, store users or talk to an identity provider. Anything that needs a database or an identity provider lookup goes in your own `BaseAuth` class.
+
+For the full picture of what the server enforces and what it leaves to you, see the [security model](/docs/serve/security#security-model). To read the caller inside tools and nodes, see [Authorization scopes](#scopes).
+
+## On this page
+
+- [The big picture](#the-big-picture)
+- [Quick start with JWT](#quick-start-with-jwt)
+- [How do credentials reach the server?](#how-do-credentials-reach-the-server)
+- [How does the user reach your code?](#how-does-the-user-reach-your-code)
+- [The `auth` key](#the-auth-key)
+- [Ownership lives in storage](#ownership-lives-in-storage)
+- [Who am I: `GET /v1/me`](#who-am-i-get-v1me)
+- [Custom authentication and authorization](#custom-authentication-and-authorization)
+- [Revoke tokens](#revoke-tokens)
+- [Boot-time refusals](#boot-time-refusals)
+- [Recipes for a custom `authorize`](#recipes-for-a-custom-authorize)
+- [Production deployment checklist](#production-deployment-checklist)
+- [Check permissions in nodes and tools](#scopes)
+- [Call services as the user](#call-services-as-the-user)
+- [Example: serve an agent with auth, from init to Docker](#example)
+- [See also](#see-also)
+
+## The big picture
+
+Each request goes through the same steps on every transport (HTTP, WebSocket, AG-UI, live):
+
+1. **Authenticate.** `BaseAuth.authenticate` verifies the credential and returns claims. A failure is 401 (close code 1008 on a WebSocket).
+2. **Resolve.** The server turns the claims into an `Identity`: `user_id`, tenant values, roles, permissions and reach. A token with a missing tenant claim or a malformed roles or permissions claim is 401. It never falls back to a default role or reach.
+3. **Authorize.** `BaseAuth.authorize(identity, permission, resource)` decides. A refusal is 403 with `Missing required permission: <permission>`.
+4. **Run.** The identity goes into the run config as `config["user"]`. Storage filters every query by the identity's reach, so a foreign thread, message, memory, file or run answers 404.
+
+Auth is opt-in. With `"auth": null` no check runs and no thread has an owner.
+
+## Quick start with JWT
+
+JWT needs no code: the server verifies a bearer token with a shared secret or public key.
+
+<Steps>
+
+1. **Install the JWT extra**
+
+   ```bash
+   pip install "10xgraph-api[jwt]"
+   ```
+
+2. **Set environment variables**
+
+   Generate a secret and put these in your `.env` file:
+
+   ```bash title=".env"
+   JWT_SECRET_KEY=<generate-with: python -c 'import secrets; print(secrets.token_urlsafe(48))'>
+   JWT_ALGORITHM=HS256
+   ```
+
+   `JWT_ALGORITHM` must be one of `HS256`, `HS384`, `HS512`, `RS256`, `RS384`, `RS512`, `ES256`, `ES384`, `ES512`, `PS256`, `PS384`, `PS512` or `EdDSA`. `none`, an empty value or an unknown value stops startup. Startup also stops if PyJWT is not installed, and the `auth` value must be exactly `"jwt"`. The server refuses a short HS* secret at startup when `MODE=production`, and warns otherwise. RFC 7518 requires HMAC secrets to be at least 32 bytes for HS256. `JWT_ALGORITHM` defaults to `HS256`.
+
+3. **Enable JWT in 10xgraph.json**
+
+   ```jsonc title="10xgraph.json"
+   {
+     "agent": "graph.agent:app",
+     "env": ".env",
+     "auth": "jwt"
+   }
+   ```
+
+4. **Send bearer tokens from clients**
+
+   Every request must carry the token in the `Authorization` header:
+
+   ```bash
+   curl -X POST http://localhost:8000/v1/graph/invoke \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"messages": [{"role": "user", "content": [{"type": "text", "text": "hello"}]}]}'
+   ```
+
+</Steps>
+
+<Callout type="danger" title="Keep the signing secret safe">
+
+Anyone who holds `JWT_SECRET_KEY` can mint a token for any `user_id`. Never commit it, never bake it into a container image, and inject it at deploy time from a secret manager. Use HTTPS everywhere. To rotate without logging everyone out, list the old key in `JWT_SECRET_KEYS` while new tokens use `JWT_SECRET_KEY` (see [Rotating the signing key](/docs/reference/api-cli/configuration#auth)). `JWT_MAX_TOKEN_AGE_SECONDS` caps how old a token may be.
+
+</Callout>
+
+## How do credentials reach the server?
+
+### HTTP requests
+
+The server reads a standard bearer credential from the `Authorization` header:
+
+| Situation | HTTP status | Error code |
+|---|---|---|
+| No header | 401 | `INVALID_TOKEN` |
+| Expired token | 401 | `EXPIRED_TOKEN` |
+| Bad signature, or mismatched `iss`/`aud` | 401 | `INVALID_TOKEN` |
+| Valid signature but no `user_id` claim | 401 | `INVALID_TOKEN` |
+| `user_id` that is not a non-empty string or whole number (empty, boolean, float, list, object) | 401 | `INVALID_TOKEN` |
+| `scope` or `scopes` claim of the wrong type | 401 | `INVALID_TOKEN` |
+| Tenant claim missing, or `user_id` with the reserved `__system__` prefix | 401 | `INVALID_TOKEN` |
+| Token revoked | 401 | `REVOKED_TOKEN` |
+| Token revocation on and no usable `jti` claim | 401 | `INVALID_TOKEN` |
+| All auth/authorization checks pass | 200 | (success) |
+
+To pin tokens to your service and prevent replay across services, set `JWT_ISSUER` and `JWT_AUDIENCE` in your environment. Set both in production when the same signing key or identity provider also issues tokens for other services, so a token minted for another service is rejected here.
+
+`JWT_ISSUER` and `JWT_AUDIENCE` are both off when unset or empty. With `JWT_ISSUER` unset, the issuer is not checked: a token with any `iss`, or none, is accepted. With it set, the token must carry `iss` and it must match exactly. With `JWT_AUDIENCE` unset, a token without `aud` is accepted, but a token that carries an `aud` claim is refused. With it set, the token must carry `aud` and it must match. A failure of either check answers 401 `INVALID_TOKEN`.
+
+### WebSocket connections
+
+WebSocket routes (`/v1/graph/ws`, `/v1/graph/live`) accept auth via the `Sec-WebSocket-Protocol` header (the standard subprotocol negotiation):
+
+```javascript
+const ws = new WebSocket(
+  "ws://localhost:8000/v1/graph/ws",
+  ["10xgraph-bearer", TOKEN]
+);
+```
+
+The subprotocol list works as: the server looks for `10xgraph-bearer` (or the legacy `agentflow-bearer`), treats the next item as the token, and responds with the matching subprotocol. The server also accepts the `Authorization` header. A `?token=` query parameter is not accepted, because it would land in URLs and logs. The subprotocol works on WebSocket routes only; HTTP routes take the `Authorization` header alone. If no credential is found, the connection is rejected with close code `1008` (policy violation).
+
+
+## How does the user reach your code?
+
+The server builds an `Identity` from the verified claims and puts it in the run config as `config["user"]`. A tool or node that declares a `config` parameter receives it. Framework-injected parameters are hidden from the tool schema the model sees.
+
+```python title="graph/tools/orders.py"
+from tenxgraph.core.authz import get_identity
+
+def list_my_orders(config: dict) -> list[dict]:
+    """List the caller's recent orders."""
+    identity = get_identity(config)  # None when auth is off
+    return db.orders_for(identity.user_id)  # From the verified token, never a tool argument
+```
+
+`Identity` is a frozen model with `user_id`, `kind` (`user` or `system`), `tenant`, `roles`, `permissions`, `reach` and the raw `claims`. `identity.can("store:write")` checks one permission. See [Authorization scopes](#scopes) for the full guide.
+
+User IDs starting with `__system__` are reserved for shared data (agent memory, RAG knowledge bases) and system identities. The server refuses a token that carries one (HTTP 401 "This user id is reserved", WebSocket close code 1008), so no caller can act as a shared owner.
+
+Never take a user ID from a tool argument. The model chooses tool arguments; a prompt-injected model could ask to see another user's data. Trust the server-verified identity.
+
+## The `auth` key
+
+Everything about auth sits under one key. `method` picks who verifies the credential. The RBAC keys next to it apply to whichever method you choose.
+
+```json title="10xgraph.json"
+{
+  "auth": {
+    "method": "jwt",
+    "roles_claim": "roles",
+    "tenant_claims": ["org_id"],
+    "roles": {
+      "member": {
+        "permissions": ["graph:*", "threads:*", "store:*", "files:*", "tasks:trigger", "tasks:read", "tasks:cancel"],
+        "reach": "own"
+      },
+      "org_admin": {"inherits": ["member"], "permissions": ["admin:read"], "reach": "tenant"},
+      "super_admin": {"permissions": ["*"], "reach": "all"}
+    },
+    "default_role": "member",
+    "system_identities": {
+      "nightly": {"roles": ["member"], "tenant": {"org_id": "acme"}}
+    }
+  }
+}
+```
+
+Every key (`method`, `path`, `roles`, `roles_claim`, `permissions_claim`, `tenant_claims`, `default_role`, `system_identities`) is described in [The auth object](/docs/reference/api-cli/configuration#auth). For `system_identities`, see [Background tasks](/docs/serve/jobs#worker).
+
+With only `"auth": "jwt"`, every authenticated user gets the default permission set (everything except `admin:*`) with reach `own`.
+
+### Where permissions come from
+
+You pick one source. The framework defines no role meanings.
+
+| Source | Config | Result |
+|---|---|---|
+| Default | no RBAC keys | Every authenticated user gets the default set, reach `own`. |
+| Roles | `roles` (and optionally `roles_claim`) | Permissions are the union of the caller's roles, including inherited ones. Reach is the widest reach among them. Role names in the token that are not in `roles` are ignored. |
+| Permissions | `permissions_claim` | The token lists permissions. Unknown names are ignored. A missing claim means no permissions. Reach is `own`. |
+
+The claim may be a list of strings or one space-separated string. Anything else is 401. A token with no roles claim takes `default_role` when you set one, otherwise it holds no role and no permission.
+
+Token `scope` and `scopes` claims only narrow. Effective permissions are the granted set intersected with the permission-shaped entries (those that contain `:` or equal `*`). Plain OAuth scopes such as `openid profile` are ignored. A permission-shaped scope the registry does not know narrows to nothing.
+
+### The permission registry
+
+Permissions are `resource:action` and come from one list. A role that names anything else refuses to boot. The resources, their actions and the permission each route needs are listed in [Permissions](/docs/reference/api-cli/configuration#auth). Tool permissions (`tools:<name>`) are checked by core's `ToolGuard`, never by a route; see [Zero-trust agents](/docs/serve/security/zero-trust-agents#on-the-api-server).
+
+Wildcards: `resource:*` grants every action of a resource, and `*` grants everything. The default set is every permission except `admin:*`, and it has no tool permissions: a tool behind a `ToolGuard` rule is denied until a role or token claim grants `tools:<name>` or `tools:*`.
+
+### Reach: how far a caller sees
+
+Reach says whose data a caller can see. It is set per role and is never a fallback: a missing or unknown reach refuses to boot (config) or denies (token, custom `authorize`).
+
+The three values (`own`, `tenant`, `all`) and what each matches are in [Reach](/docs/reference/api-cli/configuration#auth). `tenant` needs `tenant_claims` and a checkpointer with tenant columns.
+
+Reach widens **reads, lists, deletes and stop only**. Runs and state or message writes always stay on the caller's own threads, admins included. Nobody runs inside another user's thread. Boot logs a warning for every role with reach `all`.
+
+## Ownership lives in storage
+
+There is no ownership cache and no ownership backend to configure. Every storage query filters by the caller's reach, so:
+
+- A thread, message, memory, file or run outside the caller's reach answers **404**, the same as one that does not exist. Nothing reveals that the id exists.
+- Each thread route makes one scoped read before the run lock and before any response header. That read gives the 404 and enforces [`runs.thread_ids`](/docs/reference/api-cli/configuration#thread_ids).
+- Deleting a thread outside the caller's reach answers 404 and does no file or telemetry cleanup.
+- With auth off there is no identity, so no thread has an owner.
+
+Use a durable, shared checkpointer such as `PgCheckpointer` in production. Tenant isolation needs tenant columns on both the checkpointer and the store, see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
+
+## Who am I: `GET /v1/me`
+
+`GET /v1/me` returns what the server resolved for the caller. A UI can use it to show or hide views.
+
+```json
+{"data": {"user_id": "u-42", "tenant": {"org_id": "acme"}, "roles": ["member"], "permissions": ["graph:invoke", "graph:stream", "threads:read"], "reach": "own"}}
+```
+
+`permissions` is sorted. An identity with no restriction reports `["*"]`. With auth off the answer is `{"auth": "off"}`.
+
+## Custom authentication and authorization
+
+Subclass `BaseAuth` and implement `authenticate`. Optionally override `authorize`.
+
+Reference: [BaseAuth](/docs/reference/api-cli/configuration#auth) · Source: [base_auth.py](https://github.com/10xGraph/10xgraph-api/blob/main/tenxgraph_api/src/app/core/auth/base_auth.py)
+
+```python title="auth/custom_auth.py"
+from fastapi import HTTPException
+from tenxgraph_api import BaseAuth
+
+class ApiKeyAuth(BaseAuth):
+    async def authenticate(self, request, response, credential):
+        api_key = request.headers.get("X-API-Key")
+        if not api_key or not verify_key(api_key):
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        return {"user_id": "service-account", "roles": ["service"], "org_id": "acme"}
+```
+
+```json title="10xgraph.json"
+{
+  "auth": {
+    "method": "custom",
+    "path": "auth.custom_auth:ApiKeyAuth",
+    "tenant_claims": ["org_id"],
+    "roles": {"service": {"permissions": ["graph:invoke", "graph:stream"], "reach": "own"}}
+  }
+}
+```
+
+To call other services as the user, the server also puts a `UserCredential` in `config["credential"]` (the verified bearer token by default). Override `async BaseAuth.downstream_credential(self, connection, credential, claims)` to supply a different one, such as a session cookie or API key. Clients cannot set `credential` themselves. See [Calling services as the user](#call-services-as-the-user).
+
+The `path` accepts `auth_app:Cls`, `auth_app.py:Cls`, `pkg.mod:Cls` and `pkg/mod.py:Cls`.
+
+### `authenticate(request, response, credential)`
+
+- Required, and **async**: declare it `async def`. The server awaits it, so a slow lookup does not block the event loop.
+- Returns the verified claims as a dict. It must include `user_id`. Every other key lands in `identity.claims`.
+- Raise `HTTPException` (your status) or `UserAccountError` (401) to refuse. On a WebSocket both become a clean 1008 close.
+- Derive `user_id` and tenant values only from the verified credential, never from a client-set header or query parameter.
+- Set `reusable_within_request = True` on the class only if `authenticate` is a pure function of the credential with no response side effects. Then the rate limiter's verified result is reused instead of verifying twice.
+
+### `authorize(identity, permission, resource=None)`
+
+- Optional and `async`. The default is `identity.can(permission)`, which applies the built-in RBAC.
+- `permission` is `resource:action`, for example `threads:read`. `resource` is the id the request targets (thread id, memory id, namespace, file id, or the task name for a background task), or `None`.
+- It takes no request, so the jobs worker can call it too.
+- Return `True` to allow or `False` to answer 403. If it raises, the request fails. It never counts as allowed.
+- If you override it and also set `roles`, the roles apply only when your code calls `await super().authorize(...)`. Boot warns about this.
+
+```python
+class MyAuth(BaseAuth):
+    async def authenticate(self, request, response, credential): ...
+
+    async def authorize(self, identity, permission, resource=None):
+        if not await super().authorize(identity, permission, resource):
+            return False  # keep the role table as the first gate
+        return await my_extra_rule(identity, permission, resource)
+```
+
+A custom `authorize` decides permissions only. Reach still comes from the identity, which `auth.roles` resolves from your claims. A database recipe is [below](#recipes-for-a-custom-authorize).
+
+## Revoke tokens
+
+With auth on, set `cache_store.token_revocation` to `true` and the server refuses revoked tokens (401, code `REVOKED_TOKEN`). Revocations live in the cache store, so use `"type": "redis"` for them to reach every worker. Revoke from your own code with `revoke_user` or `revoke_token`, which write to the cache store the server uses:
+
+```python
+from injectq import InjectQ
+from tenxgraph_api import BaseCacheStore, revoke_token, revoke_user
+
+async def log_out_everywhere(user_id: str) -> None:
+    cache = InjectQ.get_instance().get(BaseCacheStore)  # the server's cache store
+    await revoke_user(cache, user_id)  # every token issued so far
+
+# one token: await revoke_token(cache, jti, expires_at=exp)
+```
+
+`revoke_user` keys the revocation by `user_id` alone, not by tenant. Your identity provider must give user ids that are unique across tenants; if two tenants can share a `user_id`, revoking one revokes both.
+
+```json title="10xgraph.json"
+{
+  "auth": "jwt",
+  "cache_store": {"type": "redis", "token_revocation": true}
+}
+```
+
+With revocation on, every token must carry a `jti` claim, including tokens from a custom `BaseAuth` class. The status codes, the `jti` rule and the fail-closed behavior are in [Token revocation](/docs/reference/api-cli/configuration#auth).
+
+## Boot-time refusals
+
+One validator runs at boot, in `10xgraph config`, `10xgraph audit` and `10xgraph build`. A setup the server would refuse cannot be saved in the editor, fails `audit`, and shows as a warning in `build`.
+
+The full list of refused and warned setups is in [Boot-time checks](/docs/reference/api-cli/configuration#auth).
+
+## Recipes for a custom `authorize`
+
+`authorize` is where checks that need a lookup belong.
+
+### Database lookup
+
+Use this when access rules live in your own table. The query uses `asyncpg` with a pool you create once at startup. It keeps the built-in role check as the first gate.
+
+```python title="auth/db_auth.py"
+import asyncpg
+from tenxgraph_api import BaseAuth
+
+class DbAuth(BaseAuth):
+    pool: asyncpg.Pool  # create once, for example at app startup
+
+    async def authenticate(self, request, response, credential):
+        ...  # verify the credential, return {"user_id": ..., "org_id": ...}
+
+    async def authorize(self, identity, permission, resource=None):
+        if not await super().authorize(identity, permission, resource):
+            return False
+        if permission.startswith("threads:") and resource is not None:
+            return bool(await self.pool.fetchval(
+                "SELECT EXISTS (SELECT 1 FROM project_members WHERE user_id = $1 AND thread_id = $2)",
+                identity.user_id, resource,
+            ))
+        return True
+```
+
+The lookup runs on every guarded request, so index it and cache short-lived answers yourself if it is hot. Storage still filters by reach after `authorize` passes.
+
+## Production deployment checklist
+
+### Verify auth is enforced
+
+Test without a token:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/graph/invoke \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": [{"type": "text", "text": "hello"}]}]}'
+```
+
+Expected: HTTP 401, code `INVALID_TOKEN`, before any graph execution.
+
+Then check who the server thinks you are:
+
+```bash
+curl http://127.0.0.1:8000/v1/me -H "Authorization: Bearer <TOKEN>"
+```
+
+Expected: HTTP 200 with your `user_id`, `roles`, `permissions` and `reach`. Then ask for a thread another user owns and expect 404.
+
+### Common failures to expect
+
+| Error | Likely cause | Fix |
+|---|---|---|
+| 401 `INVALID_TOKEN` (no credential) | No credential presented | Attach `Authorization: Bearer <token>` |
+| 401 `EXPIRED_TOKEN` | Token `exp` is in the past | Refresh the token; check server and issuer clock skew |
+| 401 `INVALID_TOKEN` | Bad signature or no `user_id` claim | Verify `JWT_SECRET_KEY`, `JWT_ALGORITHM`, and that the issuer emits `user_id` |
+| 401 `INVALID_TOKEN` ("Invalid token, please login again") | A configured tenant claim is missing, or the roles or permissions claim is malformed | Add the claim, or fix its type (list of strings or one space-separated string) |
+| 401 `INVALID_TOKEN` ("Invalid token, jti missing") | `cache_store.token_revocation` is on and the token has no `jti` | Issue tokens with a `jti` claim, or turn revocation off |
+| 401 `REVOKED_TOKEN` | The token or all of the user's tokens were revoked | Sign in again for a new token |
+| 403 `Missing required permission: <resource>:<action>` | The caller's roles do not grant it | Add the permission to a role, or give the user the role |
+| 404 on a thread you expect to exist | It belongs to another user or tenant, or does not exist | Check `GET /v1/me` for reach and the token's tenant claim |
+| 500 `JWT_SETTINGS_NOT_CONFIGURED` on every request | `JWT_SECRET_KEY` is not set | Set it (32+ bytes for HS*) |
+| Refuses to boot, naming `authorization` or `graph_introspection` | Removed keys | See [Upgrade to 1.0](/docs/project/upgrade-to-1.0) |
+
+### Boot guard
+
+Every non-public route is checked at startup to carry a `RequirePermission` guard. If a route lacks one, the server refuses to start:
+
+```
+RuntimeError: Refusing to start: the following routes are not protected:
+  - POST /v1/my-new-endpoint
+```
+
+This is intentional: a forgotten guard becomes a deploy-time error, not a silent open endpoint. `/ping` and `/health/ready` are the only public routes, plus the Prometheus scrape path when the `metrics` block turns it on.
+
+<a id="scopes"></a>
+
+## Check permissions in nodes and tools
+
+When your 10xGraph application runs over the API server, the caller's identity is added to the run config. Inside your nodes and tools you can read it to enforce fine-grained rules: restrict an operation to some callers, log who did what, or apply a policy like "only admins may export."
+
+This section covers `get_identity`, `can` and the `Identity` model, and how to use them in your agent code. Server-side configuration (roles, reach, the `auth` key) is in [The `auth` key](#the-auth-key) above.
+
+### How the identity reaches your code
+
+The API server authenticates every request and resolves an `Identity` from the verified claims and the `auth` config. It stores it in `config["user"]` before your graph runs. Inside any node, tool or hook, read it with `get_identity`:
+
+```python
+from tenxgraph.core.authz import get_identity
+from tenxgraph.utils import tool
+
+@tool
+def whoami(*, config):
+    identity = get_identity(config)
+    if identity is None:
+        # Auth is off, or a direct SDK call with no user.
+        return "No identity"
+    return f"{identity.user_id} with roles {sorted(identity.roles)}"
+```
+
+`Identity` is a frozen model:
+
+| Field | Meaning |
+|---|---|
+| `user_id` | The authenticated caller. Never empty. |
+| `kind` | `user`, or `system` for a background-task identity. |
+| `tenant` | Tenant values such as `{"org_id": "acme"}`, from `auth.tenant_claims`. |
+| `roles` | The roles the caller holds (only those defined in `auth.roles`). |
+| `permissions` | `resource:action` strings the caller holds. `None` means unrestricted (direct SDK, auth off). |
+| `reach` | `own`, `tenant` or `all`. How far the caller's reads and deletes reach in storage. |
+| `claims` | The raw verified claims, read-only. |
+
+The identity also reads like a dict: `identity.get("email")`, `identity["user_id"]` and `"org_id" in identity` read the merged view of the claims, the tenant values and `user_id`, with `user_id` and tenant values winning over raw claims.
+
+With auth off, `get_identity(config)` returns `None`.
+
+For the framework's own storage (checkpointer, store, files) you do not filter by hand. Each query already filters by the caller's reach, see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
+
+### Check a permission
+
+Use `identity.can(...)` or the helper `can(config, ...)` to gate operations:
+
+```python
+from tenxgraph.core.authz import can
+from tenxgraph.core.state import ToolResult
+from tenxgraph.utils import tool
+
+@tool
+def create_memory(text: str, *, config):
+    """Store long-term memory, only for callers with store:write."""
+    if not can(config, "store:write"):
+        return ToolResult(
+            message="You do not have permission to write to memory.", is_error=True
+        )
+    return f"Memory created: {text}"
+```
+
+Permissions are `resource:action` strings. The full list is in [Permissions](/docs/reference/api-cli/configuration#auth).
+
+`resource:*` matches every action of a resource and `*` matches everything. `admin:read` and `admin:write` guard no built-in route, so they are free for your own checks.
+
+`can` returns `True` when there is no identity. Auth off or a direct SDK call without `config["user"]` means no checks.
+
+### Control access inside a tool
+
+Permissions guard API routes: a caller needs `graph:invoke` to start a run, and the server enforces that before your graph runs. What a tool may do once a run is going is up to you. A tool can take these parameters by name and 10xGraph injects them:
+
+- `config`: the run config. `get_identity(config)` returns the `Identity`, and `can(config, "resource:action")` checks one permission.
+- `state`, `tool_call_id`, `store`, `checkpointer` and the other injectable names listed in the [tools reference](/docs/reference/python/tools#per-tool-access-control).
+
+To require a permission per tool, use `ToolGuard`: `ToolGuard(permissions={"refund_order": "tools:refund_order"})` denies the call unless the caller holds `tools:refund_order` (or `tools:*`), and roles can grant `tools:<name>` permissions. See [ToolGuard](/docs/serve/security/zero-trust-agents#toolguard). For a rule ToolGuard cannot express, check the identity in the tool itself:
+
+```python
+from tenxgraph.core.authz import get_identity
+from tenxgraph.core.state import ToolResult
+from tenxgraph.utils import tool
+
+
+@tool
+def refund_order(order_id: str, config: dict) -> ToolResult | str:
+    """Refund an order."""
+    identity = get_identity(config)
+    if identity is None or "support" not in identity.roles:
+        return ToolResult(
+            message=(
+                "Refunds need the support role, which this account does not have. "
+                "Tell the user to contact an administrator."
+            ),
+            is_error=True,
+        )
+    return f"Order {order_id} refunded by {identity.user_id}."
+```
+
+`ToolResult(..., is_error=True)` marks the call as failed and puts your text in front of the model, so it can explain the refusal. If you raise an exception instead, the model only sees `Tool 'refund_order' failed with an internal error (reference ...)` and the detail goes to the server log. Raise when you want an operator to investigate. Return a `ToolResult` when the refusal is an expected answer.
+
+Keep in mind:
+
+- With no identity (direct SDK calls, or an API server with `"auth": null`), `can()` returns `True`. A tool that must never run without auth should check `get_identity(config) is None` itself and refuse.
+- With roles configured, a caller who holds no role has an empty `permissions` set, so `can()` is `False` for everything. Give such users a `default_role`.
+
+For your own policy across every tool, raise `ToolDenied` from a `before_invoke` callback; see [Raise ToolDenied from your own callback](/docs/serve/security/zero-trust-agents#raise-tooldenied-from-your-own-callback).
+
+### Reach in your own storage
+
+Reach (`own`, `tenant`, `all`) is explained in [Tenancy and access](/docs/serve/security/tenancy#roles-permissions-and-reach).
+
+Call `owner_filter(config, tenant_columns)` and `can_reach(config, user_id, tenant)` from `tenxgraph.core.authz` if you write your own storage and want to follow the same rules. `owner_filter` returns the column filters a query must apply, or `None` when there is no identity.
+
+### Direct SDK calls
+
+When you call `CompiledGraph.invoke()` directly in Python (not over the API server), your process is the trust boundary. Build the identity yourself from your own verified session:
+
+```python
+from tenxgraph.core.authz import Identity, Reach
+from tenxgraph.core.state import Message
+
+identity = Identity(
+    user_id="alice",
+    tenant={"org_id": "acme"},
+    permissions=frozenset({"graph:invoke", "threads:read", "store:write"}),
+    reach=Reach.OWN,
+)
+
+result = app.invoke(
+    {"messages": [Message.text_message("List my notes")]},
+    config={"user": identity, "thread_id": "session-1"},
+)
+```
+
+`config["user"]` also takes a dict that validates into an `Identity`. An unknown key raises. With `permissions` left as `None` the identity is unrestricted. Without any `user`, `get_identity()` returns `None` and there are no checks.
+
+### Common errors and fixes
+
+**A tool refuses with a missing permission**
+
+The caller does not hold the permission. This happens when:
+
+- The caller's role does not include it, or the caller holds no role and `default_role` is not set.
+- A token `scope` or `scopes` claim narrows the permissions below it.
+- The token's `permissions_claim` does not list it.
+- The tool is behind a `ToolGuard` rule and no role grants `tools:<name>` (the default set has no tool permissions).
+
+Fix: check `auth.roles`, `default_role` and the token claims. `GET /v1/me` shows the roles, permissions and reach the server resolved for a token.
+
+**`get_identity()` returns None inside a tool**
+
+This is not an error. Either auth is off on the server (`"auth": null`) or you are calling the graph directly without a `config["user"]`. In both cases `can()` returns `True`, so handle the `None` case in code that must not run without a caller.
+
+**A user reaches `404` for a thread they know exists**
+
+The thread is outside the caller's reach: another user's thread, or another tenant's. Storage filters every query, so the server cannot tell it apart from a missing id. Give the viewer a role with reach `tenant` to read a colleague's thread, or check the token's tenant claim.
+
+### Related pages
+
+- [API authentication](/docs/serve/security/auth): Configure roles, reach and custom `authorize` on the API server.
+- [Calling services as the user](#call-services-as-the-user): Use the caller's credential for downstream calls.
+- [Multi-tenant data](/docs/serve/security/tenancy#tenant-data): Tenant columns and how reach filters storage.
+- [Zero-trust agents](/docs/serve/security/zero-trust-agents): `ToolGuard`, `ToolDenied` and tool approval.
+- [Use dependency injection](/docs/build/dependency-injection#how-to): Access config and other dependencies in nodes and tools.
+- [Tenancy and access](/docs/serve/security/tenancy): roles, permissions and reach.
+
+
+## Call services as the user
+
+An agent often has to call another service on behalf of the person who started the run: an internal API, an MCP server, a data service. This section shows how to hand your code the caller's identity and credential at the right moment, and which authentication pattern to build with it.
+
+10xGraph never picks the scheme. It has no OAuth client, no token exchange and no token cache. It gives your function the verified caller and the raw credential, you return the headers, and it keeps the credential out of everything else.
+
+### Why this is a hook and not a setting
+
+One shared MCP client serves every user of your server at once. A fixed `Authorization` header on the client would make every user act as the same identity. So the headers are computed per call, from the run that makes the call.
+
+The credential stays inside the run. It is not written to logs, publisher events, checkpoints, traces, MCP `_meta` or background tasks. The `UserCredential` object prints as `UserCredential(scheme='Bearer', token='**********')`, and `json.dumps` and pickling raise an error, so a leak fails loudly instead of writing a token to disk.
+
+### Choose a pattern
+
+| Pattern | Use it when |
+|---|---|
+| 1. Forward the user's token | The service is your own and accepts the same token (same audience). Otherwise, do not. |
+| 2. M2M service token plus asserted identity | The service trusts your app and only needs to know the user for filtering or audit. |
+| 3. Self-issued short-lived token | You control the service and can verify a token your app signs. |
+| 4. RFC 8693 token exchange | Your identity provider (IdP) can issue a token for the user, scoped to the target service. Best fit for third-party or zero-trust setups. |
+
+**1. Forward the user's token.** Token passthrough is forbidden by the MCP spec: a server must only accept tokens issued for itself. The only safe case is your own server that accepts the same token. `forward_credential` exists for that case and nothing else.
+
+**2. M2M token plus asserted identity.** Your app authenticates to the server with its own service token, set on the transport with `auth=`. The user comes along as data: `pass_user_info_to_mcp=True` sends the caller in the MCP request metadata, and the server reads `ctx.request_context.meta["user"]`. This metadata is unsigned, so the server cannot verify it. Use this pattern only for a trusted internal server; anything that can reach the endpoint can claim any user. For per-user or per-tenant access, use pattern 3 or 4 so the server verifies a token. See [Use MCP tools](/docs/build/mcp#tell-the-mcp-server-who-is-calling).
+
+### Wiring
+
+#### Local tools
+
+A tool parameter named `credential` is injected by name and hidden from the model. It is always a `UserCredential`, or `None` when the run has none, whatever the annotation. A different annotation logs one warning when the tool is registered.
+
+```python title="tools.py"
+import httpx
+
+from tenxgraph.core.authz import UserCredential
+
+
+async def get_invoices(customer_id: str, credential: UserCredential | None = None) -> dict:
+    """Fetch a customer's invoices from the billing API."""
+    if credential is None:
+        raise PermissionError("No credential on this run")
+    headers = {"Authorization": f"{credential.scheme} {credential.token.get_secret_value()}"}
+    async with httpx.AsyncClient(base_url="https://billing.internal") as http:
+        resp = await http.get(f"/customers/{customer_id}/invoices", headers=headers)
+        resp.raise_for_status()
+        return resp.json()
+```
+
+Only this tool receives the credential. The `before` and `after` tool callbacks never see it in their input data.
+
+#### Nodes
+
+In your own nodes, read it from the config:
+
+```python title="nodes.py"
+from tenxgraph.core.authz import get_credential, get_identity
+
+async def call_service(state, config):
+    identity = get_identity(config)      # who the caller is
+    credential = get_credential(config)  # the raw credential, or None
+    ...
+```
+
+`get_credential` raises `TypeError` if `config["credential"]` is anything other than a `UserCredential`. Do not pass the raw string.
+
+#### MCP calls
+
+Pass an async function as `mcp_auth` on `ToolNode`, or on `ReactAgent`, `PlanActReflectAgent`, `StructuredOutputAgent` and `AudioAgent`. It runs before every MCP tool listing and tool call and returns the headers for that one request.
+
+```python title="graph.py"
+from fastmcp import Client
+
+from tenxgraph.core.graph import ToolNode
+from tenxgraph.core.graph.tool_node import MCPAuthContext, forward_credential
+
+client = Client("https://tools.internal/mcp")
+
+# Pattern 1, only for a server that accepts the user's own token:
+tool_node = ToolNode(tools=[], client=client, mcp_auth=forward_credential)
+
+# Any other pattern: your own function.
+async def my_auth(ctx: MCPAuthContext) -> dict[str, str]:
+    return {"Authorization": "Bearer ..."}
+```
+
+`MCPAuthContext` has these fields:
+
+| Field | Meaning |
+|---|---|
+| `identity` | The caller from `config["user"]`, or `None`. |
+| `credential` | The `UserCredential`, or `None`. |
+| `tool_name` | The MCP tool being called, or `None` while the tool list is fetched. |
+| `server` | The server URL of the client's transport. |
+| `thread_id` | The run's thread id. |
+| `run_id` | The run id. |
+
+```python
+from tenxgraph.prebuilt.agent import ReactAgent
+
+agent = ReactAgent(
+    model="openai/gpt-4o",
+    client=client,
+    mcp_auth=my_auth,
+)
+```
+
+#### Transport mTLS and fixed service tokens
+
+`mcp_auth` adds to the transport, it does not replace it. Keep mutual TLS and a fixed M2M token on the transport. The `StreamableHttpTransport` constructor takes `url`, `headers`, `auth`, `httpx_client_factory` and `verify`. `verify` accepts a bool, a CA bundle path or an `ssl.SSLContext`, and is ignored when `httpx_client_factory` is set.
+
+```python title="graph.py"
+import ssl
+
+from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
+
+ctx = ssl.create_default_context(cafile="ca.pem")
+ctx.load_cert_chain("client.pem", "client.key")
+
+transport = StreamableHttpTransport(
+    "https://tools.internal/mcp",
+    auth=m2m_auth,  # an httpx2.Auth for a fixed service token (pattern 2)
+    verify=ctx,
+)
+client = Client(transport)
+```
+
+If you need full control of the HTTP client, pass `httpx_client_factory=` instead of `verify=`. The factory must accept the keyword arguments `headers`, `auth` and `follow_redirects`, and `timeout` when it uses one. Use `**kwargs` to stay compatible.
+
+### Example: RFC 8693 token exchange
+
+This `mcp_auth` exchanges the user's token at the IdP for a token scoped to the MCP server, and caches it per user and audience until shortly before it expires.
+
+```python title="exchange.py"
+import time
+
+import httpx
+
+from tenxgraph.core.graph.tool_node import MCPAuthContext
+
+TOKEN_URL = "https://idp.example.com/oauth2/token"
+AUDIENCE = "https://tools.internal/mcp"
+_cache: dict[tuple[str, str], tuple[str, float]] = {}  # (user_id, audience) -> (token, expiry)
+
+
+async def exchange_auth(ctx: MCPAuthContext) -> dict[str, str]:
+    if ctx.credential is None or ctx.identity is None:
+        raise PermissionError("Token exchange needs a signed-in user")
+    key = (ctx.identity.user_id, AUDIENCE)
+    token, expires_at = _cache.get(key, ("", 0.0))
+    if time.monotonic() >= expires_at:
+        async with httpx.AsyncClient() as http:
+            resp = await http.post(TOKEN_URL, data={
+                "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+                "subject_token": ctx.credential.token.get_secret_value(),
+                "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+                "audience": AUDIENCE,
+            }, auth=("my-app-client-id", "my-app-client-secret"))
+        resp.raise_for_status()
+        body = resp.json()
+        token = body["access_token"]
+        # Refresh 30 seconds early so a cached token never expires mid-call.
+        _cache[key] = (token, time.monotonic() + body.get("expires_in", 300) - 30)
+    return {"Authorization": f"Bearer {token}"}
+```
+
+The cache is in process memory and keyed by user, so one user never gets another user's token. For several workers, use a shared store, or accept one exchange per worker.
+
+### Example: self-issued short-lived token
+
+This `mcp_auth` signs a 5 minute JWT with PyJWT (`pip install pyjwt[crypto]`). The service verifies it with the matching public key and checks `aud`.
+
+```python title="delegation.py"
+import os
+import time
+
+import jwt
+
+from tenxgraph.core.graph.tool_node import MCPAuthContext
+
+PRIVATE_KEY = os.environ["DELEGATION_PRIVATE_KEY"]
+
+
+async def delegation_auth(ctx: MCPAuthContext) -> dict[str, str]:
+    if ctx.identity is None:
+        raise PermissionError("Delegation needs a signed-in user")
+    now = int(time.time())
+    claims = {
+        "iss": "my-agent-app",
+        "aud": ctx.server,
+        "sub": ctx.identity.user_id,
+        "org_id": (ctx.identity.tenant or {}).get("org_id"),
+        "act": {"sub": "my-agent-app"},  # the agent acting for the user
+        "iat": now,
+        "exp": now + 300,
+    }
+    token = jwt.encode(claims, PRIVATE_KEY, algorithm="RS256", headers={"kid": "agent-app-1"})
+    return {"Authorization": f"Bearer {token}"}
+```
+
+Sign with a key that only your app holds, keep the lifetime short, and have the service reject any token whose `aud` is not itself.
+
+### Behind the API server
+
+The 10xGraph API sets `config["credential"]` for you on invoke and stream runs (resume included), WebSocket runs and AG-UI runs. It is a `UserCredential` holding the bearer token the API just verified. Clients cannot send it: `credential` is a reserved config key, so a value a request sends is dropped and never reaches the run.
+
+If your callers authenticate with something other than a bearer token (a cookie, an API key), override `BaseAuth.downstream_credential` in your custom auth class. It is `async`, so it can call an identity provider. It returns the `UserCredential` to hand to your tools, or `None` for no credential:
+
+```python title="auth/custom_auth.py"
+from tenxgraph.core.authz import UserCredential
+from tenxgraph_api import BaseAuth
+
+class SessionAuth(BaseAuth):
+    async def downstream_credential(self, connection, credential, claims):
+        session = connection.cookies.get("session")
+        return UserCredential(session, scheme="Session") if session else None
+```
+
+The default returns the verified bearer token. See [API authentication](#custom-authentication-and-authorization) for the rest of `BaseAuth`.
+
+### Things to know
+
+- **fastmcp 4.1.7 or later.** `mcp_auth` needs it, and `ToolNode` refuses to start with an older version and says so. The `mcp` extra already requires it: `pip install "10xgraph[mcp]"`.
+- **HTTP transports only.** Streamable HTTP and SSE. Stdio and in-memory clients cannot carry headers.
+- **The tool list is shared.** `ToolNode` caches the MCP tool list once and serves it to all users. The listing runs `mcp_auth` with the first caller's context. A server must return the same tools to everyone, or you turn the cache off with `mcp_cache_tools=False`.
+- **Header precedence.** Headers from `mcp_auth` win over the transport's `auth=` on the same header name. Other headers from the transport are kept.
+- **The session opens once.** The MCP `initialize` request uses the headers of the call that opened the session. Do not put per-user decisions in `initialize`; the server should decide per request.
+- **Background tasks get no credential.** Task payloads and results are stored in your queue and result backend, so they carry user data only (`user_id`, tenant, roles, claims). A job that calls a service uses an M2M token or a self-issued token, never the user's.
+- **Nothing is sent by default.** Without `mcp_auth` and without a tool that reads `credential`, nothing changes.
+
+### Related pages
+
+- [Use MCP tools in agents](/docs/build/mcp): Connect MCP servers and send the caller as `_meta.user`.
+- [Authorization scopes](#scopes): Read the caller and check permissions in tools and nodes.
+- [API authentication](/docs/serve/security/auth): Configure `auth`, roles and `BaseAuth`.
+- [Run background jobs](/docs/serve/jobs#worker): Why jobs get user data and no credential.
+- [Zero-trust agents](/docs/serve/security/zero-trust-agents): `ToolGuard` to require a permission before a tool uses the credential.
+
+<a id="example"></a>
+
+## Example: serve an agent with auth, from init to Docker
+
+You write the agent. `10xgraph-api` turns it into an HTTP service with JWT auth, per-user data ownership, rate limiting and a hardened container. This example goes from an empty folder to a token-protected server and a Docker build, with the commands and files exactly as the CLI generates them.
+
+**Needs:** Python 3.12+, `pip install "10xgraph[openai]" "10xgraph-api[jwt,redis]"` (the template's own `pyproject.toml` lists these), `OPENAI_API_KEY` for the model, and a Redis if you keep the Redis rate limiter. Use `--provider google` or `--provider anthropic` to switch the provider extra and the key name.
+
+### 1. Scaffold the Full setup
+
+```bash
+10xgraph init --mode full --auth jwt --provider openai --yes
+```
+
+The Full setup turns on a Redis cache store (read from `REDIS_URL`), rate limiting and token revocation. The counters are shared between workers. For a first run without Redis, pass `--cache-store memory`; the counters then live in each process.
+
+The command writes the project into the current folder. The files you will touch:
+
+| File | What it holds |
+|---|---|
+| `10xgraph.json` | `"agent": "graph.agent:app"`, `"auth": "jwt"`, the `cache_store` block, `id_generator`, `websocket` and `ag_ui` both off |
+| `graph/agent.py` | A `ReactAgent` compiled with a checkpointer |
+| `.env.example` | `MODE="production"`, `ORIGINS`, `ALLOWED_HOST`, `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `REDIS_URL`, `OPENAI_API_KEY`, empty `DOCS_PATH` |
+| `tests/`, `evals/` | A starter test and a starter eval file |
+
+The ID generator and cache store (rate limit and token revocation) sections of `10xgraph.json` as generated:
+
+```json
+"id_generator": "uuid",
+"cache_store": {
+  "type": "redis",
+  "rate_limit": {
+    "enabled": true,
+    "requests": 100,
+    "window": 60,
+    "by": "user",
+    "trusted_proxy_headers": false,
+    "fail_open": false,
+    "exclude_paths": ["/ping", "/docs", "/redocs", "/openapi.json"]
+  },
+  "token_revocation": true
+}
+```
+
+### 2. Configure the environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```bash
+JWT_SECRET_KEY="<paste the output of: python -c 'import secrets; print(secrets.token_urlsafe(48))'>"
+OPENAI_API_KEY="sk-..."
+ORIGINS="http://localhost:3000"
+ALLOWED_HOST="127.0.0.1,localhost"
+REDIS_URL="redis://localhost:6379/0"
+```
+
+In production mode the app refuses to start on a wildcard `ORIGINS` or `ALLOWED_HOST`, or with API docs enabled (`.env.example` says so, and you can downgrade these checks with `STRICT_PRODUCTION_CHECKS="false"`; do not do that outside local tests). Set the two values to your real frontend origin and hostname when you deploy.
+
+### 3. Check the checkpointer before you deploy
+
+The generated `graph/agent.py` compiles with `InMemoryCheckpointer`, which is fine for a first run. The Docker image you build in step 6 starts two Gunicorn workers, and each worker has its own memory, so for anything beyond a demo pass `PgCheckpointer` to `compile()`:
+
+```python
+from tenxgraph.storage.checkpointer import PgCheckpointer
+
+checkpointer = PgCheckpointer(
+    postgres_dsn="postgresql://user:password@db/agent",
+    redis_url="redis://redis:6379/0",
+)
+```
+
+The server uses the checkpointer carried by the compiled graph. `10xgraph.json` has no `checkpointer` key. See [Set up checkpointing](/docs/serve/data/checkpointing#set-up).
+
+### 4. Start the server and mint tokens
+
+```bash
+10xgraph dev --no-open
+```
+
+`--no-open` starts the server without opening the playground. It listens on `127.0.0.1:8000`. In a second terminal, mint a token. `JwtAuth` requires `user_id` (a non-empty string or a whole number) and `exp`:
+
+```python title="make_token.py"
+import os
+import time
+
+import jwt  # PyJWT, installed by 10xgraph-api[jwt]
+
+token = jwt.encode(
+    {"user_id": "alice", "exp": int(time.time()) + 3600},
+    os.environ["JWT_SECRET_KEY"],
+    algorithm=os.environ.get("JWT_ALGORITHM", "HS256"),
+)
+print(token)
+```
+
+In production your login service issues this token. The `user_id` becomes the owner of every thread the user creates, so it must never come from the request body.
+
+### 5. Call it
+
+Without a token the server answers `401` and the request never reaches the graph.
+
+```bash
+export TOKEN="$(JWT_SECRET_KEY=... python make_token.py)"
+
+curl -s http://127.0.0.1:8000/v1/graph/invoke \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":[{"type":"text","text":"Where is order 1042?"}]}]}'
+```
+
+The response carries `data.thread_id`. The server makes thread ids; to continue the conversation send `"config": {"thread_id": "<that id>"}` in the next request. Another user's token on that id gets `404`, the same answer as for an id that does not exist. Call `GET /v1/me` with a token to see the roles, permissions and reach the server resolved for it.
+
+The same call with the TypeScript client (`npm install 10xgraph-client`):
+
+```ts
+import { TenxGraphClient, Message } from '10xgraph-client';
+
+const client = new TenxGraphClient({
+  baseUrl: 'http://127.0.0.1:8000',
+  authToken: process.env.TOKEN,
+});
+
+const first = await client.invoke([Message.text_message('Where is order 1042?')]);
+const threadId = first.thread_id;
+
+const next = await client.invoke([Message.text_message('Can I return it?')], {
+  config: { thread_id: threadId },
+});
+console.log(next.messages.at(-1)?.content);
+```
+
+For where a browser app should keep the token, see [Secure your frontend](/docs/client#secure-your-frontend).
+
+### 6. Build the container files
+
+```bash
+10xgraph build --docker-compose
+```
+
+This writes `Dockerfile`, `.dockerignore` and `docker-compose.yml` (add `--k8s` for a Kubernetes manifest). What the generated files contain:
+
+- A two-stage `Dockerfile`: dependencies install in a builder stage, the CLI libraries and pip are removed, and the runtime image runs as the numeric non-root user `10001:10001`.
+- `WEB_CONCURRENCY=2` Gunicorn workers with `uvicorn_worker.UvicornWorker`, and `MODE=production`.
+- A `HEALTHCHECK` against `/ping`.
+- In `docker-compose.yml`: the port bound to `127.0.0.1:8000` (put a TLS proxy in front), `read_only: true` with `/tmp` as tmpfs, `cap_drop: ALL`, `no-new-privileges`, and a 660 s `stop_grace_period`.
+- Secrets come from `.env` at run time. `.dockerignore` keeps `.env` out of the image.
+
+```bash
+docker compose up --build
+```
+
+### What this shows
+
+- Auth is on from the first command: the template writes `"auth": "jwt"` (default permissions, every user sees only their own data), and a request without a valid token never reaches your graph. To add roles and wider reach for admins, see [API authentication](/docs/serve/security/auth). See [the quickstart auth section](/docs/get-started/first-agent.
+- Production mode refuses unsafe settings at start (wildcard origins and hosts, enabled docs). See [Production readiness](/docs/serve/platform) and [Security model](/docs/serve/security#security-model).
+- The container is hardened by `10xgraph build`, not by your agent code. See [Production checklist](/docs/serve/deploy/production-checklist) and [Architecture](/docs/serve/platform#architecture).
+- What you must still do: set auth (a server with `auth: null` in production starts open), replace the in-memory checkpointer, and put TLS in front. See [What 10xGraph does not protect](/docs/serve/security#security-model).
+
+## See also
+
+- [Authorization scopes](#scopes): Read the caller and check permissions inside tools and nodes
+- [Multi-tenant data](/docs/serve/security/tenancy#tenant-data): Tenant columns and reach in storage
+- [Calling services as the user](#call-services-as-the-user): Token exchange, M2M and self-issued tokens for MCP and local tools
+- [Configure the API server](/docs/serve/run#configure): Set `auth` and other keys in `10xgraph.json`
+- [Troubleshooting auth](/docs/troubleshooting#api-server): Debug auth and CORS failures
+- [REST API: auth reference](/docs/reference/api-cli/configuration#auth): Full interface and status codes

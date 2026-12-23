@@ -94,7 +94,7 @@ cp .env.example .env         # the user fills in the secrets
 
 Never read, print or commit \`.env\`. The user fills in the secrets: the model API key, \`JWT_SECRET_KEY\`, \`DATABASE_URL\` and \`REDIS_URL\`. You may read \`.env.example\`.
 
-The production setup needs Postgres and Redis running before \`10xgraph dev\`: the server's startup check refuses to boot otherwise. If the user has none, point them to the Docker Compose snippet in https://10xgraph.com/docs/integrations/postgres-and-redis.md and the section on running \`10xgraph dev\` against Docker backends in https://10xgraph.com/docs/server/run-the-server.md. In short: publish the ports on \`127.0.0.1\` and use \`localhost\`, not the service names, in \`DATABASE_URL\` and \`REDIS_URL\`.
+The production setup needs Postgres and Redis running before \`10xgraph dev\`: the server's startup check refuses to boot otherwise. If the user has none, point them to the Docker Compose snippet in https://10xgraph.com/docs/serve/data/checkpointing.md and the section on running \`10xgraph dev\` against Docker backends in https://10xgraph.com/docs/server/run-the-server.md. In short: publish the ports on \`127.0.0.1\` and use \`localhost\`, not the service names, in \`DATABASE_URL\` and \`REDIS_URL\`.
 
 If the services or the secrets are missing, stop and ask the user. Never switch storage to memory or SQLite, turn auth off, or weaken any other setting to get the server to start.
 
@@ -308,7 +308,7 @@ ToolGuard(
 
 Grant \`tools:<name>\` (or \`tools:*\`) through \`roles\` in \`10xgraph.json\`. With auth on and no role granting it, a guarded tool is denied.
 
-ToolGuard needs 10xGraph 1.1, a release candidate today (\`pip install --pre 10xgraph 10xgraph-api\`). Do not switch versions on your own. If the project has tools that act, tell the user ToolGuard exists and let them choose. On 1.0, check \`Identity.can()\` in the tool as https://10xgraph.com/docs/guides/authorization-scopes.md shows.
+ToolGuard needs 10xGraph 1.1, a release candidate today (\`pip install --pre 10xgraph 10xgraph-api\`). Do not switch versions on your own. If the project has tools that act, tell the user ToolGuard exists and let them choose. On 1.0, check \`Identity.can()\` in the tool as https://10xgraph.com/docs/serve/security/auth.md shows.
 
 Tools may run more than once after a crash or retry. Give every tool that changes data an idempotency key (for example the order id plus the action).
 
@@ -318,22 +318,22 @@ Read the page before you write the code; each page has a working example.
 
 | Topic | Page |
 |---|---|
-| Agent with tools and \`PgCheckpointer\` | https://10xgraph.com/docs/guides/prebuilt-agents.md |
-| Dependency injection | https://10xgraph.com/docs/guides/use-dependency-injection.md |
-| Auth, roles, tenants | https://10xgraph.com/docs/server/auth.md |
-| ToolGuard and zero-trust agents | https://10xgraph.com/docs/security/zero-trust-agents.md |
-| Human approval | https://10xgraph.com/docs/guides/add-human-approval.md |
-| MCP and \`mcp_auth\` | https://10xgraph.com/docs/guides/use-mcp.md and https://10xgraph.com/docs/guides/call-services-as-the-user.md |
-| Long-term memory | https://10xgraph.com/docs/guides/use-pgvector-store.md |
-| Prompt-injection validators | https://10xgraph.com/docs/guides/protect-against-prompt-injection.md |
-| Background jobs | https://10xgraph.com/docs/guides/run-background-tasks.md |
-| Traces | https://10xgraph.com/docs/guides/send-traces.md |
-| Rate limits | https://10xgraph.com/docs/server/rate-limiting.md |
+| Agent with tools and \`PgCheckpointer\` | https://10xgraph.com/docs/build/prebuilt-agents.md |
+| Dependency injection | https://10xgraph.com/docs/build/dependency-injection.md |
+| Auth, roles, tenants | https://10xgraph.com/docs/serve/security/auth.md |
+| ToolGuard and zero-trust agents | https://10xgraph.com/docs/serve/security/zero-trust-agents.md |
+| Human approval | https://10xgraph.com/docs/build/human-approval.md |
+| MCP and \`mcp_auth\` | https://10xgraph.com/docs/build/mcp.md and https://10xgraph.com/docs/serve/security/auth.md |
+| Long-term memory | https://10xgraph.com/docs/build/memory.md |
+| Prompt-injection validators | https://10xgraph.com/docs/serve/security/protect-the-server.md |
+| Background jobs | https://10xgraph.com/docs/serve/jobs.md |
+| Traces | https://10xgraph.com/docs/serve/observability.md |
+| Rate limits | https://10xgraph.com/docs/serve/security/protect-the-server.md |
 | Unit tests | https://10xgraph.com/docs/testing/unit-tests.md |
 | Evals | https://10xgraph.com/docs/testing/run-evals.md |
-| TypeScript client | https://10xgraph.com/docs/client/create-client.md and https://10xgraph.com/docs/client/invoke-agent.md |
-| Deploy | https://10xgraph.com/docs/server/deploy.md |
-| Production checklist | https://10xgraph.com/docs/server/production-checklist.md |
+| TypeScript client | https://10xgraph.com/docs/client.md and https://10xgraph.com/docs/client/invoke-and-stream.md |
+| Deploy | https://10xgraph.com/docs/serve/deploy.md |
+| Production checklist | https://10xgraph.com/docs/serve/deploy/production-checklist.md |
 
 Frontend call:
 
@@ -409,7 +409,7 @@ For deploy:
 
 Run exactly one scheduler. Re-run \`build\` with flags rather than editing the generated files; if you must edit one, say why.
 
-Before production, walk the checklist with the user (https://10xgraph.com/docs/server/production-checklist.md):
+Before production, walk the checklist with the user (https://10xgraph.com/docs/serve/deploy/production-checklist.md):
 - auth on, \`JWT_SECRET_KEY\` 32+ characters;
 - \`PgCheckpointer\` and Redis; \`REDIS_URL\` set before running more than one worker;
 - \`MODE=production\`; \`ORIGINS\` and \`ALLOWED_HOST\` set, never \`*\`; docs paths off;
@@ -468,13 +468,13 @@ Set up only the choice the user picks.
 - Do not write your own \`fetch\` wrapper, SSE parser or socket protocol for the agent routes.
 
 Read before you write the frontend code:
-- https://10xgraph.com/docs/client/create-client.md
-- https://10xgraph.com/docs/client/stream-responses.md
-- https://10xgraph.com/docs/client/remote-tools.md
-- https://10xgraph.com/docs/client/nextjs-and-react.md
-- https://10xgraph.com/docs/client/secure-your-frontend.md
-- https://10xgraph.com/docs/server/websockets.md
-- https://10xgraph.com/docs/server/ag-ui.md
+- https://10xgraph.com/docs/client.md
+- https://10xgraph.com/docs/client/invoke-and-stream.md
+- https://10xgraph.com/docs/client/tools-and-approval.md
+- https://10xgraph.com/docs/client/frameworks.md
+- https://10xgraph.com/docs/client.md
+- https://10xgraph.com/docs/serve/call-your-agent.md
+- https://10xgraph.com/docs/serve/call-your-agent.md
 
 ---
 

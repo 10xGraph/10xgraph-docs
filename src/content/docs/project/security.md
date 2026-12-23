@@ -2,8 +2,9 @@
 title: Security policy
 seoTitle: "Security policy and vulnerability reports"
 description: How to report a vulnerability in 10xGraph, what response to expect, which versions receive fixes, and which behaviours are by design rather than bugs.
-section: Project
-order: 40
+section: "Reference"
+group: "Project"
+order: 920
 label: Security
 updated: "2026-11-16"
 ---
@@ -57,21 +58,21 @@ Reports covering these will be closed with a pointer back here.
 Tools registered with a `ToolNode` run with the privileges of the host process.
 Register only trusted tools, and treat any tool input derived from model output
 as untrusted. See [protect against prompt
-injection](/docs/guides/protect-against-prompt-injection).
+injection](/docs/serve/security/protect-the-server#prompt-injection).
 
 ### The model can be persuaded to call a tool
 
 Prompt injection is a feature the framework handles for you. `register_default_validators(callback_manager)` adds `PromptInjectionValidator` and `MessageContentValidator` (`10xgraph init --mode full` registers them), and in strict mode the message is rejected. Check tool, MCP and RAG output with an `after_invoke` callback on `InvocationType.TOOL` or `InvocationType.MCP`, or with graph lifecycle hooks. Tools check the verified identity in `config`, and human-in-the-loop interrupts add approval. See [protect against prompt
-injection](/docs/guides/protect-against-prompt-injection) and [security and
-validators](/docs/concepts/security-and-validators). For how stored memories are kept out of system text, see [Why memories are not system text](/docs/concepts/memory-and-store#why-memories-are-not-system-text).
+injection](/docs/serve/security/protect-the-server#prompt-injection) and [security and
+validators](/docs/serve/security/protect-the-server). For how stored memories are kept out of system text, see [Why memories are not system text](/docs/build/memory#why-memories-are-not-system-text).
 
 ### Development defaults are permissive
 
 `MODE=development` deliberately enables debug output, permissive CORS, and
 unauthenticated access so that a local run works with no setup. That is not a
 production configuration. Production has its own defaults and refuses to start
-in some unsafe combinations. See [deployment](/docs/server/deploy)
-and [environment variables](/docs/server/production-checklist).
+in some unsafe combinations. See [deployment](/docs/serve/deploy#docker-and-kubernetes)
+and [environment variables](/docs/serve/deploy/production-checklist).
 
 ## Hardening checklist
 
@@ -81,10 +82,10 @@ Before exposing an agent to untrusted users:
 2. Set explicit `ORIGINS`. Wildcard CORS with credentials is refused at startup.
 3. Enable authentication (`"auth": "jwt"` or a custom `BaseAuth`) and set a
    `JWT_SECRET_KEY` of at least 32 characters. See
-   [auth and authorization](/docs/server/auth).
+   [auth and authorization](/docs/serve/security/auth).
 4. Keep `enforce_user_isolation` on in your checkpointer (the default for the Postgres
    checkpointer) so a thread id alone is not an access token.
-5. Configure [rate limiting](/docs/server/rate-limiting), and
+5. Configure [rate limiting](/docs/serve/security/protect-the-server#rate-limiting), and
    make sure your proxy hop count is correct so the limit cannot be bypassed
    with a forged `X-Forwarded-For`.
 6. Restrict per-tool access by checking `can(config, ...)` in the tool, or by overriding `BaseAuth.authorize`, if any tool can spend

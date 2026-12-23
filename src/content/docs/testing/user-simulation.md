@@ -2,9 +2,9 @@
 title: User Simulation
 seoTitle: "User simulation for agent testing"
 description: "Test agents with the 10xGraph user simulator and goal-driven conversations using get_scenarios(), UserSimulator, BatchSimulator, and SimulationGoalsCriterion."
-section: "Testing and evaluation"
+section: "Test & evaluate"
 group: "Evaluation"
-order: 80
+order: 60
 label: User Simulation
 updated: "2026-10-08"
 ---
@@ -475,4 +475,4 @@ Run both in CI to get full coverage:
 - [How to run evaluations](/docs/testing/run-evals): full CLI reference including `get_scenarios()` protocol and CI integration
 - [Criteria reference](/docs/testing/criteria): understand `SimulationGoalsCriterion` alongside other evaluation criteria
 - [Eval sets](/docs/testing/eval-sets): fixed test cases for regression testing
-- [Reports](/docs/testing/reports): how to read and interpret eval results
+- [Reports](/docs/testing/run-evals#reports): how to read and interpret eval results

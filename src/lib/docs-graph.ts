@@ -21,26 +21,23 @@ export interface MapData { nodes: MapNode[]; links: MapLink[]; sections: MapSect
 
 // Five families, one hue each (from the docs brand tokens); sections are lightness steps of it.
 const FAMILIES: Record<string, { hue: number; sat: number; items: string[] }> = {
-  Learn: { hue: 28, sat: 50, items: ['Get started', 'Concepts', 'Examples'] },
-  Build: { hue: 221, sat: 62, items: ['Build agents', 'Data and state', 'Integrations', 'TypeScript client', 'API server'] },
-  Run: { hue: 163, sat: 42, items: ['Deploy', 'Platform', 'Background jobs', 'Observability'] },
-  Secure: { hue: 354, sat: 55, items: ['Security and access'] },
-  Reference: { hue: 214, sat: 16, items: ['Reference', 'Testing and evaluation', 'Glossary', 'Troubleshooting', 'Compare', 'Project'] },
+  Learn: { hue: 28, sat: 50, items: ['Start', 'Examples'] },
+  Build: { hue: 221, sat: 62, items: ['Build', 'Client'] },
+  Run: { hue: 163, sat: 42, items: ['Serve & operate'] },
+  Reference: { hue: 214, sat: 16, items: ['Reference', 'Test & evaluate'] },
 };
 
 // Curated routes. Ids are node ids (the page path under /docs, '' is the docs home).
 const ROUTES: [id: string, name: string, blurb: string, steps: string[]][] = [
   ['route-first-agent', 'First agent', 'Install, build and serve your first agent, then learn the core ideas.', [
-    'get-started/why-10xgraph', 'get-started/installation', 'get-started/first-agent', 'get-started/project-structure',
-    'get-started/tutorial/mental-model', 'get-started/tutorial/build-a-graph', 'concepts/state-graph',
-    'concepts/agents-and-tools', 'concepts/state-and-messages', 'concepts/serving-agents']],
+    'get-started/why-10xgraph', 'get-started/installation', 'get-started/first-agent',
+    'get-started/tutorial/build-a-graph', 'build/graphs', 'build/agents', 'build/tools', 'serve']],
   ['route-production', 'To production', 'What runs around your code, how to scale it, ship it and watch it.', [
-    'production', 'production/architecture', 'production/scaling', 'production/security-model', 'server/production-checklist',
-    'server/configure', 'deploy', 'server/kubernetes', 'observability', 'guides/metrics-prometheus-grafana', 'guides/graceful-shutdown']],
+    'serve/platform', 'serve/platform/performance', 'serve/deploy/production-checklist',
+    'serve/run', 'serve/deploy', 'serve/observability', 'serve/jobs']],
   ['route-security', 'Security', 'Auth, roles, tenant isolation, rate limits, validators and the audit log.', [
-    'get-started/first-agent', 'security', 'production/security-model', 'server/auth', 'concepts/tenancy-and-access',
-    'guides/authorization-scopes', 'server/rate-limiting', 'server/cors-and-security-headers',
-    'guides/protect-against-prompt-injection', 'server/audit-log', 'production/control-mapping']],
+    'get-started/first-agent', 'serve/security', 'serve/security/auth', 'serve/security/tenancy',
+    'serve/security/protect-the-server', 'serve/security/audit-log', 'serve/platform/control-mapping']],
 ];
 
 function hsl(h: number, s: number, l: number) {
@@ -55,7 +52,7 @@ function hsl(h: number, s: number, l: number) {
 }
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-/** Node id of a docs URL path: '/docs/concepts/state-graph' -> 'concepts/state-graph', '/docs' -> 'index'. */
+/** Node id of a docs URL path: '/docs/build/graphs' -> 'concepts/state-graph', '/docs' -> 'index'. */
 export const nodeIdOf = (entryId: string) => docHref(entryId).replace(/^\/docs\/?/, '') || 'index';
 
 export async function buildDocsGraph(): Promise<MapData> {

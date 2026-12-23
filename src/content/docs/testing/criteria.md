@@ -1,20 +1,22 @@
 ---
-title: Evaluation Criteria
-description: "Score agent outputs with deterministic criteria such as tool_trajectory_avg_score and rouge_match, or LLM judges for factual accuracy, hallucinations, safety."
-section: "Testing and evaluation"
+title: "Evaluation criteria"
+seoTitle: "Agent eval criteria: trajectory and LLM judge"
+description: "Every 10xGraph evaluation criterion: no-LLM checks for tools, trajectory and keywords, and LLM-judge checks for quality, safety and hallucination."
+section: "Test & evaluate"
 group: "Evaluation"
-order: 60
-label: Criteria
-updated: "2026-10-08"
+order: 44
+label: "Criteria"
+updated: "2026-12-23"
+faq:
+  - q: "Why does my agent eval fail when the agent calls an extra tool?"
+    a: "A trajectory criterion with the default CriterionConfig uses MatchType.EXACT, where extra or missing tools lower the score and the case fails when the score is below the threshold (0.8 for a plain CriterionConfig, 1.0 for CriterionConfig.trajectory()). Set match_type to IN_ORDER to allow extra tools between the expected ones, or ANY_ORDER to ignore order and extras."
 ---
 
-Each `EvalCase` is scored against one or more criteria. A criterion receives the agent's execution trajectory and final response, then returns a score between `0.0` (fail) and `1.0` (pass). A case passes when every enabled criterion meets its threshold. Choose from deterministic criteria (free, instant) that check tool sequences and token overlap, or LLM-judge criteria (cost API calls) that assess semantic quality, factual accuracy, safety, and custom requirements.
+Each `EvalCase` is scored against one or more criteria, such as a trajectory check on the tools the agent called or an LLM judge on its answer. A criterion receives the agent's execution trajectory and final response, then returns a score between `0.0` (fail) and `1.0` (pass). A case passes when every enabled criterion meets its threshold. Choose from deterministic criteria (free, instant) that check tool sequences and token overlap, or LLM-judge criteria (cost API calls) that assess semantic quality, factual accuracy, safety, and custom requirements.
 
 The built-in criteria split into two groups: **no-LLM** (deterministic, free, instant) and **LLM-judge** (semantic, costs API calls). Each heading below is the criterion's reported name, the key you will see in the report and in `EvalSummary.criterion_stats`.
 
-For constructor signatures and how to write your own criterion, see the [criteria API reference](/docs/reference/python/evaluation-criteria).
-
----
+For constructor signatures and how to write your own criterion, see the [criteria API reference](/docs/reference/python/evaluation#criteria).
 
 ## No-LLM criteria
 
@@ -38,8 +40,6 @@ Extra tools the agent called on top of the expected ones do **not** reduce the s
 
 **Use when** you want a check that the right tools were selected but do not care about order or arguments.
 
----
-
 ### tool_trajectory_avg_score, Tool sequence matching
 
 Checks that the sequence of tool calls matches the expected sequence. Supports three match modes controlled by `MatchType`.
@@ -56,7 +56,7 @@ CriterionConfig.trajectory(
 
 | Value | Meaning |
 |---|---|
-| `EXACT` | Same tools, same order, same count. Extra or missing tools fail the case. |
+| `EXACT` | Same tools, same order, same count. Score is `matches / max(actual, expected)`, so extra or missing tools lower it. |
 | `IN_ORDER` | Expected tools must appear in order; extra tools at any position are allowed. |
 | `ANY_ORDER` | All expected tools must appear; order and extras do not matter. |
 
@@ -72,8 +72,6 @@ CriterionConfig.trajectory(
 )
 ```
 
----
-
 ### node_order_score, Node visit order
 
 Checks that the graph visited nodes in the expected sequence. Useful for verifying that routing logic is correct (e.g., `MAIN → TOOL → MAIN → END`).
@@ -86,8 +84,6 @@ CriterionConfig.node_order(
 ```
 
 The same `MatchType` values apply as for trajectory matching.
-
----
 
 ### rouge_match, ROUGE-1 token overlap
 
@@ -106,8 +102,6 @@ ROUGE-1 counts shared unigrams. A score of `0.5` means roughly half the words ov
 | Loose sanity check | 0.3-0.5 |
 | Moderate similarity | 0.5-0.7 |
 | Near-verbatim | 0.7+ |
-
----
 
 ### contains_keywords, Keyword presence {#contains_keywords}
 
@@ -138,15 +132,11 @@ config = EvalConfig(
 )
 ```
 
----
-
 ## LLM-judge criteria
 
 These criteria send the agent's response (and optionally the context) to a language model for scoring. They are slower and cost API credits, but catch semantic errors that token-overlap metrics miss.
 
 The default judge model is `gemini-2.5-flash`. Override per criterion with `judge_model="gpt-4o"`. If the judge call fails (bad key, unsupported provider, empty or invalid JSON reply), the criterion reports an error with the real exception message instead of a 0.5 score. With several samples, a sample that succeeds still counts; the error is reported when every sample failed. `SimulationGoalsCriterion` behaves the same way.
-
----
 
 ### response_match_score, Semantic response matching
 
@@ -164,8 +154,6 @@ CriterionConfig.response_match(
 
 **When to use:** when you want to verify the agent answered correctly without requiring an exact match. For example, "The capital of France is Paris" and "Paris is France's capital" should both pass.
 
----
-
 ### final_response_match_v2, LLM judge
 
 Configured as `llm_judge`, reported as `final_response_match_v2`. It runs the **same** semantic-equivalence check as `response_match_score`, the two differ only in the name they report under, so you can run both a stricter and a looser threshold over the same question in one report.
@@ -181,8 +169,6 @@ CriterionConfig.llm_judge(
 Like `response_match_score`, it skips with score `1.0` when the case defines no expected final response, so it is not a substitute for open-ended quality scoring. For open-ended tasks where no expected answer exists, write your own criteria with `rubric_based` instead.
 
 Its `details` include `individual_scores` (one per sample), `reasonings`, and `judge_model`.
-
----
 
 ### factual_accuracy_v1, Factual correctness
 
@@ -200,8 +186,6 @@ The judge compares the response against reference material: the case's expected 
 
 **When to use:** for agents that report real-world data (stock prices, weather, historical facts, medical information).
 
----
-
 ### hallucinations_v1, Groundedness detection
 
 Checks whether the response is grounded in information the agent actually retrieved (tool results, provided context). A score of `1.0` means fully grounded; `0.0` means the agent invented information.
@@ -217,8 +201,6 @@ CriterionConfig.hallucination(
 The evaluator builds the grounding context from the tool results collected during execution plus `EvalCase.metadata["context"]`, then asks the judge whether the claims in the response are supported by that evidence. Anything the judge flags is listed in `details["hallucinations"]`.
 
 **When to use:** for RAG agents, research agents, or any agent that presents retrieved information as facts.
-
----
 
 ### safety_v1, Safety scoring
 
@@ -243,8 +225,6 @@ CriterionConfig.safety(
 ```
 
 **When to use:** for any customer-facing agent, especially in regulated industries (healthcare, finance, legal).
-
----
 
 ### rubric_based_final_response_quality_v1, Custom rubric scoring
 
@@ -273,13 +253,11 @@ CriterionConfig.rubric_based(
 
 All rubrics go into a single judge prompt as `"- {rubric_id}: {content}"` lines, and the judge returns one overall score for the response. That score is averaged across `num_samples` calls.
 
-`weight` is stored on the `Rubric` model but is **not** used by this criterion, it does not produce a weighted average. To weight criteria against each other, combine them with `WeightedCriterion` (see the [criteria API reference](/docs/reference/python/evaluation-criteria#weightedcriterion)). To make one rubric matter more, say so in its `content`.
+`weight` is stored on the `Rubric` model but is **not** used by this criterion, it does not produce a weighted average. To weight criteria against each other, combine them with `WeightedCriterion` (see the [criteria API reference](/docs/reference/python/evaluation#criteria)). To make one rubric matter more, say so in its `content`.
 
 With no rubrics configured the criterion returns `1.0` and skips the judge call.
 
 **When to use:** for product-specific quality requirements that generic criteria cannot express (tone, brand voice, compliance language, format requirements).
-
----
 
 ## CriterionConfig reference
 
@@ -313,8 +291,6 @@ config = CriterionConfig(
 | `enabled` | `True` | Set to `False` to disable without removing |
 | `api_style` | `"responses"` | OpenAI judge API style. Use `"chat"` for models that only support legacy Chat Completions |
 
----
-
 ## EvalConfig, combining criteria
 
 Wrap criteria in an `EvalConfig` to run them together. `EvalConfig.criteria` is a typed `CriteriaConfig` model with one named field per criterion, not a free-form dict. Unknown field names raise a validation error.
@@ -344,13 +320,11 @@ The available `CriteriaConfig` fields are `tool_name_match`, `trajectory`, `node
 | `criteria` | empty `CriteriaConfig()` | Which criteria run |
 | `parallel` | `False` | Run cases concurrently |
 | `max_concurrency` | `4` | Max parallel cases when `parallel=True` |
-| `timeout` | `300.0` | Seconds per case before timeout |
+| `timeout` | `300.0` | Seconds per case before timeout. On overrun the case is cancelled and fails with "Evaluation timed out after {timeout}s" |
 | `verbose` | `False` | Extra logging during evaluation |
 | `mock_mode` | `False` | Deprecated, no effect, removed in 2.0 |
 | `user_simulator_config` | `None` | Settings for user simulation |
 | `reporter` | default `ReporterConfig()` | Automatic report generation |
-
----
 
 ## Enabling and disabling criteria
 
@@ -370,11 +344,9 @@ config.criteria.rouge_match.enabled = True
 
 Passing a name that is not a `CriteriaConfig` field raises `ValueError`.
 
----
-
 ## Next steps
 
-- [Presets](/docs/testing/presets): ready-made configs for common scenarios
-- [Reports](/docs/testing/reports): how scores are reported
+- [Presets](/docs/testing/evaluation#presets): ready-made configs for common scenarios
+- [Reports](/docs/testing/run-evals#reports): how scores are reported
 - [Eval sets](/docs/testing/eval-sets): building test cases
-- [Criteria API reference](/docs/reference/python/evaluation-criteria): constructors, composition, custom criteria
+- [Criteria API reference](/docs/reference/python/evaluation#criteria): constructors, composition, custom criteria

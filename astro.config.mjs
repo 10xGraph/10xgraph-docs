@@ -9,6 +9,7 @@ import {
   transformerNotationHighlight,
 } from '@shikijs/transformers';
 import { codeFrame } from './src/lib/code-frame.mjs';
+import { buildRedirects } from './src/lib/redirect-rules.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +36,7 @@ function walk(dir) {
 // URL. Pages without a date get no lastmod rather than a misleading build date.
 function contentLastmod() {
   const map = new Map();
-  for (const [dir, prefix] of [['src/content/docs', '/docs'], ['src/content/blog', '/blog'], ['src/content/build', '/build']]) {
+  for (const [dir, prefix] of [['src/content/docs', '/docs'], ['src/content/blog', '/blog']]) {
     for (const file of walk(dir).filter((f) => /\.mdx?$/.test(f))) {
       const fm = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/);
       const date = fm && (fm[1].match(/^updated:\s*['"]?([0-9-]{10})/m) || fm[1].match(/^date:\s*['"]?([0-9-]{10})/m));
@@ -55,6 +56,28 @@ function contentLastmod() {
 }
 const lastmod = contentLastmod();
 
+// /changelog renders several releases, each with the same headings (Added, Fixed...). Prefix each
+// heading id inside a release with that release's id (api-1-0-0-added), and the in-page links to it.
+/** @param {string} html */
+function prefixReleaseIds(html) {
+  const parts = html.split('<li class="cl-item" id="');
+  return parts
+    .map((/** @type {string} */ part, /** @type {number} */ i) => {
+      if (i === 0) return part;
+      const rel = part.slice(0, part.indexOf('"'));
+      /** @type {Set<string>} */
+      const changed = new Set();
+      let out = part.replace(/(<h[2-6][^>]*\sid=")([^"]+)"/g, (/** @type {string} */ m, /** @type {string} */ head, /** @type {string} */ id) => {
+        if (id.startsWith(`${rel}-`)) return m;
+        changed.add(id);
+        return `${head}${rel}-${id}"`;
+      });
+      out = out.replace(/href="#([^"]+)"/g, (/** @type {string} */ m, /** @type {string} */ id) => (changed.has(id) ? `href="#${rel}-${id}"` : m));
+      return out;
+    })
+    .join('<li class="cl-item" id="');
+}
+
 // Post-build steps for static hosting:
 // - Drop noindex pages (e.g. thin blog topic pages) from the sitemap, so the two never disagree.
 // - Markdown tables often leave the first header cell empty (| | a | b |); screen readers then
@@ -69,7 +92,10 @@ const postBuild = {
       for (const f of pages) {
         const html = readFileSync(f, 'utf8');
         const labelled = html.replace(/<th([^>]*)><\/th>/g, '<th$1><span class="sr-only">Item</span></th>');
-        if (labelled !== html) writeFileSync(f, labelled);
+        // /changelog renders several releases, each with the same headings (Added, Fixed...).
+        // Prefix every heading id, and links to it, with its release id so ids stay unique.
+        const prefixed = /[\\/]changelog\.html$/.test(f) ? prefixReleaseIds(labelled) : labelled;
+        if (prefixed !== html) writeFileSync(f, prefixed);
       }
       const noindex = pages
         .filter((f) => /<meta name="robots" content="noindex"/.test(readFileSync(f, 'utf8')))
@@ -84,30 +110,8 @@ const postBuild = {
       // meta-refresh + noindex pages). Deduplicate against rules already in public/_redirects.
       const redirectsPath = join(out, '_redirects');
       const existingRaw = readFileSync(redirectsPath, 'utf8');
-      const existingSources = new Set(
-        existingRaw
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith('#'))
-          .map((l) => l.split(/\s+/)[0]),
-      );
-      const generated = [];
-      for (const [from, to] of Object.entries(redirects)) {
-        const target = typeof to === 'string' ? to : to.destination;
-        for (const source of [from, `${from}.html`]) {
-          if (!existingSources.has(source)) {
-            generated.push(`${source} ${target} 301`);
-            existingSources.add(source);
-          }
-        }
-      }
-      if (generated.length > 0) {
-        const sep = existingRaw.endsWith('\n') ? '' : '\n';
-        writeFileSync(
-          redirectsPath,
-          `${existingRaw}${sep}\n# Generated from src/redirects.json (HTTP 301 on Cloudflare Pages)\n${generated.join('\n')}\n`,
-        );
-      }
+      const { text } = buildRedirects(existingRaw, redirects, out);
+      writeFileSync(redirectsPath, text);
     },
   },
 };

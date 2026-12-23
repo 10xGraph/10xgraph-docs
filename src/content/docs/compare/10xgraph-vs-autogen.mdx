@@ -2,10 +2,11 @@
 title: "10xGraph vs Microsoft AutoGen: Python Compared"
 seoTitle: "10xGraph vs AutoGen: production layer compared"
 description: 10xGraph vs Microsoft AutoGen compared with sources. AutoGen is in maintenance mode, so this covers the production layer and what Microsoft recommends instead.
-section: Compare
-order: 40
+section: "Start"
+group: "Compare"
+order: 230
 label: vs Microsoft AutoGen
-updated: "2026-11-15"
+updated: "2026-12-23"
 faq:
   - q: Is AutoGen still actively developed?
     a: According to the AutoGen repository, AutoGen is in maintenance mode. It receives no new features and is community managed, and Microsoft recommends Microsoft Agent Framework for new projects.
@@ -18,6 +19,7 @@ faq:
   - q: Can 10xGraph handle human-in-the-loop reviews?
     a: Yes. The graph supports interrupts and resumable threads. You can pause at a node, show state to a reviewer, and resume on the same thread_id.
 ---
+
 
 <Callout type="warning" title="AutoGen is in maintenance mode">
 
@@ -41,7 +43,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 | Auth (JWT or custom) | JWT (`"auth": "jwt"`) or a custom `BaseAuth` subclass | Not documented for the framework. The Studio README tells developers to implement authentication and security themselves ([README](https://github.com/microsoft/autogen/tree/main/python/packages/autogen-studio)) |
 | Authorization | Role permissions (such as `graph:invoke`, `threads:read`) with reach, or a custom `BaseAuth.authorize` | Not documented |
 | Thread ownership isolation | Built in: with auth on, every storage query is scoped to the caller, so another user's thread answers 404 | Not documented |
-| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/production/security-model#what-10xgraph-does-not-protect)) | See their docs |
+| Security and isolation defaults when served | The server refuses to start if any non-public route lacks a permission guard. With auth on or `MODE=production`, threads are owner-only. In production it refuses wildcard `ORIGINS`, and replaces 5xx error messages with a generic text. `auth: null` still starts an open server ([limits](/docs/serve/security#security-model)) | See their docs |
 | Rate limiting | Memory or Redis sliding-window limits on the API, set in `10xgraph.json` | Not documented |
 | Replay-safe tool calls after a crash | Tool ledger in the checkpointer: a tool that already ran is not executed again on resume. Needs a checkpointer | Not documented. State is saved and loaded with `save_state()` and `load_state()` ([state docs](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/state.html)) |
 | Versioned (compare-and-swap) state writes | Optimistic version check on durable writes in `PgCheckpointer` | Not documented. AutoGen returns state as a serializable dictionary and leaves storage to you ([state docs](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/state.html)) |
@@ -57,7 +59,7 @@ The first rows are where the two differ most. Orchestration basics are at the bo
 ## Why teams choose 10xGraph over AutoGen for production
 
 1. **The server layer is included.** AutoGen's own README points developers to build their own application with authentication and security. 10xGraph generates the endpoints and the auth, ownership and rate-limit settings.
-2. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/concepts/replay-safe-tools).
+2. **Side effects survive crashes.** 10xGraph's tool ledger skips tools that already ran when a run resumes. See [replay-safe tools](/docs/build/replay-safe-tools).
 3. **One state, one history.** Every node reads the same `AgentState`, and the checkpointer stores it per thread.
 4. **Active development.** 10xGraph is at 1.0 and under active development, while AutoGen is in maintenance mode.
 
@@ -122,7 +124,7 @@ graph.add_node("AUTHOR_TOOLS", author_tools)
 # Add the "critic" node and the edges as shown in the handoff guide
 ```
 
-Each handoff is a tool call you can log and cap with `recursion_limit`. See [the handoff how-to](/docs/guides/handoff-between-agents) for the full graph.
+Each handoff is a tool call you can log and cap with `recursion_limit`. See [the handoff how-to](/docs/build/multi-agent) for the full graph.
 
 ## Persistence and resumable threads
 
@@ -133,7 +135,6 @@ import asyncio
 
 from tenxgraph.core.state import Message
 from tenxgraph.storage.checkpointer import PgCheckpointer
-
 
 async def main() -> None:
     checkpointer = PgCheckpointer(
@@ -147,7 +148,6 @@ async def main() -> None:
         {"messages": [Message.text_message("Continue from the last revision.")]},
         config={"thread_id": "session-42"},
     )
-
 
 asyncio.run(main())
 ```
@@ -165,7 +165,7 @@ Endpoints include:
 
 - `POST /v1/graph/invoke`: run the graph and return final messages
 - `POST /v1/graph/stream`: newline-delimited JSON (NDJSON) for streaming
-- `GET /v1/threads/{thread_id}`: fetch persisted state
+- `GET /v1/threads/{thread_id}/state`: fetch persisted state
 
 ## TypeScript client
 
@@ -198,7 +198,7 @@ for await (const chunk of client.stream(
 
 ## Where AutoGen is the better choice
 
-- **Research on multi-agent conversation.** AutoGen's team types, including selector and Magentic-One teams, are built for exploring agent dialogue ([teams docs](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/teams.html)).
+- **Research on multi-agent conversation.** AutoGen's team types, including selector teams, are built for exploring agent dialogue ([teams docs](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/teams.html)).
 - **Existing AutoGen code you do not need to change.** If it works and you do not need new features, staying put costs nothing.
 - **A Microsoft stack.** If you are on .NET or Azure, look at Microsoft Agent Framework, which supports Python and .NET ([repository](https://github.com/microsoft/agent-framework)).
 - **Python 3.10 or 3.11.** 10xGraph requires 3.12 or newer.
@@ -227,7 +227,7 @@ Verified on 2026-10-06.
 <CardGrid>
 
 <LinkCard title="Get started with 10xGraph" href="/docs/get-started" description="Install, build, expose, and connect a typed client." eyebrow="Guide" />
-<LinkCard title="Handoff between agents" href="/docs/guides/handoff-between-agents" description="Explicit, debuggable agent-to-agent control flow." eyebrow="Guide" />
-<LinkCard title="Streaming and async patterns" href="/docs/concepts/streaming" description="How async streams work end-to-end." eyebrow="Concept" />
+<LinkCard title="Handoff between agents" href="/docs/build/multi-agent" description="Explicit, debuggable agent-to-agent control flow." eyebrow="Guide" />
+<LinkCard title="Streaming and async patterns" href="/docs/build/streaming" description="How async streams work end-to-end." eyebrow="Guide" />
 
 </CardGrid>

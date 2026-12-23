@@ -2,8 +2,9 @@
 title: Contributing
 seoTitle: "Contributing to 10xGraph"
 description: How to contribute to 10xGraph and to these docs, including the local setup, the writing conventions, and the checks that must pass before a pull request merges.
-section: Project
-order: 60
+section: "Reference"
+group: "Project"
+order: 930
 label: Contributing
 updated: "2026-10-08"
 ---
@@ -120,7 +121,7 @@ link to it. Do not restate the same parameter table in four places.
   and the error message. Prefer a short complete example over a long partial one.
 - **Every code block should run.** Use real import paths such as
   `from tenxgraph.core.graph import StateGraph`.
-- **Link with absolute docs paths** such as `/docs/concepts`, and only to pages
+- **Link with absolute docs paths** such as `/docs/build`, and only to pages
   that exist.
 - **Moving or renaming a page requires a redirect** in `src/redirects.json`.
 - **Components** such as `Callout` and `Tabs` work only in `.mdx` files. Plain

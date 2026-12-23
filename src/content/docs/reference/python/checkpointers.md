@@ -2,7 +2,7 @@
 title: Checkpointers
 seoTitle: "Checkpointers API reference (Python)"
 description: "Persist graph state, messages and threads with BaseCheckpointer, InMemoryCheckpointer, PgCheckpointer and SqliteCheckpointer, with import paths and extras."
-section: Reference
+section: "Reference"
 group: "Python library"
 order: 210
 label: Checkpointers
@@ -11,7 +11,7 @@ updated: "2026-11-28"
 
 A checkpointer persists graph state, messages and thread metadata between requests, so conversations survive restarts and multi-turn runs stay coherent. 10xGraph ships four: the `BaseCheckpointer` abstract class, plus `InMemoryCheckpointer`, `SqliteCheckpointer` and `PgCheckpointer`. Pass one to `graph.compile(checkpointer=...)`.
 
-For choosing between them, see [Checkpointing and threads](/docs/concepts/checkpointing-and-threads) and [Set up checkpointing](/docs/guides/set-up-checkpointing).
+For choosing between them, see [Checkpointing and threads](/docs/serve/data/checkpointing) and [Set up checkpointing](/docs/serve/data/checkpointing#set-up).
 
 ## Import paths
 
@@ -49,7 +49,7 @@ The methods below are abstract and must be implemented by a subclass:
 | `adelete_message` | `async (config, message_id) -> Any \| None` | Delete a single message. |
 | `aput_thread` | `async (config, thread_info) -> Any \| None` | Store thread metadata. |
 | `aget_thread` | `async (config) -> ThreadInfo \| None` | Get thread metadata. |
-| `alist_threads` | `async (config, search=None, offset=None, limit=None, filters=None) -> list[ThreadInfo]` | List threads. `filters` (column conditions, see [Multi-tenant data](/docs/guides/multi-tenant-data#filters)) is supported by `PgCheckpointer`; `InMemoryCheckpointer` and `SqliteCheckpointer` raise `FilterError` for non-empty filters. |
+| `alist_threads` | `async (config, search=None, offset=None, limit=None, filters=None) -> list[ThreadInfo]` | List threads. `filters` (column conditions, see [Multi-tenant data](/docs/serve/security/tenancy#tenant-data)) is supported by `PgCheckpointer`; `InMemoryCheckpointer` and `SqliteCheckpointer` raise `FilterError` for non-empty filters. |
 | `aclean_thread` | `async (config) -> Any \| None` | Delete a thread and its state and messages. |
 | `aping` | `async () -> None` | Return when the checkpointer's backends are reachable and usable, raise when they are not. Must be read-only (no writes, no table creation) and cheap, because the API server calls it on every readiness probe and at startup. An in-process checkpointer just returns. Abstract in 1.0: a subclass without it raises `TypeError` when created. |
 | `arelease` | `async () -> Any \| None` | Release resources (close pools and connections). |
@@ -71,7 +71,7 @@ checkpointer.get_state(config)
 
 ### Tool results
 
-Each checkpointer keeps a tool execution ledger: the result of every finished tool call, so a replayed or resumed node does not run finished tools again (Postgres `tool_executions`, SQLite `af_tool_executions`, process memory for `InMemoryCheckpointer`). See [Replay-safe tools](/docs/concepts/replay-safe-tools).
+Each checkpointer keeps a tool execution ledger: the result of every finished tool call, so a replayed or resumed node does not run finished tools again (Postgres `tool_executions`, SQLite `af_tool_executions`, process memory for `InMemoryCheckpointer`). See [Replay-safe tools](/docs/build/replay-safe-tools).
 
 | Method | Signature | Description |
 |---|---|---|
@@ -89,7 +89,7 @@ Each checkpointer keeps a tool execution ledger: the result of every finished to
 | `aupdate_message_metadata` | `async (config, message_id, metadata) -> Message \| None` | Merge the keys of `metadata` into a stored message's metadata. A key that already exists is replaced. Returns the updated message, or `None` if the message is not in that thread. |
 | `update_message_metadata` | `(config, message_id, metadata) -> Message \| None` | Sync wrapper. |
 
-It applies the same owner isolation as `aget_message`. `PgCheckpointer`, `SqliteCheckpointer` and `InMemoryCheckpointer` implement it. A custom checkpointer that does not override it raises `NotImplementedError`. The REST route `PUT /v1/threads/{thread_id}/messages/{message_id}` calls it to store feedback, and returns `501` when the checkpointer lacks it. This method needs `10xgraph` 1.0 or later.
+It applies the same owner isolation as `aget_message`. On `PgCheckpointer` it needs `thread_id` and a user in the config, else `ValueError`. `PgCheckpointer`, `SqliteCheckpointer` and `InMemoryCheckpointer` implement it. A custom checkpointer that does not override it raises `NotImplementedError`. The REST route `PUT /v1/threads/{thread_id}/messages/{message_id}` calls it to store feedback, and returns `501` when the checkpointer lacks it. This method needs `10xgraph` 1.0 or later.
 
 ```python
 message = await checkpointer.aupdate_message_metadata(
@@ -214,7 +214,7 @@ The constructor takes the connection arguments below as named parameters; the re
 |---|---|---|---|
 | `postgres_dsn` | `str \| None` | `None` | PostgreSQL DSN. Required unless `pg_pool` is provided. |
 | `pg_pool` | `asyncpg.Pool \| None` | `None` | Pre-created asyncpg connection pool. |
-| `pool_config` | `dict \| None` | `None` | Config passed to `asyncpg.create_pool()` (`min_size`, `max_size`, etc.), merged over the defaults `command_timeout` 60, `timeout` 30 and `reset` skipped (no reset query on release). `{"reset": None}` restores asyncpg's reset. See [Performance tuning](/docs/production/scaling#performance-tuning). |
+| `pool_config` | `dict \| None` | `None` | Config passed to `asyncpg.create_pool()` (`min_size`, `max_size`, etc.), merged over the defaults `command_timeout` 60, `timeout` 30 and `reset` skipped (no reset query on release). `{"reset": None}` restores asyncpg's reset. See [Performance tuning](/docs/serve/platform/performance#performance-tuning). |
 | `redis_url` | `str \| None` | `None` | Redis URL for caching. One of `redis_url`, `redis` or `redis_pool` is required. |
 | `redis` | `Redis \| None` | `None` | Pre-created Redis instance. |
 | `redis_pool` | `ConnectionPool \| None` | `None` | Pre-created Redis connection pool. |
@@ -232,7 +232,7 @@ The constructor takes the connection arguments below as named parameters; the re
 | `record_tool_result` (kwarg) | `bool` | `True` | Record finished tool calls in the `tool_executions` table. `False` records nothing for the graph and wins over `@tool(record_tool_result=False)`. `compile()` logs one INFO line when it is off. |
 | `ddl_lock_timeout` (kwarg) | `float \| None` | `10.0` | Seconds a setup DDL statement waits for a table lock; on timeout setup raises `tenxgraph.storage.columns.SetupLockTimeoutError`. `None` waits forever. Indexes on existing tables are built `CONCURRENTLY`. |
 
-See [Multi-tenant data](/docs/guides/multi-tenant-data) for how the columns, isolation scopes and filters work. `InMemoryCheckpointer` and `SqliteCheckpointer` raise `ValueError` if you pass these three options.
+See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data) for how the columns, isolation scopes and filters work. `InMemoryCheckpointer` and `SqliteCheckpointer` raise `ValueError` if you pass these three options.
 
 ### ID types
 
@@ -248,7 +248,7 @@ The type follows the `BaseIDGenerator` bound in InjectQ when the schema is creat
 
 ### Message ids and `thread_id`
 
-Message ids are unique per thread. The primary key of the messages table is `(thread_id, message_id)`, so two threads can hold the same id. Saving a message again inside one thread still updates it. Because of this, `aget_message` and `adelete_message` need `thread_id` in the config. Without it they raise `ValueError`.
+Message ids are unique per thread. The primary key of the messages table is `(thread_id, message_id)`, so two threads can hold the same id. Saving a message again inside one thread still updates it. Because of this, `PgCheckpointer` `aget_message`, `alist_messages`, `adelete_message` and `aupdate_message_metadata` need both `thread_id` and a user (`user_id` or an identity) in the config. Without either they raise `ValueError`. `enforce_user_isolation=False` does not lift this: it only turns off the owner filter on the query, so any user can read the thread's messages, but the user must still be present.
 
 ### Schema migration
 

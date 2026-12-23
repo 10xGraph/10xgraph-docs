@@ -1,0 +1,5646 @@
+{
+  "generated": "2026-12-23",
+  "counts": {
+    "docs": 281,
+    "build": 4,
+    "blog": 15,
+    "sectionLandings": 19,
+    "redirectsJson": 173,
+    "publicRedirects": 531
+  },
+  "docs": [
+    {
+      "id": "client",
+      "file": "src/content/docs/client/index.md",
+      "url": "/docs/client",
+      "md": "/docs/client.md",
+      "title": "TypeScript client",
+      "section": "TypeScript client",
+      "group": null
+    },
+    {
+      "id": "client/create-client",
+      "file": "src/content/docs/client/create-client.md",
+      "url": "/docs/client/create-client",
+      "md": "/docs/client/create-client.md",
+      "title": "Create and configure the client",
+      "section": "TypeScript client",
+      "group": "Basics"
+    },
+    {
+      "id": "client/error-handling",
+      "file": "src/content/docs/client/error-handling.md",
+      "url": "/docs/client/error-handling",
+      "md": "/docs/client/error-handling.md",
+      "title": "Error handling",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "client/files-and-multimodal",
+      "file": "src/content/docs/client/files-and-multimodal.md",
+      "url": "/docs/client/files-and-multimodal",
+      "md": "/docs/client/files-and-multimodal.md",
+      "title": "Work with files and multimodal messages",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "client/graph-utilities",
+      "file": "src/content/docs/client/graph-utilities.md",
+      "url": "/docs/client/graph-utilities",
+      "md": "/docs/client/graph-utilities.md",
+      "title": "Graph utilities and human-in-the-loop",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "client/invoke-agent",
+      "file": "src/content/docs/client/invoke-agent.md",
+      "url": "/docs/client/invoke-agent",
+      "md": "/docs/client/invoke-agent.md",
+      "title": "Invoke the agent",
+      "section": "TypeScript client",
+      "group": "Basics"
+    },
+    {
+      "id": "client/manage-threads",
+      "file": "src/content/docs/client/manage-threads.md",
+      "url": "/docs/client/manage-threads",
+      "md": "/docs/client/manage-threads.md",
+      "title": "Manage threads",
+      "section": "TypeScript client",
+      "group": "Basics"
+    },
+    {
+      "id": "client/nextjs-and-react",
+      "file": "src/content/docs/client/nextjs-and-react.md",
+      "url": "/docs/client/nextjs-and-react",
+      "md": "/docs/client/nextjs-and-react.md",
+      "title": "Call 10xGraph from Next.js and React",
+      "section": "TypeScript client",
+      "group": "Frameworks"
+    },
+    {
+      "id": "client/realtime-audio",
+      "file": "src/content/docs/client/realtime-audio.md",
+      "url": "/docs/client/realtime-audio",
+      "md": "/docs/client/realtime-audio.md",
+      "title": "Build a realtime audio conversation",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "client/remote-tools",
+      "file": "src/content/docs/client/remote-tools.md",
+      "url": "/docs/client/remote-tools",
+      "md": "/docs/client/remote-tools.md",
+      "title": "Remote tools",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "client/secure-your-frontend",
+      "file": "src/content/docs/client/secure-your-frontend.md",
+      "url": "/docs/client/secure-your-frontend",
+      "md": "/docs/client/secure-your-frontend.md",
+      "title": "Secure your frontend",
+      "section": "TypeScript client",
+      "group": "Basics"
+    },
+    {
+      "id": "client/stream-responses",
+      "file": "src/content/docs/client/stream-responses.md",
+      "url": "/docs/client/stream-responses",
+      "md": "/docs/client/stream-responses.md",
+      "title": "Stream responses",
+      "section": "TypeScript client",
+      "group": "Basics"
+    },
+    {
+      "id": "client/use-memory-api",
+      "file": "src/content/docs/client/use-memory-api.md",
+      "url": "/docs/client/use-memory-api",
+      "md": "/docs/client/use-memory-api.md",
+      "title": "Use the memory API",
+      "section": "TypeScript client",
+      "group": "Features"
+    },
+    {
+      "id": "compare",
+      "file": "src/content/docs/compare/index.md",
+      "url": "/docs/compare",
+      "md": "/docs/compare.md",
+      "title": "10xGraph vs LangGraph, CrewAI, AutoGen: Compared",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "compare/10xgraph-vs-autogen",
+      "file": "src/content/docs/compare/10xgraph-vs-autogen.mdx",
+      "url": "/docs/compare/10xgraph-vs-autogen",
+      "md": "/docs/compare/10xgraph-vs-autogen.md",
+      "title": "10xGraph vs Microsoft AutoGen: Python Compared",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "compare/10xgraph-vs-crewai",
+      "file": "src/content/docs/compare/10xgraph-vs-crewai.mdx",
+      "url": "/docs/compare/10xgraph-vs-crewai",
+      "md": "/docs/compare/10xgraph-vs-crewai.md",
+      "title": "10xGraph vs CrewAI: Graphs vs Role-Based Crews",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "compare/10xgraph-vs-google-adk",
+      "file": "src/content/docs/compare/10xgraph-vs-google-adk.mdx",
+      "url": "/docs/compare/10xgraph-vs-google-adk",
+      "md": "/docs/compare/10xgraph-vs-google-adk.md",
+      "title": "10xGraph vs Google ADK: Open-Source Alternative",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "compare/10xgraph-vs-langgraph",
+      "file": "src/content/docs/compare/10xgraph-vs-langgraph.mdx",
+      "url": "/docs/compare/10xgraph-vs-langgraph",
+      "md": "/docs/compare/10xgraph-vs-langgraph.md",
+      "title": "10xGraph vs LangGraph: Production Python Alternative",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "compare/10xgraph-vs-llamaindex-agents",
+      "file": "src/content/docs/compare/10xgraph-vs-llamaindex-agents.mdx",
+      "url": "/docs/compare/10xgraph-vs-llamaindex-agents",
+      "md": "/docs/compare/10xgraph-vs-llamaindex-agents.md",
+      "title": "10xGraph vs LlamaIndex Agents: Runtime vs RAG",
+      "section": "Compare",
+      "group": null
+    },
+    {
+      "id": "concepts",
+      "file": "src/content/docs/concepts/index.md",
+      "url": "/docs/concepts",
+      "md": "/docs/concepts.md",
+      "title": "Concepts",
+      "section": "Concepts",
+      "group": null
+    },
+    {
+      "id": "concepts/agents-and-tools",
+      "file": "src/content/docs/concepts/agents-and-tools.md",
+      "url": "/docs/concepts/agents-and-tools",
+      "md": "/docs/concepts/agents-and-tools.md",
+      "title": "Agents and Tools",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/cache-store",
+      "file": "src/content/docs/concepts/cache-store.md",
+      "url": "/docs/concepts/cache-store",
+      "md": "/docs/concepts/cache-store.md",
+      "title": "Cache store",
+      "section": "Data and state",
+      "group": "Shared server state"
+    },
+    {
+      "id": "concepts/callbacks-and-command",
+      "file": "src/content/docs/concepts/callbacks-and-command.md",
+      "url": "/docs/concepts/callbacks-and-command",
+      "md": "/docs/concepts/callbacks-and-command.md",
+      "title": "Routing, Command and callbacks",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/checkpointing-and-threads",
+      "file": "src/content/docs/concepts/checkpointing-and-threads.md",
+      "url": "/docs/concepts/checkpointing-and-threads",
+      "md": "/docs/concepts/checkpointing-and-threads.md",
+      "title": "Checkpointing and Threads",
+      "section": "Data and state",
+      "group": "Threads and state"
+    },
+    {
+      "id": "concepts/choosing-a-building-block",
+      "file": "src/content/docs/concepts/choosing-a-building-block.md",
+      "url": "/docs/concepts/choosing-a-building-block",
+      "md": "/docs/concepts/choosing-a-building-block.md",
+      "title": "Choosing a building block",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/context-management",
+      "file": "src/content/docs/concepts/context-management.md",
+      "url": "/docs/concepts/context-management",
+      "md": "/docs/concepts/context-management.md",
+      "title": "Context management",
+      "section": "Concepts",
+      "group": "Reliability"
+    },
+    {
+      "id": "concepts/dependency-injection",
+      "file": "src/content/docs/concepts/dependency-injection.md",
+      "url": "/docs/concepts/dependency-injection",
+      "md": "/docs/concepts/dependency-injection.md",
+      "title": "Dependency Injection",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/errors-and-limits",
+      "file": "src/content/docs/concepts/errors-and-limits.md",
+      "url": "/docs/concepts/errors-and-limits",
+      "md": "/docs/concepts/errors-and-limits.md",
+      "title": "Errors and limits",
+      "section": "Concepts",
+      "group": "Reliability"
+    },
+    {
+      "id": "concepts/events-and-observability",
+      "file": "src/content/docs/concepts/events-and-observability.md",
+      "url": "/docs/concepts/events-and-observability",
+      "md": "/docs/concepts/events-and-observability.md",
+      "title": "Events and observability",
+      "section": "Observability",
+      "group": null
+    },
+    {
+      "id": "concepts/extensibility",
+      "file": "src/content/docs/concepts/extensibility.md",
+      "url": "/docs/concepts/extensibility",
+      "md": "/docs/concepts/extensibility.md",
+      "title": "Extension points",
+      "section": "Concepts",
+      "group": "Tools, media and extension"
+    },
+    {
+      "id": "concepts/interrupts",
+      "file": "src/content/docs/concepts/interrupts.md",
+      "url": "/docs/concepts/interrupts",
+      "md": "/docs/concepts/interrupts.md",
+      "title": "Interrupts: human-in-the-loop",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/media-and-files",
+      "file": "src/content/docs/concepts/media-and-files.md",
+      "url": "/docs/concepts/media-and-files",
+      "md": "/docs/concepts/media-and-files.md",
+      "title": "Media and Files",
+      "section": "Concepts",
+      "group": "Tools, media and extension"
+    },
+    {
+      "id": "concepts/memory",
+      "file": "src/content/docs/concepts/memory.mdx",
+      "url": "/docs/concepts/memory",
+      "md": "/docs/concepts/memory.md",
+      "title": "Hot and cold state: how PgCheckpointer stores threads",
+      "section": "Data and state",
+      "group": "Threads and state"
+    },
+    {
+      "id": "concepts/memory-and-store",
+      "file": "src/content/docs/concepts/memory-and-store.md",
+      "url": "/docs/concepts/memory-and-store",
+      "md": "/docs/concepts/memory-and-store.md",
+      "title": "Long-term Memory",
+      "section": "Data and state",
+      "group": "Long-term memory"
+    },
+    {
+      "id": "concepts/remote-tools",
+      "file": "src/content/docs/concepts/remote-tools.md",
+      "url": "/docs/concepts/remote-tools",
+      "md": "/docs/concepts/remote-tools.md",
+      "title": "Remote Tools",
+      "section": "Concepts",
+      "group": "Tools, media and extension"
+    },
+    {
+      "id": "concepts/replay-safe-tools",
+      "file": "src/content/docs/concepts/replay-safe-tools.md",
+      "url": "/docs/concepts/replay-safe-tools",
+      "md": "/docs/concepts/replay-safe-tools.md",
+      "title": "Replay-safe tools",
+      "section": "Concepts",
+      "group": "Reliability"
+    },
+    {
+      "id": "concepts/security-and-validators",
+      "file": "src/content/docs/concepts/security-and-validators.md",
+      "url": "/docs/concepts/security-and-validators",
+      "md": "/docs/concepts/security-and-validators.md",
+      "title": "Security and Validators",
+      "section": "Security and access",
+      "group": "Protect the server"
+    },
+    {
+      "id": "concepts/serving-agents",
+      "file": "src/content/docs/concepts/serving-agents.md",
+      "url": "/docs/concepts/serving-agents",
+      "md": "/docs/concepts/serving-agents.md",
+      "title": "Serving Agents",
+      "section": "API server",
+      "group": null
+    },
+    {
+      "id": "concepts/state-and-messages",
+      "file": "src/content/docs/concepts/state-and-messages.md",
+      "url": "/docs/concepts/state-and-messages",
+      "md": "/docs/concepts/state-and-messages.md",
+      "title": "State and Messages",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/state-graph",
+      "file": "src/content/docs/concepts/state-graph.mdx",
+      "url": "/docs/concepts/state-graph",
+      "md": "/docs/concepts/state-graph.md",
+      "title": "StateGraph",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/streaming",
+      "file": "src/content/docs/concepts/streaming.md",
+      "url": "/docs/concepts/streaming",
+      "md": "/docs/concepts/streaming.md",
+      "title": "Streaming",
+      "section": "Concepts",
+      "group": "Foundations"
+    },
+    {
+      "id": "concepts/tenancy-and-access",
+      "file": "src/content/docs/concepts/tenancy-and-access.md",
+      "url": "/docs/concepts/tenancy-and-access",
+      "md": "/docs/concepts/tenancy-and-access.md",
+      "title": "Tenancy and access",
+      "section": "Security and access",
+      "group": "Identity and roles"
+    },
+    {
+      "id": "data",
+      "file": "src/content/docs/data/index.md",
+      "url": "/docs/data",
+      "md": "/docs/data.md",
+      "title": "Data and state",
+      "section": "Data and state",
+      "group": null
+    },
+    {
+      "id": "deploy",
+      "file": "src/content/docs/deploy/index.md",
+      "url": "/docs/deploy",
+      "md": "/docs/deploy.md",
+      "title": "Deploy",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "examples",
+      "file": "src/content/docs/examples/index.mdx",
+      "url": "/docs/examples",
+      "md": "/docs/examples.md",
+      "title": "10xGraph examples",
+      "section": "Examples",
+      "group": null
+    },
+    {
+      "id": "examples/callbacks",
+      "file": "src/content/docs/examples/callbacks.mdx",
+      "url": "/docs/examples/callbacks",
+      "md": "/docs/examples/callbacks.md",
+      "title": "Callbacks, Validators and Lifecycle Hooks in 10xGraph",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/coding-agent",
+      "file": "src/content/docs/examples/coding-agent.md",
+      "url": "/docs/examples/coding-agent",
+      "md": "/docs/examples/coding-agent.md",
+      "title": "Build a Coding AI Agent in Python",
+      "section": "Examples",
+      "group": "Use cases"
+    },
+    {
+      "id": "examples/context-management",
+      "file": "src/content/docs/examples/context-management.mdx",
+      "url": "/docs/examples/context-management",
+      "md": "/docs/examples/context-management.md",
+      "title": "Context Window Management for Python AI Agents - Trim and Summarize with 10xGraph",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/copilotkit-agui",
+      "file": "src/content/docs/examples/copilotkit-agui.mdx",
+      "url": "/docs/examples/copilotkit-agui",
+      "md": "/docs/examples/copilotkit-agui.md",
+      "title": "CopilotKit Frontend for a 10xGraph Agent over AG-UI",
+      "section": "Examples",
+      "group": "Apps"
+    },
+    {
+      "id": "examples/customer-support",
+      "file": "src/content/docs/examples/customer-support.mdx",
+      "url": "/docs/examples/customer-support",
+      "md": "/docs/examples/customer-support.md",
+      "title": "Customer Support Swarm with Human Approval and Memory in 10xGraph",
+      "section": "Examples",
+      "group": "Use cases"
+    },
+    {
+      "id": "examples/data-extraction-agent",
+      "file": "src/content/docs/examples/data-extraction-agent.md",
+      "url": "/docs/examples/data-extraction-agent",
+      "md": "/docs/examples/data-extraction-agent.md",
+      "title": "Build a Data Extraction AI Agent in Python",
+      "section": "Examples",
+      "group": "Use cases"
+    },
+    {
+      "id": "examples/dependency-injection",
+      "file": "src/content/docs/examples/dependency-injection.mdx",
+      "url": "/docs/examples/dependency-injection",
+      "md": "/docs/examples/dependency-injection.md",
+      "title": "Dependency Injection in 10xGraph Agents with InjectQ",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "examples/evaluation",
+      "file": "src/content/docs/examples/evaluation.mdx",
+      "url": "/docs/examples/evaluation",
+      "md": "/docs/examples/evaluation.md",
+      "title": "Evaluate a 10xGraph Agent with Trajectory and LLM Judge Criteria",
+      "section": "Examples",
+      "group": "Multimodal and quality"
+    },
+    {
+      "id": "examples/graceful-shutdown",
+      "file": "src/content/docs/examples/graceful-shutdown.mdx",
+      "url": "/docs/examples/graceful-shutdown",
+      "md": "/docs/examples/graceful-shutdown.md",
+      "title": "Graceful Shutdown for a Python AI Agent Service with 10xGraph",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/graph-basics",
+      "file": "src/content/docs/examples/graph-basics.mdx",
+      "url": "/docs/examples/graph-basics",
+      "md": "/docs/examples/graph-basics.md",
+      "title": "10xGraph StateGraph Basics - Custom State, Routing and Command",
+      "section": "Examples",
+      "group": "Getting started"
+    },
+    {
+      "id": "examples/human-approval-over-api",
+      "file": "src/content/docs/examples/human-approval-over-api.md",
+      "url": "/docs/examples/human-approval-over-api",
+      "md": "/docs/examples/human-approval-over-api.md",
+      "title": "Human approval over the API",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/human-in-the-loop",
+      "file": "src/content/docs/examples/human-in-the-loop.mdx",
+      "url": "/docs/examples/human-in-the-loop",
+      "md": "/docs/examples/human-in-the-loop.md",
+      "title": "Human-in-the-Loop Approval with interrupt() in a Python AI Agent (10xGraph)",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/long-term-memory",
+      "file": "src/content/docs/examples/long-term-memory.mdx",
+      "url": "/docs/examples/long-term-memory",
+      "md": "/docs/examples/long-term-memory.md",
+      "title": "Long-Term Agent Memory with Postgres and Qdrant in 10xGraph",
+      "section": "Examples",
+      "group": "Memory and patterns"
+    },
+    {
+      "id": "examples/mcp",
+      "file": "src/content/docs/examples/mcp.mdx",
+      "url": "/docs/examples/mcp",
+      "md": "/docs/examples/mcp.md",
+      "title": "MCP Tools in a Python AI Agent with 10xGraph",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "examples/mcp-github",
+      "file": "src/content/docs/examples/mcp-github.mdx",
+      "url": "/docs/examples/mcp-github",
+      "md": "/docs/examples/mcp-github.md",
+      "title": "GitHub MCP Server with a 10xGraph Agent",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "examples/mcp-xquik",
+      "file": "src/content/docs/examples/mcp-xquik.mdx",
+      "url": "/docs/examples/mcp-xquik",
+      "md": "/docs/examples/mcp-xquik.md",
+      "title": "Xquik MCP Server with a 10xGraph Agent",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "examples/multi-agent",
+      "file": "src/content/docs/examples/multi-agent.mdx",
+      "url": "/docs/examples/multi-agent",
+      "md": "/docs/examples/multi-agent.md",
+      "title": "Multi-Agent Patterns in Python with 10xGraph",
+      "section": "Examples",
+      "group": "Memory and patterns"
+    },
+    {
+      "id": "examples/multi-user-isolation",
+      "file": "src/content/docs/examples/multi-user-isolation.md",
+      "url": "/docs/examples/multi-user-isolation",
+      "md": "/docs/examples/multi-user-isolation.md",
+      "title": "Two users, one server, no shared threads",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/multimodal",
+      "file": "src/content/docs/examples/multimodal.mdx",
+      "url": "/docs/examples/multimodal",
+      "md": "/docs/examples/multimodal.md",
+      "title": "Multimodal Agents in 10xGraph - Image, Document, Audio and Video Input",
+      "section": "Examples",
+      "group": "Multimodal and quality"
+    },
+    {
+      "id": "examples/observability",
+      "file": "src/content/docs/examples/observability.mdx",
+      "url": "/docs/examples/observability",
+      "md": "/docs/examples/observability.md",
+      "title": "Observability and Event Publishers for 10xGraph Agents",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/payment-tool-replay-safe",
+      "file": "src/content/docs/examples/payment-tool-replay-safe.md",
+      "url": "/docs/examples/payment-tool-replay-safe",
+      "md": "/docs/examples/payment-tool-replay-safe.md",
+      "title": "A payment tool that cannot charge twice",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/persistence",
+      "file": "src/content/docs/examples/persistence.mdx",
+      "url": "/docs/examples/persistence",
+      "md": "/docs/examples/persistence.md",
+      "title": "Persist Agent Conversations with SQLite, PostgreSQL and Redis Checkpointers in 10xGraph",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/providers",
+      "file": "src/content/docs/examples/providers.mdx",
+      "url": "/docs/examples/providers",
+      "md": "/docs/examples/providers.md",
+      "title": "LLM Providers in 10xGraph - OpenAI, Gemini, Claude, DeepSeek, Ollama",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "examples/quickstart",
+      "file": "src/content/docs/examples/quickstart.mdx",
+      "url": "/docs/examples/quickstart",
+      "md": "/docs/examples/quickstart.md",
+      "title": "10xGraph Quickstart - Your First Python AI Agent with Tools",
+      "section": "Examples",
+      "group": "Getting started"
+    },
+    {
+      "id": "examples/rag",
+      "file": "src/content/docs/examples/rag.mdx",
+      "url": "/docs/examples/rag",
+      "md": "/docs/examples/rag.md",
+      "title": "RAG Agent with Qdrant and Reranking in 10xGraph (Python)",
+      "section": "Examples",
+      "group": "Memory and patterns"
+    },
+    {
+      "id": "examples/rag-assistant",
+      "file": "src/content/docs/examples/rag-assistant.mdx",
+      "url": "/docs/examples/rag-assistant",
+      "md": "/docs/examples/rag-assistant.md",
+      "title": "Docs Assistant with RAG, Qdrant and a React Chat UI (10xGraph)",
+      "section": "Examples",
+      "group": "Apps"
+    },
+    {
+      "id": "examples/realtime-audio",
+      "file": "src/content/docs/examples/realtime-audio.mdx",
+      "url": "/docs/examples/realtime-audio",
+      "md": "/docs/examples/realtime-audio.md",
+      "title": "Realtime Voice Agent with Gemini Live in 10xGraph (Python)",
+      "section": "Examples",
+      "group": "Multimodal and quality"
+    },
+    {
+      "id": "examples/research-assistant",
+      "file": "src/content/docs/examples/research-assistant.mdx",
+      "url": "/docs/examples/research-assistant",
+      "md": "/docs/examples/research-assistant.md",
+      "title": "Research Assistant with Plan-Act-Reflect and a Structured Report in 10xGraph",
+      "section": "Examples",
+      "group": "Use cases"
+    },
+    {
+      "id": "examples/resilience",
+      "file": "src/content/docs/examples/resilience.mdx",
+      "url": "/docs/examples/resilience",
+      "md": "/docs/examples/resilience.md",
+      "title": "Retries, Fallback Models and Circuit Breaker for a Python AI Agent in 10xGraph",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/safe-file-and-web-tools",
+      "file": "src/content/docs/examples/safe-file-and-web-tools.md",
+      "url": "/docs/examples/safe-file-and-web-tools",
+      "md": "/docs/examples/safe-file-and-web-tools.md",
+      "title": "File and web tools that stay in bounds",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/security-regression-evals",
+      "file": "src/content/docs/examples/security-regression-evals.md",
+      "url": "/docs/examples/security-regression-evals",
+      "md": "/docs/examples/security-regression-evals.md",
+      "title": "Security regression tests for an agent",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/serve-with-auth",
+      "file": "src/content/docs/examples/serve-with-auth.md",
+      "url": "/docs/examples/serve-with-auth",
+      "md": "/docs/examples/serve-with-auth.md",
+      "title": "Serve an agent with auth, from init to Docker",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/serving",
+      "file": "src/content/docs/examples/serving.mdx",
+      "url": "/docs/examples/serving",
+      "md": "/docs/examples/serving.md",
+      "title": "Serve a 10xGraph Agent as a REST and SSE API",
+      "section": "Examples",
+      "group": "Production"
+    },
+    {
+      "id": "examples/skills",
+      "file": "src/content/docs/examples/skills.mdx",
+      "url": "/docs/examples/skills",
+      "md": "/docs/examples/skills.md",
+      "title": "Agent Skills in 10xGraph - On-Demand and Per-Tenant Session Mode",
+      "section": "Examples",
+      "group": "Memory and patterns"
+    },
+    {
+      "id": "examples/streaming",
+      "file": "src/content/docs/examples/streaming.mdx",
+      "url": "/docs/examples/streaming",
+      "md": "/docs/examples/streaming.md",
+      "title": "Streaming a 10xGraph Python AI Agent with astream and StreamEmitter",
+      "section": "Examples",
+      "group": "Getting started"
+    },
+    {
+      "id": "examples/structured-output",
+      "file": "src/content/docs/examples/structured-output.mdx",
+      "url": "/docs/examples/structured-output",
+      "md": "/docs/examples/structured-output.md",
+      "title": "Structured Output with Pydantic in 10xGraph Agents",
+      "section": "Examples",
+      "group": "Memory and patterns"
+    },
+    {
+      "id": "examples/testing",
+      "file": "src/content/docs/examples/testing.mdx",
+      "url": "/docs/examples/testing",
+      "md": "/docs/examples/testing.md",
+      "title": "Test 10xGraph Agents Without an LLM Using pytest",
+      "section": "Examples",
+      "group": "Multimodal and quality"
+    },
+    {
+      "id": "examples/tools",
+      "file": "src/content/docs/examples/tools.mdx",
+      "url": "/docs/examples/tools",
+      "md": "/docs/examples/tools.md",
+      "title": "Tools in 10xGraph - @tool Decorator, Injected Params, ToolResult and Remote Tools",
+      "section": "Examples",
+      "group": "Tools and integrations"
+    },
+    {
+      "id": "get-started",
+      "file": "src/content/docs/get-started/index.md",
+      "url": "/docs/get-started",
+      "md": "/docs/get-started.md",
+      "title": "Get Started",
+      "section": "Get started",
+      "group": null
+    },
+    {
+      "id": "get-started/coming-from-agentflow",
+      "file": "src/content/docs/get-started/coming-from-agentflow.md",
+      "url": "/docs/get-started/coming-from-agentflow",
+      "md": "/docs/get-started/coming-from-agentflow.md",
+      "title": "Coming from agentflow",
+      "section": "Get started",
+      "group": "Next steps"
+    },
+    {
+      "id": "get-started/first-agent",
+      "file": "src/content/docs/get-started/first-agent.mdx",
+      "url": "/docs/get-started/first-agent",
+      "md": "/docs/get-started/first-agent.md",
+      "title": "Quickstart",
+      "section": "Get started",
+      "group": null
+    },
+    {
+      "id": "get-started/installation",
+      "file": "src/content/docs/get-started/installation.md",
+      "url": "/docs/get-started/installation",
+      "md": "/docs/get-started/installation.md",
+      "title": "Installation",
+      "section": "Get started",
+      "group": null
+    },
+    {
+      "id": "get-started/project-structure",
+      "file": "src/content/docs/get-started/project-structure.mdx",
+      "url": "/docs/get-started/project-structure",
+      "md": "/docs/get-started/project-structure.md",
+      "title": "Project structure",
+      "section": "Get started",
+      "group": "Next steps"
+    },
+    {
+      "id": "get-started/tutorial/build-a-graph",
+      "file": "src/content/docs/get-started/tutorial/build-a-graph.md",
+      "url": "/docs/get-started/tutorial/build-a-graph",
+      "md": "/docs/get-started/tutorial/build-a-graph.md",
+      "title": "Build a graph by hand",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/call-from-your-app",
+      "file": "src/content/docs/get-started/tutorial/call-from-your-app.md",
+      "url": "/docs/get-started/tutorial/call-from-your-app",
+      "md": "/docs/get-started/tutorial/call-from-your-app.md",
+      "title": "Call from your app",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/mental-model",
+      "file": "src/content/docs/get-started/tutorial/mental-model.md",
+      "url": "/docs/get-started/tutorial/mental-model",
+      "md": "/docs/get-started/tutorial/mental-model.md",
+      "title": "Mental Model",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/serve-and-inspect",
+      "file": "src/content/docs/get-started/tutorial/serve-and-inspect.md",
+      "url": "/docs/get-started/tutorial/serve-and-inspect",
+      "md": "/docs/get-started/tutorial/serve-and-inspect.md",
+      "title": "Serve and inspect",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/stream-and-approve",
+      "file": "src/content/docs/get-started/tutorial/stream-and-approve.md",
+      "url": "/docs/get-started/tutorial/stream-and-approve",
+      "md": "/docs/get-started/tutorial/stream-and-approve.md",
+      "title": "Stream and approve",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/test-and-evaluate",
+      "file": "src/content/docs/get-started/tutorial/test-and-evaluate.md",
+      "url": "/docs/get-started/tutorial/test-and-evaluate",
+      "md": "/docs/get-started/tutorial/test-and-evaluate.md",
+      "title": "Test and evaluate",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/tutorial/threads-and-memory",
+      "file": "src/content/docs/get-started/tutorial/threads-and-memory.md",
+      "url": "/docs/get-started/tutorial/threads-and-memory",
+      "md": "/docs/get-started/tutorial/threads-and-memory.md",
+      "title": "Add Memory with Threads",
+      "section": "Get started",
+      "group": "Tutorial"
+    },
+    {
+      "id": "get-started/why-10xgraph",
+      "file": "src/content/docs/get-started/why-10xgraph.mdx",
+      "url": "/docs/get-started/why-10xgraph",
+      "md": "/docs/get-started/why-10xgraph.md",
+      "title": "Why 10xGraph: you write the AI logic, it runs the infrastructure",
+      "section": "Get started",
+      "group": null
+    },
+    {
+      "id": "glossary",
+      "file": "src/content/docs/glossary/index.md",
+      "url": "/docs/glossary",
+      "md": "/docs/glossary.md",
+      "title": "AI Agent Glossary",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-a-react-agent",
+      "file": "src/content/docs/glossary/what-is-a-react-agent.mdx",
+      "url": "/docs/glossary/what-is-a-react-agent",
+      "md": "/docs/glossary/what-is-a-react-agent.md",
+      "title": "What Is a ReAct Agent? Python Guide with Code Examples",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-a-state-graph",
+      "file": "src/content/docs/glossary/what-is-a-state-graph.mdx",
+      "url": "/docs/glossary/what-is-a-state-graph",
+      "md": "/docs/glossary/what-is-a-state-graph.md",
+      "title": "What Is a State Graph? AI Agent Architecture Guide",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-agent-memory",
+      "file": "src/content/docs/glossary/what-is-agent-memory.mdx",
+      "url": "/docs/glossary/what-is-agent-memory",
+      "md": "/docs/glossary/what-is-agent-memory.md",
+      "title": "What Is Agent Memory? Types and Python Implementation",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-agent-streaming",
+      "file": "src/content/docs/glossary/what-is-agent-streaming.mdx",
+      "url": "/docs/glossary/what-is-agent-streaming",
+      "md": "/docs/glossary/what-is-agent-streaming.md",
+      "title": "What Is AI Agent Streaming? HTTP Streaming Guide for Python",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-an-ai-agent",
+      "file": "src/content/docs/glossary/what-is-an-ai-agent.mdx",
+      "url": "/docs/glossary/what-is-an-ai-agent",
+      "md": "/docs/glossary/what-is-an-ai-agent.md",
+      "title": "What Is an AI Agent? Definition and Python Guide (2026)",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-an-audit-log",
+      "file": "src/content/docs/glossary/what-is-an-audit-log.mdx",
+      "url": "/docs/glossary/what-is-an-audit-log",
+      "md": "/docs/glossary/what-is-an-audit-log.md",
+      "title": "What Is an Audit Log?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-an-idempotent-tool-call",
+      "file": "src/content/docs/glossary/what-is-an-idempotent-tool-call.mdx",
+      "url": "/docs/glossary/what-is-an-idempotent-tool-call",
+      "md": "/docs/glossary/what-is-an-idempotent-tool-call.md",
+      "title": "What Is an Idempotent Tool Call?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-durable-execution",
+      "file": "src/content/docs/glossary/what-is-durable-execution.mdx",
+      "url": "/docs/glossary/what-is-durable-execution",
+      "md": "/docs/glossary/what-is-durable-execution.md",
+      "title": "What Is Durable Execution for AI Agents?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-model-context-protocol",
+      "file": "src/content/docs/glossary/what-is-model-context-protocol.mdx",
+      "url": "/docs/glossary/what-is-model-context-protocol",
+      "md": "/docs/glossary/what-is-model-context-protocol.md",
+      "title": "What Is the Model Context Protocol (MCP)? Guide for AI Agents",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-multi-agent-orchestration",
+      "file": "src/content/docs/glossary/what-is-multi-agent-orchestration.mdx",
+      "url": "/docs/glossary/what-is-multi-agent-orchestration",
+      "md": "/docs/glossary/what-is-multi-agent-orchestration.md",
+      "title": "What Is Multi-Agent Orchestration? Python Guide",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-multi-tenancy",
+      "file": "src/content/docs/glossary/what-is-multi-tenancy.mdx",
+      "url": "/docs/glossary/what-is-multi-tenancy",
+      "md": "/docs/glossary/what-is-multi-tenancy.md",
+      "title": "What Is Multi-Tenancy?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-prompt-injection",
+      "file": "src/content/docs/glossary/what-is-prompt-injection.mdx",
+      "url": "/docs/glossary/what-is-prompt-injection",
+      "md": "/docs/glossary/what-is-prompt-injection.md",
+      "title": "What Is Prompt Injection?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-retrieval-augmented-generation",
+      "file": "src/content/docs/glossary/what-is-retrieval-augmented-generation.mdx",
+      "url": "/docs/glossary/what-is-retrieval-augmented-generation",
+      "md": "/docs/glossary/what-is-retrieval-augmented-generation.md",
+      "title": "What Is RAG (Retrieval-Augmented Generation)? Python Guide",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "glossary/what-is-thread-isolation",
+      "file": "src/content/docs/glossary/what-is-thread-isolation.mdx",
+      "url": "/docs/glossary/what-is-thread-isolation",
+      "md": "/docs/glossary/what-is-thread-isolation.md",
+      "title": "What Is Thread Isolation?",
+      "section": "Glossary",
+      "group": null
+    },
+    {
+      "id": "guides",
+      "file": "src/content/docs/guides/index.md",
+      "url": "/docs/guides",
+      "md": "/docs/guides.md",
+      "title": "Build agents",
+      "section": "Build agents",
+      "group": null
+    },
+    {
+      "id": "guides/add-human-approval",
+      "file": "src/content/docs/guides/add-human-approval.md",
+      "url": "/docs/guides/add-human-approval",
+      "md": "/docs/guides/add-human-approval.md",
+      "title": "Add human approval with interrupt()",
+      "section": "Build agents",
+      "group": "Control flow"
+    },
+    {
+      "id": "guides/authorization-scopes",
+      "file": "src/content/docs/guides/authorization-scopes.md",
+      "url": "/docs/guides/authorization-scopes",
+      "md": "/docs/guides/authorization-scopes.md",
+      "title": "Authorization scopes",
+      "section": "Security and access",
+      "group": "Identity and roles"
+    },
+    {
+      "id": "guides/build-a-graph",
+      "file": "src/content/docs/guides/build-a-graph.md",
+      "url": "/docs/guides/build-a-graph",
+      "md": "/docs/guides/build-a-graph.md",
+      "title": "Build a graph",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "guides/call-services-as-the-user",
+      "file": "src/content/docs/guides/call-services-as-the-user.md",
+      "url": "/docs/guides/call-services-as-the-user",
+      "md": "/docs/guides/call-services-as-the-user.md",
+      "title": "Calling services as the user",
+      "section": "Security and access",
+      "group": "Identity and roles"
+    },
+    {
+      "id": "guides/configure-agent",
+      "file": "src/content/docs/guides/configure-agent.md",
+      "url": "/docs/guides/configure-agent",
+      "md": "/docs/guides/configure-agent.md",
+      "title": "How to configure Agent",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "guides/configure-id-generator",
+      "file": "src/content/docs/guides/configure-id-generator.md",
+      "url": "/docs/guides/configure-id-generator",
+      "md": "/docs/guides/configure-id-generator.md",
+      "title": "Configure ID generators",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "guides/durability-and-concurrency",
+      "file": "src/content/docs/guides/durability-and-concurrency.md",
+      "url": "/docs/guides/durability-and-concurrency",
+      "md": "/docs/guides/durability-and-concurrency.md",
+      "title": "Durability and concurrency",
+      "section": "Data and state",
+      "group": "Threads and state"
+    },
+    {
+      "id": "guides/emit-tool-progress",
+      "file": "src/content/docs/guides/emit-tool-progress.md",
+      "url": "/docs/guides/emit-tool-progress",
+      "md": "/docs/guides/emit-tool-progress.md",
+      "title": "Emit tool progress updates",
+      "section": "Build agents",
+      "group": "Tools and MCP"
+    },
+    {
+      "id": "guides/graceful-shutdown",
+      "file": "src/content/docs/guides/graceful-shutdown.md",
+      "url": "/docs/guides/graceful-shutdown",
+      "md": "/docs/guides/graceful-shutdown.md",
+      "title": "Graceful shutdown",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "guides/handoff-between-agents",
+      "file": "src/content/docs/guides/handoff-between-agents.md",
+      "url": "/docs/guides/handoff-between-agents",
+      "md": "/docs/guides/handoff-between-agents.md",
+      "title": "Route between agents with handoff",
+      "section": "Build agents",
+      "group": "Control flow"
+    },
+    {
+      "id": "guides/harness-recipes",
+      "file": "src/content/docs/guides/harness-recipes.md",
+      "url": "/docs/guides/harness-recipes",
+      "md": "/docs/guides/harness-recipes.md",
+      "title": "Harness recipes",
+      "section": "Build agents",
+      "group": "Tools and MCP"
+    },
+    {
+      "id": "guides/metrics-prometheus-grafana",
+      "file": "src/content/docs/guides/metrics-prometheus-grafana.md",
+      "url": "/docs/guides/metrics-prometheus-grafana",
+      "md": "/docs/guides/metrics-prometheus-grafana.md",
+      "title": "Metrics with Prometheus and Grafana",
+      "section": "Observability",
+      "group": "Metrics"
+    },
+    {
+      "id": "guides/multi-tenant-data",
+      "file": "src/content/docs/guides/multi-tenant-data.mdx",
+      "url": "/docs/guides/multi-tenant-data",
+      "md": "/docs/guides/multi-tenant-data.md",
+      "title": "Multi-tenant data",
+      "section": "Security and access",
+      "group": "Tenancy"
+    },
+    {
+      "id": "guides/prebuilt-agents",
+      "file": "src/content/docs/guides/prebuilt-agents.md",
+      "url": "/docs/guides/prebuilt-agents",
+      "md": "/docs/guides/prebuilt-agents.md",
+      "title": "Choose and use prebuilt agents",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/prebuilt-tools",
+      "file": "src/content/docs/guides/prebuilt-tools.md",
+      "url": "/docs/guides/prebuilt-tools",
+      "md": "/docs/guides/prebuilt-tools.md",
+      "title": "Use prebuilt tools",
+      "section": "Build agents",
+      "group": "Tools and MCP"
+    },
+    {
+      "id": "guides/prebuilt/memory-tools",
+      "file": "src/content/docs/guides/prebuilt/memory-tools.md",
+      "url": "/docs/guides/prebuilt/memory-tools",
+      "md": "/docs/guides/prebuilt/memory-tools.md",
+      "title": "Memory Tools",
+      "section": "Data and state",
+      "group": "Long-term memory"
+    },
+    {
+      "id": "guides/prebuilt/plan-act-reflect-agent",
+      "file": "src/content/docs/guides/prebuilt/plan-act-reflect-agent.md",
+      "url": "/docs/guides/prebuilt/plan-act-reflect-agent",
+      "md": "/docs/guides/prebuilt/plan-act-reflect-agent.md",
+      "title": "PlanActReflectAgent",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/prebuilt/rag-agent",
+      "file": "src/content/docs/guides/prebuilt/rag-agent.md",
+      "url": "/docs/guides/prebuilt/rag-agent",
+      "md": "/docs/guides/prebuilt/rag-agent.md",
+      "title": "RAGAgent",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/prebuilt/react-agent",
+      "file": "src/content/docs/guides/prebuilt/react-agent.md",
+      "url": "/docs/guides/prebuilt/react-agent",
+      "md": "/docs/guides/prebuilt/react-agent.md",
+      "title": "ReactAgent",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/prebuilt/supervisor-team-agent",
+      "file": "src/content/docs/guides/prebuilt/supervisor-team-agent.md",
+      "url": "/docs/guides/prebuilt/supervisor-team-agent",
+      "md": "/docs/guides/prebuilt/supervisor-team-agent.md",
+      "title": "SupervisorTeamAgent",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/prebuilt/swarm-agent",
+      "file": "src/content/docs/guides/prebuilt/swarm-agent.md",
+      "url": "/docs/guides/prebuilt/swarm-agent",
+      "md": "/docs/guides/prebuilt/swarm-agent.md",
+      "title": "SwarmAgent",
+      "section": "Build agents",
+      "group": "Prebuilt agents"
+    },
+    {
+      "id": "guides/protect-against-prompt-injection",
+      "file": "src/content/docs/guides/protect-against-prompt-injection.md",
+      "url": "/docs/guides/protect-against-prompt-injection",
+      "md": "/docs/guides/protect-against-prompt-injection.md",
+      "title": "Validate input and guard prompts",
+      "section": "Security and access",
+      "group": "Protect the server"
+    },
+    {
+      "id": "guides/run-background-tasks",
+      "file": "src/content/docs/guides/run-background-tasks.md",
+      "url": "/docs/guides/run-background-tasks",
+      "md": "/docs/guides/run-background-tasks.md",
+      "title": "Run work in the background",
+      "section": "Background jobs",
+      "group": null
+    },
+    {
+      "id": "guides/send-media",
+      "file": "src/content/docs/guides/send-media.md",
+      "url": "/docs/guides/send-media",
+      "md": "/docs/guides/send-media.md",
+      "title": "Send media to models",
+      "section": "Build agents",
+      "group": "Streaming, media and realtime"
+    },
+    {
+      "id": "guides/send-traces",
+      "file": "src/content/docs/guides/send-traces.md",
+      "url": "/docs/guides/send-traces",
+      "md": "/docs/guides/send-traces.md",
+      "title": "Send AI traces",
+      "section": "Observability",
+      "group": "Tracing"
+    },
+    {
+      "id": "guides/set-up-checkpointing",
+      "file": "src/content/docs/guides/set-up-checkpointing.md",
+      "url": "/docs/guides/set-up-checkpointing",
+      "md": "/docs/guides/set-up-checkpointing.md",
+      "title": "Set up checkpointing",
+      "section": "Data and state",
+      "group": "Threads and state"
+    },
+    {
+      "id": "guides/stream-graph",
+      "file": "src/content/docs/guides/stream-graph.md",
+      "url": "/docs/guides/stream-graph",
+      "md": "/docs/guides/stream-graph.md",
+      "title": "Stream graph responses",
+      "section": "Build agents",
+      "group": "Streaming, media and realtime"
+    },
+    {
+      "id": "guides/structured-output",
+      "file": "src/content/docs/guides/structured-output.md",
+      "url": "/docs/guides/structured-output",
+      "md": "/docs/guides/structured-output.md",
+      "title": "Structured output",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "guides/use-callbacks",
+      "file": "src/content/docs/guides/use-callbacks.md",
+      "url": "/docs/guides/use-callbacks",
+      "md": "/docs/guides/use-callbacks.md",
+      "title": "Use Callbacks and Hooks",
+      "section": "Build agents",
+      "group": "Control flow"
+    },
+    {
+      "id": "guides/use-context-manager",
+      "file": "src/content/docs/guides/use-context-manager.md",
+      "url": "/docs/guides/use-context-manager",
+      "md": "/docs/guides/use-context-manager.md",
+      "title": "Manage conversation context",
+      "section": "Build agents",
+      "group": "Context and dependencies"
+    },
+    {
+      "id": "guides/use-custom-nodes",
+      "file": "src/content/docs/guides/use-custom-nodes.md",
+      "url": "/docs/guides/use-custom-nodes",
+      "md": "/docs/guides/use-custom-nodes.md",
+      "title": "Write custom nodes",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "guides/use-custom-state",
+      "file": "src/content/docs/guides/use-custom-state.md",
+      "url": "/docs/guides/use-custom-state",
+      "md": "/docs/guides/use-custom-state.md",
+      "title": "Use custom state",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "guides/use-dependency-injection",
+      "file": "src/content/docs/guides/use-dependency-injection.md",
+      "url": "/docs/guides/use-dependency-injection",
+      "md": "/docs/guides/use-dependency-injection.md",
+      "title": "How to use dependency injection",
+      "section": "Build agents",
+      "group": "Context and dependencies"
+    },
+    {
+      "id": "guides/use-mcp",
+      "file": "src/content/docs/guides/use-mcp.md",
+      "url": "/docs/guides/use-mcp",
+      "md": "/docs/guides/use-mcp.md",
+      "title": "Use MCP tools in agents",
+      "section": "Build agents",
+      "group": "Tools and MCP"
+    },
+    {
+      "id": "guides/use-memory-store",
+      "file": "src/content/docs/guides/use-memory-store.md",
+      "url": "/docs/guides/use-memory-store",
+      "md": "/docs/guides/use-memory-store.md",
+      "title": "How to use the memory store",
+      "section": "Data and state",
+      "group": "Long-term memory"
+    },
+    {
+      "id": "guides/use-pgvector-store",
+      "file": "src/content/docs/guides/use-pgvector-store.md",
+      "url": "/docs/guides/use-pgvector-store",
+      "md": "/docs/guides/use-pgvector-store.md",
+      "title": "How to use PgVectorStore",
+      "section": "Data and state",
+      "group": "Long-term memory"
+    },
+    {
+      "id": "guides/use-publishers",
+      "file": "src/content/docs/guides/use-publishers.md",
+      "url": "/docs/guides/use-publishers",
+      "md": "/docs/guides/use-publishers.md",
+      "title": "Emit events from your graph",
+      "section": "Observability",
+      "group": "Events"
+    },
+    {
+      "id": "guides/use-realtime-audio",
+      "file": "src/content/docs/guides/use-realtime-audio.md",
+      "url": "/docs/guides/use-realtime-audio",
+      "md": "/docs/guides/use-realtime-audio.md",
+      "title": "How to build a realtime audio agent",
+      "section": "Build agents",
+      "group": "Streaming, media and realtime"
+    },
+    {
+      "id": "guides/use-skills",
+      "file": "src/content/docs/guides/use-skills.md",
+      "url": "/docs/guides/use-skills",
+      "md": "/docs/guides/use-skills.md",
+      "title": "Give an agent Agent Skills",
+      "section": "Build agents",
+      "group": "Agent Skills"
+    },
+    {
+      "id": "guides/use-tool-decorator",
+      "file": "src/content/docs/guides/use-tool-decorator.md",
+      "url": "/docs/guides/use-tool-decorator",
+      "md": "/docs/guides/use-tool-decorator.md",
+      "title": "How to use the @tool decorator",
+      "section": "Build agents",
+      "group": "Tools and MCP"
+    },
+    {
+      "id": "guides/visualize-a-graph",
+      "file": "src/content/docs/guides/visualize-a-graph.md",
+      "url": "/docs/guides/visualize-a-graph",
+      "md": "/docs/guides/visualize-a-graph.md",
+      "title": "Visualize a graph",
+      "section": "Build agents",
+      "group": "Agents and graphs"
+    },
+    {
+      "id": "index",
+      "file": "src/content/docs/index.mdx",
+      "url": "/docs",
+      "md": "/docs/index.md",
+      "title": "Introduction",
+      "section": "Get started",
+      "group": null
+    },
+    {
+      "id": "integrations",
+      "file": "src/content/docs/integrations/index.md",
+      "url": "/docs/integrations",
+      "md": "/docs/integrations.md",
+      "title": "Integrations",
+      "section": "Integrations",
+      "group": null
+    },
+    {
+      "id": "integrations/anthropic",
+      "file": "src/content/docs/integrations/anthropic.md",
+      "url": "/docs/integrations/anthropic",
+      "md": "/docs/integrations/anthropic.md",
+      "title": "Anthropic",
+      "section": "Integrations",
+      "group": "Models"
+    },
+    {
+      "id": "integrations/coding-assistants",
+      "file": "src/content/docs/integrations/coding-assistants.md",
+      "url": "/docs/integrations/coding-assistants",
+      "md": "/docs/integrations/coding-assistants.md",
+      "title": "Coding assistants",
+      "section": "Integrations",
+      "group": "Coding assistants"
+    },
+    {
+      "id": "integrations/copilotkit",
+      "file": "src/content/docs/integrations/copilotkit.md",
+      "url": "/docs/integrations/copilotkit",
+      "md": "/docs/integrations/copilotkit.md",
+      "title": "Build a chat frontend with CopilotKit and 10xGraph",
+      "section": "Integrations",
+      "group": "Frameworks"
+    },
+    {
+      "id": "integrations/fastapi",
+      "file": "src/content/docs/integrations/fastapi.md",
+      "url": "/docs/integrations/fastapi",
+      "md": "/docs/integrations/fastapi.md",
+      "title": "Embed a graph in FastAPI",
+      "section": "Integrations",
+      "group": "Frameworks"
+    },
+    {
+      "id": "integrations/google",
+      "file": "src/content/docs/integrations/google.md",
+      "url": "/docs/integrations/google",
+      "md": "/docs/integrations/google.md",
+      "title": "Google",
+      "section": "Integrations",
+      "group": "Models"
+    },
+    {
+      "id": "integrations/models",
+      "file": "src/content/docs/integrations/models.md",
+      "url": "/docs/integrations/models",
+      "md": "/docs/integrations/models.md",
+      "title": "Model providers",
+      "section": "Integrations",
+      "group": "Models"
+    },
+    {
+      "id": "integrations/openai",
+      "file": "src/content/docs/integrations/openai.md",
+      "url": "/docs/integrations/openai",
+      "md": "/docs/integrations/openai.md",
+      "title": "OpenAI",
+      "section": "Integrations",
+      "group": "Models"
+    },
+    {
+      "id": "integrations/postgres-and-redis",
+      "file": "src/content/docs/integrations/postgres-and-redis.md",
+      "url": "/docs/integrations/postgres-and-redis",
+      "md": "/docs/integrations/postgres-and-redis.md",
+      "title": "Postgres and Redis checkpointing",
+      "section": "Data and state",
+      "group": "Your databases"
+    },
+    {
+      "id": "jobs",
+      "file": "src/content/docs/jobs/index.md",
+      "url": "/docs/jobs",
+      "md": "/docs/jobs.md",
+      "title": "Background jobs",
+      "section": "Background jobs",
+      "group": null
+    },
+    {
+      "id": "observability",
+      "file": "src/content/docs/observability/index.md",
+      "url": "/docs/observability",
+      "md": "/docs/observability.md",
+      "title": "Observability",
+      "section": "Observability",
+      "group": null
+    },
+    {
+      "id": "production",
+      "file": "src/content/docs/production/index.md",
+      "url": "/docs/production",
+      "md": "/docs/production.md",
+      "title": "Platform overview",
+      "section": "Platform",
+      "group": null
+    },
+    {
+      "id": "production/architecture",
+      "file": "src/content/docs/production/architecture.md",
+      "url": "/docs/production/architecture",
+      "md": "/docs/production/architecture.md",
+      "title": "Architecture",
+      "section": "Platform",
+      "group": null
+    },
+    {
+      "id": "production/control-mapping",
+      "file": "src/content/docs/production/control-mapping.md",
+      "url": "/docs/production/control-mapping",
+      "md": "/docs/production/control-mapping.md",
+      "title": "SOC 2, ISO 27001 and GDPR control mapping",
+      "section": "Platform",
+      "group": null
+    },
+    {
+      "id": "production/scaling",
+      "file": "src/content/docs/production/scaling.md",
+      "url": "/docs/production/scaling",
+      "md": "/docs/production/scaling.md",
+      "title": "Scaling and reliability",
+      "section": "Platform",
+      "group": null
+    },
+    {
+      "id": "production/security-model",
+      "file": "src/content/docs/production/security-model.md",
+      "url": "/docs/production/security-model",
+      "md": "/docs/production/security-model.md",
+      "title": "Security Model",
+      "section": "Security and access",
+      "group": null
+    },
+    {
+      "id": "production/shared-responsibility",
+      "file": "src/content/docs/production/shared-responsibility.md",
+      "url": "/docs/production/shared-responsibility",
+      "md": "/docs/production/shared-responsibility.md",
+      "title": "Shared responsibility",
+      "section": "Security and access",
+      "group": null
+    },
+    {
+      "id": "production/where-the-time-goes",
+      "file": "src/content/docs/production/where-the-time-goes.md",
+      "url": "/docs/production/where-the-time-goes",
+      "md": "/docs/production/where-the-time-goes.md",
+      "title": "Where the time goes",
+      "section": "Platform",
+      "group": null
+    },
+    {
+      "id": "project",
+      "file": "src/content/docs/project/index.md",
+      "url": "/docs/project",
+      "md": "/docs/project.md",
+      "title": "Project and releases",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/contributing",
+      "file": "src/content/docs/project/contributing.md",
+      "url": "/docs/project/contributing",
+      "md": "/docs/project/contributing.md",
+      "title": "Contributing",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/roadmap",
+      "file": "src/content/docs/project/roadmap.md",
+      "url": "/docs/project/roadmap",
+      "md": "/docs/project/roadmap.md",
+      "title": "Roadmap and known gaps",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/security",
+      "file": "src/content/docs/project/security.md",
+      "url": "/docs/project/security",
+      "md": "/docs/project/security.md",
+      "title": "Security policy",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/stability",
+      "file": "src/content/docs/project/stability.md",
+      "url": "/docs/project/stability",
+      "md": "/docs/project/stability.md",
+      "title": "Stability and deprecation policy",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/support",
+      "file": "src/content/docs/project/support.md",
+      "url": "/docs/project/support",
+      "md": "/docs/project/support.md",
+      "title": "Getting help",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/upgrade-to-0.9",
+      "file": "src/content/docs/project/upgrade-to-0.9.md",
+      "url": "/docs/project/upgrade-to-0.9",
+      "md": "/docs/project/upgrade-to-0.9.md",
+      "title": "Upgrade to 0.9",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/upgrade-to-1.0",
+      "file": "src/content/docs/project/upgrade-to-1.0.md",
+      "url": "/docs/project/upgrade-to-1.0",
+      "md": "/docs/project/upgrade-to-1.0.md",
+      "title": "Upgrade from 0.x to 1.0",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "project/upgrade-to-1.1",
+      "file": "src/content/docs/project/upgrade-to-1.1.md",
+      "url": "/docs/project/upgrade-to-1.1",
+      "md": "/docs/project/upgrade-to-1.1.md",
+      "title": "Upgrade from 1.0 to 1.1",
+      "section": "Project",
+      "group": null
+    },
+    {
+      "id": "reference",
+      "file": "src/content/docs/reference/index.md",
+      "url": "/docs/reference",
+      "md": "/docs/reference.md",
+      "title": "API reference",
+      "section": "Reference",
+      "group": null
+    },
+    {
+      "id": "reference/api-cli/auth",
+      "file": "src/content/docs/reference/api-cli/auth.md",
+      "url": "/docs/reference/api-cli/auth",
+      "md": "/docs/reference/api-cli/auth.md",
+      "title": "Authentication",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/api-cli/cache-store",
+      "file": "src/content/docs/reference/api-cli/cache-store.md",
+      "url": "/docs/reference/api-cli/cache-store",
+      "md": "/docs/reference/api-cli/cache-store.md",
+      "title": "BaseCacheStore reference",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/api-cli/commands",
+      "file": "src/content/docs/reference/api-cli/commands.mdx",
+      "url": "/docs/reference/api-cli/commands",
+      "md": "/docs/reference/api-cli/commands.md",
+      "title": "CLI reference",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/api-cli/configuration",
+      "file": "src/content/docs/reference/api-cli/configuration.mdx",
+      "url": "/docs/reference/api-cli/configuration",
+      "md": "/docs/reference/api-cli/configuration.md",
+      "title": "10xgraph.json configuration reference",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/api-cli/environment",
+      "file": "src/content/docs/reference/api-cli/environment.md",
+      "url": "/docs/reference/api-cli/environment",
+      "md": "/docs/reference/api-cli/environment.md",
+      "title": "Environment Variables",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/api-cli/rate-limiting",
+      "file": "src/content/docs/reference/api-cli/rate-limiting.md",
+      "url": "/docs/reference/api-cli/rate-limiting",
+      "md": "/docs/reference/api-cli/rate-limiting.md",
+      "title": "Rate Limiting",
+      "section": "Reference",
+      "group": "CLI and configuration"
+    },
+    {
+      "id": "reference/client/auth",
+      "file": "src/content/docs/reference/client/auth.md",
+      "url": "/docs/reference/client/auth",
+      "md": "/docs/reference/client/auth.md",
+      "title": "Client authentication",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/client",
+      "file": "src/content/docs/reference/client/client.md",
+      "url": "/docs/reference/client/client",
+      "md": "/docs/reference/client/client.md",
+      "title": "TenxGraphClient",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/errors",
+      "file": "src/content/docs/reference/client/errors.md",
+      "url": "/docs/reference/client/errors",
+      "md": "/docs/reference/client/errors.md",
+      "title": "Error handling",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/files",
+      "file": "src/content/docs/reference/client/files.md",
+      "url": "/docs/reference/client/files",
+      "md": "/docs/reference/client/files.md",
+      "title": "Files",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/graph",
+      "file": "src/content/docs/reference/client/graph.md",
+      "url": "/docs/reference/client/graph",
+      "md": "/docs/reference/client/graph.md",
+      "title": "Graph control",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/invoke",
+      "file": "src/content/docs/reference/client/invoke.md",
+      "url": "/docs/reference/client/invoke",
+      "md": "/docs/reference/client/invoke.md",
+      "title": "invoke()",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/memory",
+      "file": "src/content/docs/reference/client/memory.md",
+      "url": "/docs/reference/client/memory",
+      "md": "/docs/reference/client/memory.md",
+      "title": "Memory",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/message",
+      "file": "src/content/docs/reference/client/message.md",
+      "url": "/docs/reference/client/message",
+      "md": "/docs/reference/client/message.md",
+      "title": "Message",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/realtime",
+      "file": "src/content/docs/reference/client/realtime.md",
+      "url": "/docs/reference/client/realtime",
+      "md": "/docs/reference/client/realtime.md",
+      "title": "realtime()",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/stream",
+      "file": "src/content/docs/reference/client/stream.md",
+      "url": "/docs/reference/client/stream",
+      "md": "/docs/reference/client/stream.md",
+      "title": "stream()",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/client/threads",
+      "file": "src/content/docs/reference/client/threads.md",
+      "url": "/docs/reference/client/threads",
+      "md": "/docs/reference/client/threads.md",
+      "title": "Threads",
+      "section": "Reference",
+      "group": "TypeScript client"
+    },
+    {
+      "id": "reference/error-codes",
+      "file": "src/content/docs/reference/error-codes.md",
+      "url": "/docs/reference/error-codes",
+      "md": "/docs/reference/error-codes.md",
+      "title": "Error Codes Reference",
+      "section": "Reference",
+      "group": "Errors"
+    },
+    {
+      "id": "reference/python/adapters",
+      "file": "src/content/docs/reference/python/adapters.md",
+      "url": "/docs/reference/python/adapters",
+      "md": "/docs/reference/python/adapters.md",
+      "title": "Response adapters",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/agent",
+      "file": "src/content/docs/reference/python/agent.md",
+      "url": "/docs/reference/python/agent",
+      "md": "/docs/reference/python/agent.md",
+      "title": "Agent",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/background-tasks",
+      "file": "src/content/docs/reference/python/background-tasks.md",
+      "url": "/docs/reference/python/background-tasks",
+      "md": "/docs/reference/python/background-tasks.md",
+      "title": "Background Task Manager",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/callback-manager",
+      "file": "src/content/docs/reference/python/callback-manager.md",
+      "url": "/docs/reference/python/callback-manager",
+      "md": "/docs/reference/python/callback-manager.md",
+      "title": "Callback Manager",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/checkpointers",
+      "file": "src/content/docs/reference/python/checkpointers.md",
+      "url": "/docs/reference/python/checkpointers",
+      "md": "/docs/reference/python/checkpointers.md",
+      "title": "Checkpointers",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/context-manager",
+      "file": "src/content/docs/reference/python/context-manager.md",
+      "url": "/docs/reference/python/context-manager",
+      "md": "/docs/reference/python/context-manager.md",
+      "title": "Context Manager",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/control-flow",
+      "file": "src/content/docs/reference/python/control-flow.md",
+      "url": "/docs/reference/python/control-flow",
+      "md": "/docs/reference/python/control-flow.md",
+      "title": "Control flow",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/evaluation",
+      "file": "src/content/docs/reference/python/evaluation.md",
+      "url": "/docs/reference/python/evaluation",
+      "md": "/docs/reference/python/evaluation.md",
+      "title": "Evaluation",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/evaluation-criteria",
+      "file": "src/content/docs/reference/python/evaluation-criteria.md",
+      "url": "/docs/reference/python/evaluation-criteria",
+      "md": "/docs/reference/python/evaluation-criteria.md",
+      "title": "Evaluation criteria",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/evaluation-harness",
+      "file": "src/content/docs/reference/python/evaluation-harness.md",
+      "url": "/docs/reference/python/evaluation-harness",
+      "md": "/docs/reference/python/evaluation-harness.md",
+      "title": "Evaluation harness",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/exceptions",
+      "file": "src/content/docs/reference/python/exceptions.md",
+      "url": "/docs/reference/python/exceptions",
+      "md": "/docs/reference/python/exceptions.md",
+      "title": "Exceptions",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/graph",
+      "file": "src/content/docs/reference/python/graph.md",
+      "url": "/docs/reference/python/graph",
+      "md": "/docs/reference/python/graph.md",
+      "title": "Graph",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/id-generator",
+      "file": "src/content/docs/reference/python/id-generator.md",
+      "url": "/docs/reference/python/id-generator",
+      "md": "/docs/reference/python/id-generator.md",
+      "title": "ID Generator",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/lifecycle-callbacks",
+      "file": "src/content/docs/reference/python/lifecycle-callbacks.md",
+      "url": "/docs/reference/python/lifecycle-callbacks",
+      "md": "/docs/reference/python/lifecycle-callbacks.md",
+      "title": "Lifecycle Callbacks",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/llm",
+      "file": "src/content/docs/reference/python/llm.md",
+      "url": "/docs/reference/python/llm",
+      "md": "/docs/reference/python/llm.md",
+      "title": "LLM Utilities",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/media",
+      "file": "src/content/docs/reference/python/media.md",
+      "url": "/docs/reference/python/media",
+      "md": "/docs/reference/python/media.md",
+      "title": "Media",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/memory-stores",
+      "file": "src/content/docs/reference/python/memory-stores.md",
+      "url": "/docs/reference/python/memory-stores",
+      "md": "/docs/reference/python/memory-stores.md",
+      "title": "Memory stores",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/messages",
+      "file": "src/content/docs/reference/python/messages.md",
+      "url": "/docs/reference/python/messages",
+      "md": "/docs/reference/python/messages.md",
+      "title": "Messages",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/prebuilt-agents",
+      "file": "src/content/docs/reference/python/prebuilt-agents.md",
+      "url": "/docs/reference/python/prebuilt-agents",
+      "md": "/docs/reference/python/prebuilt-agents.md",
+      "title": "Prebuilt agents",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/prebuilt-tools",
+      "file": "src/content/docs/reference/python/prebuilt-tools.md",
+      "url": "/docs/reference/python/prebuilt-tools",
+      "md": "/docs/reference/python/prebuilt-tools.md",
+      "title": "Prebuilt tools",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/publishers",
+      "file": "src/content/docs/reference/python/publishers.md",
+      "url": "/docs/reference/python/publishers",
+      "md": "/docs/reference/python/publishers.md",
+      "title": "Publishers",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/realtime",
+      "file": "src/content/docs/reference/python/realtime.md",
+      "url": "/docs/reference/python/realtime",
+      "md": "/docs/reference/python/realtime.md",
+      "title": "Realtime audio",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/runtime-utilities",
+      "file": "src/content/docs/reference/python/runtime-utilities.md",
+      "url": "/docs/reference/python/runtime-utilities",
+      "md": "/docs/reference/python/runtime-utilities.md",
+      "title": "Runtime utilities",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/skills",
+      "file": "src/content/docs/reference/python/skills.md",
+      "url": "/docs/reference/python/skills",
+      "md": "/docs/reference/python/skills.md",
+      "title": "Skills",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/state",
+      "file": "src/content/docs/reference/python/state.md",
+      "url": "/docs/reference/python/state",
+      "md": "/docs/reference/python/state.md",
+      "title": "State",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/stream-emitter",
+      "file": "src/content/docs/reference/python/stream-emitter.md",
+      "url": "/docs/reference/python/stream-emitter",
+      "md": "/docs/reference/python/stream-emitter.md",
+      "title": "StreamEmitter",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/testing",
+      "file": "src/content/docs/reference/python/testing.md",
+      "url": "/docs/reference/python/testing",
+      "md": "/docs/reference/python/testing.md",
+      "title": "Testing",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/python/tools",
+      "file": "src/content/docs/reference/python/tools.md",
+      "url": "/docs/reference/python/tools",
+      "md": "/docs/reference/python/tools.md",
+      "title": "Tools",
+      "section": "Reference",
+      "group": "Python library"
+    },
+    {
+      "id": "reference/rest-api/ag-ui",
+      "file": "src/content/docs/reference/rest-api/ag-ui.md",
+      "url": "/docs/reference/rest-api/ag-ui",
+      "md": "/docs/reference/rest-api/ag-ui.md",
+      "title": "AG-UI endpoint",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/config",
+      "file": "src/content/docs/reference/rest-api/config.md",
+      "url": "/docs/reference/rest-api/config",
+      "md": "/docs/reference/rest-api/config.md",
+      "title": "Configuration endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/conventions",
+      "file": "src/content/docs/reference/rest-api/conventions.md",
+      "url": "/docs/reference/rest-api/conventions",
+      "md": "/docs/reference/rest-api/conventions.md",
+      "title": "Conventions and permissions",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/files",
+      "file": "src/content/docs/reference/rest-api/files.md",
+      "url": "/docs/reference/rest-api/files",
+      "md": "/docs/reference/rest-api/files.md",
+      "title": "File upload endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/graph",
+      "file": "src/content/docs/reference/rest-api/graph.md",
+      "url": "/docs/reference/rest-api/graph",
+      "md": "/docs/reference/rest-api/graph.md",
+      "title": "Graph endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/live",
+      "file": "src/content/docs/reference/rest-api/live.md",
+      "url": "/docs/reference/rest-api/live",
+      "md": "/docs/reference/rest-api/live.md",
+      "title": "Live WebSocket endpoint",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/memory-store",
+      "file": "src/content/docs/reference/rest-api/memory-store.md",
+      "url": "/docs/reference/rest-api/memory-store",
+      "md": "/docs/reference/rest-api/memory-store.md",
+      "title": "Memory store endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/observability",
+      "file": "src/content/docs/reference/rest-api/observability.md",
+      "url": "/docs/reference/rest-api/observability",
+      "md": "/docs/reference/rest-api/observability.md",
+      "title": "Observability endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/ping",
+      "file": "src/content/docs/reference/rest-api/ping.md",
+      "url": "/docs/reference/rest-api/ping",
+      "md": "/docs/reference/rest-api/ping.md",
+      "title": "Health check endpoint",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "reference/rest-api/threads",
+      "file": "src/content/docs/reference/rest-api/threads.md",
+      "url": "/docs/reference/rest-api/threads",
+      "md": "/docs/reference/rest-api/threads.md",
+      "title": "Thread endpoints",
+      "section": "Reference",
+      "group": "REST API"
+    },
+    {
+      "id": "security",
+      "file": "src/content/docs/security/index.md",
+      "url": "/docs/security",
+      "md": "/docs/security.md",
+      "title": "Security and access",
+      "section": "Security and access",
+      "group": null
+    },
+    {
+      "id": "security/use-mutual-tls",
+      "file": "src/content/docs/security/use-mutual-tls.md",
+      "url": "/docs/security/use-mutual-tls",
+      "md": "/docs/security/use-mutual-tls.md",
+      "title": "Use mutual TLS",
+      "section": "Security and access",
+      "group": "Zero trust"
+    },
+    {
+      "id": "security/zero-trust-agents",
+      "file": "src/content/docs/security/zero-trust-agents.md",
+      "url": "/docs/security/zero-trust-agents",
+      "md": "/docs/security/zero-trust-agents.md",
+      "title": "Build zero-trust agents with 10xGraph",
+      "section": "Security and access",
+      "group": "Zero trust"
+    },
+    {
+      "id": "server",
+      "file": "src/content/docs/server/index.md",
+      "url": "/docs/server",
+      "md": "/docs/server.md",
+      "title": "API server overview",
+      "section": "API server",
+      "group": null
+    },
+    {
+      "id": "server/ag-ui",
+      "file": "src/content/docs/server/ag-ui.md",
+      "url": "/docs/server/ag-ui",
+      "md": "/docs/server/ag-ui.md",
+      "title": "Serve your agent over AG-UI",
+      "section": "API server",
+      "group": "Interfaces"
+    },
+    {
+      "id": "server/audit-log",
+      "file": "src/content/docs/server/audit-log.md",
+      "url": "/docs/server/audit-log",
+      "md": "/docs/server/audit-log.md",
+      "title": "Audit log",
+      "section": "Security and access",
+      "group": "Audit"
+    },
+    {
+      "id": "server/auth",
+      "file": "src/content/docs/server/auth.mdx",
+      "url": "/docs/server/auth",
+      "md": "/docs/server/auth.md",
+      "title": "Set up API authentication and authorization",
+      "section": "Security and access",
+      "group": "Identity and roles"
+    },
+    {
+      "id": "server/background-tasks",
+      "file": "src/content/docs/server/background-tasks.md",
+      "url": "/docs/server/background-tasks",
+      "md": "/docs/server/background-tasks.md",
+      "title": "Run background tasks with a worker",
+      "section": "Background jobs",
+      "group": null
+    },
+    {
+      "id": "server/backup-and-restore",
+      "file": "src/content/docs/server/backup-and-restore.md",
+      "url": "/docs/server/backup-and-restore",
+      "md": "/docs/server/backup-and-restore.md",
+      "title": "Backup and restore",
+      "section": "Data and state",
+      "group": "Your databases"
+    },
+    {
+      "id": "server/bring-your-own-backend",
+      "file": "src/content/docs/server/bring-your-own-backend.md",
+      "url": "/docs/server/bring-your-own-backend",
+      "md": "/docs/server/bring-your-own-backend.md",
+      "title": "Bring your own backend",
+      "section": "Data and state",
+      "group": "Your databases"
+    },
+    {
+      "id": "server/cli",
+      "file": "src/content/docs/server/cli.md",
+      "url": "/docs/server/cli",
+      "md": "/docs/server/cli.md",
+      "title": "CLI Overview",
+      "section": "API server",
+      "group": "Basics"
+    },
+    {
+      "id": "server/configure",
+      "file": "src/content/docs/server/configure.md",
+      "url": "/docs/server/configure",
+      "md": "/docs/server/configure.md",
+      "title": "Configure 10xgraph.json",
+      "section": "API server",
+      "group": "Basics"
+    },
+    {
+      "id": "server/cors-and-security-headers",
+      "file": "src/content/docs/server/cors-and-security-headers.md",
+      "url": "/docs/server/cors-and-security-headers",
+      "md": "/docs/server/cors-and-security-headers.md",
+      "title": "CORS and security headers",
+      "section": "Security and access",
+      "group": "Protect the server"
+    },
+    {
+      "id": "server/deploy",
+      "file": "src/content/docs/server/deploy.mdx",
+      "url": "/docs/server/deploy",
+      "md": "/docs/server/deploy.md",
+      "title": "Deploy with Docker and Kubernetes",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "server/files-and-multimodal",
+      "file": "src/content/docs/server/files-and-multimodal.md",
+      "url": "/docs/server/files-and-multimodal",
+      "md": "/docs/server/files-and-multimodal.md",
+      "title": "Handle files and multimodal input",
+      "section": "API server",
+      "group": "Interfaces"
+    },
+    {
+      "id": "server/invoke-and-stream",
+      "file": "src/content/docs/server/invoke-and-stream.md",
+      "url": "/docs/server/invoke-and-stream",
+      "md": "/docs/server/invoke-and-stream.md",
+      "title": "Invoke and stream over REST",
+      "section": "API server",
+      "group": "Interfaces"
+    },
+    {
+      "id": "server/kubernetes",
+      "file": "src/content/docs/server/kubernetes.md",
+      "url": "/docs/server/kubernetes",
+      "md": "/docs/server/kubernetes.md",
+      "title": "Deploy on Kubernetes",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "server/observability",
+      "file": "src/content/docs/server/observability.md",
+      "url": "/docs/server/observability",
+      "md": "/docs/server/observability.md",
+      "title": "Logs and server telemetry",
+      "section": "Observability",
+      "group": "Logs"
+    },
+    {
+      "id": "server/playground",
+      "file": "src/content/docs/server/playground.md",
+      "url": "/docs/server/playground",
+      "md": "/docs/server/playground.md",
+      "title": "Playground",
+      "section": "API server",
+      "group": "Tools"
+    },
+    {
+      "id": "server/production-checklist",
+      "file": "src/content/docs/server/production-checklist.md",
+      "url": "/docs/server/production-checklist",
+      "md": "/docs/server/production-checklist.md",
+      "title": "Production Deployment Checklist",
+      "section": "Deploy",
+      "group": null
+    },
+    {
+      "id": "server/project-setup",
+      "file": "src/content/docs/server/project-setup.md",
+      "url": "/docs/server/project-setup",
+      "md": "/docs/server/project-setup.md",
+      "title": "Initialize a Project",
+      "section": "API server",
+      "group": "Basics"
+    },
+    {
+      "id": "server/rate-limiting",
+      "file": "src/content/docs/server/rate-limiting.md",
+      "url": "/docs/server/rate-limiting",
+      "md": "/docs/server/rate-limiting.md",
+      "title": "Configure Rate Limiting",
+      "section": "Security and access",
+      "group": "Protect the server"
+    },
+    {
+      "id": "server/remote-tools",
+      "file": "src/content/docs/server/remote-tools.md",
+      "url": "/docs/server/remote-tools",
+      "md": "/docs/server/remote-tools.md",
+      "title": "Remote tools",
+      "section": "API server",
+      "group": "Interfaces"
+    },
+    {
+      "id": "server/run-the-server",
+      "file": "src/content/docs/server/run-the-server.md",
+      "url": "/docs/server/run-the-server",
+      "md": "/docs/server/run-the-server.md",
+      "title": "Run the API Server",
+      "section": "API server",
+      "group": "Basics"
+    },
+    {
+      "id": "server/websockets",
+      "file": "src/content/docs/server/websockets.md",
+      "url": "/docs/server/websockets",
+      "md": "/docs/server/websockets.md",
+      "title": "WebSocket streaming and realtime",
+      "section": "API server",
+      "group": "Interfaces"
+    },
+    {
+      "id": "testing",
+      "file": "src/content/docs/testing/index.md",
+      "url": "/docs/testing",
+      "md": "/docs/testing.md",
+      "title": "Testing and evaluation",
+      "section": "Testing and evaluation",
+      "group": null
+    },
+    {
+      "id": "testing/before-production",
+      "file": "src/content/docs/testing/before-production.md",
+      "url": "/docs/testing/before-production",
+      "md": "/docs/testing/before-production.md",
+      "title": "Test before production",
+      "section": "Testing and evaluation",
+      "group": null
+    },
+    {
+      "id": "testing/criteria",
+      "file": "src/content/docs/testing/criteria.md",
+      "url": "/docs/testing/criteria",
+      "md": "/docs/testing/criteria.md",
+      "title": "Evaluation Criteria",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/eval-sets",
+      "file": "src/content/docs/testing/eval-sets.md",
+      "url": "/docs/testing/eval-sets",
+      "md": "/docs/testing/eval-sets.md",
+      "title": "Building Eval Sets",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/evals-in-pytest",
+      "file": "src/content/docs/testing/evals-in-pytest.md",
+      "url": "/docs/testing/evals-in-pytest",
+      "md": "/docs/testing/evals-in-pytest.md",
+      "title": "Running Evaluations in pytest",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/evaluation",
+      "file": "src/content/docs/testing/evaluation.md",
+      "url": "/docs/testing/evaluation",
+      "md": "/docs/testing/evaluation.md",
+      "title": "Evaluation",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/presets",
+      "file": "src/content/docs/testing/presets.md",
+      "url": "/docs/testing/presets",
+      "md": "/docs/testing/presets.md",
+      "title": "Evaluation Presets and Configuration",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/reports",
+      "file": "src/content/docs/testing/reports.md",
+      "url": "/docs/testing/reports",
+      "md": "/docs/testing/reports.md",
+      "title": "Evaluation Reports",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/run-evals",
+      "file": "src/content/docs/testing/run-evals.md",
+      "url": "/docs/testing/run-evals",
+      "md": "/docs/testing/run-evals.md",
+      "title": "Run Evaluations",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "testing/run-tests",
+      "file": "src/content/docs/testing/run-tests.md",
+      "url": "/docs/testing/run-tests",
+      "md": "/docs/testing/run-tests.md",
+      "title": "Run Tests",
+      "section": "Testing and evaluation",
+      "group": "Unit tests"
+    },
+    {
+      "id": "testing/unit-tests",
+      "file": "src/content/docs/testing/unit-tests.md",
+      "url": "/docs/testing/unit-tests",
+      "md": "/docs/testing/unit-tests.md",
+      "title": "Unit Testing",
+      "section": "Testing and evaluation",
+      "group": "Unit tests"
+    },
+    {
+      "id": "testing/user-simulation",
+      "file": "src/content/docs/testing/user-simulation.md",
+      "url": "/docs/testing/user-simulation",
+      "md": "/docs/testing/user-simulation.md",
+      "title": "User Simulation",
+      "section": "Testing and evaluation",
+      "group": "Evaluation"
+    },
+    {
+      "id": "troubleshooting",
+      "file": "src/content/docs/troubleshooting/index.md",
+      "url": "/docs/troubleshooting",
+      "md": "/docs/troubleshooting.md",
+      "title": "Troubleshooting",
+      "section": "Troubleshooting",
+      "group": null
+    },
+    {
+      "id": "troubleshooting/api-server",
+      "file": "src/content/docs/troubleshooting/api-server.md",
+      "url": "/docs/troubleshooting/api-server",
+      "md": "/docs/troubleshooting/api-server.md",
+      "title": "API Server Troubleshooting",
+      "section": "Troubleshooting",
+      "group": null
+    },
+    {
+      "id": "troubleshooting/client",
+      "file": "src/content/docs/troubleshooting/client.md",
+      "url": "/docs/troubleshooting/client",
+      "md": "/docs/troubleshooting/client.md",
+      "title": "Client Troubleshooting",
+      "section": "Troubleshooting",
+      "group": null
+    },
+    {
+      "id": "troubleshooting/installation",
+      "file": "src/content/docs/troubleshooting/installation.md",
+      "url": "/docs/troubleshooting/installation",
+      "md": "/docs/troubleshooting/installation.md",
+      "title": "Installation troubleshooting",
+      "section": "Troubleshooting",
+      "group": null
+    },
+    {
+      "id": "troubleshooting/playground",
+      "file": "src/content/docs/troubleshooting/playground.md",
+      "url": "/docs/troubleshooting/playground",
+      "md": "/docs/troubleshooting/playground.md",
+      "title": "Playground Troubleshooting",
+      "section": "Troubleshooting",
+      "group": null
+    },
+    {
+      "id": "troubleshooting/providers",
+      "file": "src/content/docs/troubleshooting/providers.md",
+      "url": "/docs/troubleshooting/providers",
+      "md": "/docs/troubleshooting/providers.md",
+      "title": "Provider errors",
+      "section": "Troubleshooting",
+      "group": null
+    }
+  ],
+  "build": [
+    {
+      "id": "multi-tenant-support-agent",
+      "file": "src/content/build/multi-tenant-support-agent.mdx",
+      "url": "/build/multi-tenant-support-agent",
+      "md": "/build/multi-tenant-support-agent.md",
+      "title": "Serve a support agent to many customers without leaking data",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "production-react-agent",
+      "file": "src/content/build/production-react-agent.mdx",
+      "url": "/build/production-react-agent",
+      "md": "/build/production-react-agent.md",
+      "title": "Build a production-grade ReAct agent in Python",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "refund-with-human-approval",
+      "file": "src/content/build/refund-with-human-approval.mdx",
+      "url": "/build/refund-with-human-approval",
+      "md": "/build/refund-with-human-approval.md",
+      "title": "Let an agent propose refunds that a human approves",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "ship-to-kubernetes",
+      "file": "src/content/build/ship-to-kubernetes.mdx",
+      "url": "/build/ship-to-kubernetes",
+      "md": "/build/ship-to-kubernetes.md",
+      "title": "Ship an agent to Kubernetes with the files 10xgraph generates",
+      "section": null,
+      "group": null
+    }
+  ],
+  "blog": [
+    {
+      "id": "10xgraph-1-0",
+      "file": "src/content/blog/10xgraph-1-0.mdx",
+      "url": "/blog/10xgraph-1-0",
+      "md": "/blog/10xgraph-1-0.md",
+      "title": "10xGraph 1.0: the backend your AI agent needs before it ships to customers",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "ai-agents-fall-2026-what-changed",
+      "file": "src/content/blog/ai-agents-fall-2026-what-changed.mdx",
+      "url": "/blog/ai-agents-fall-2026-what-changed",
+      "md": "/blog/ai-agents-fall-2026-what-changed.md",
+      "title": "AI agents in fall 2026: what changed, and how to build for it with 10xGraph",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "approval-step-prompt-injection",
+      "file": "src/content/blog/approval-step-prompt-injection.mdx",
+      "url": "/blog/approval-step-prompt-injection",
+      "md": "/blog/approval-step-prompt-injection.md",
+      "title": "A prompt-injected model cannot skip your approval step",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "background-jobs-for-ai-workloads",
+      "file": "src/content/blog/background-jobs-for-ai-workloads.mdx",
+      "url": "/blog/background-jobs-for-ai-workloads",
+      "md": "/blog/background-jobs-for-ai-workloads.md",
+      "title": "Background jobs for AI workloads: when a run should not hold a request open",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "bounded-runs",
+      "file": "src/content/blog/bounded-runs.mdx",
+      "url": "/blog/bounded-runs",
+      "md": "/blog/bounded-runs.md",
+      "title": "Bounded by design: timeouts, tool caps, request limits and one run per thread",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "deterministic-evals-for-ai-agents",
+      "file": "src/content/blog/deterministic-evals-for-ai-agents.mdx",
+      "url": "/blog/deterministic-evals-for-ai-agents",
+      "md": "/blog/deterministic-evals-for-ai-agents.md",
+      "title": "Moving past vibe checks: deterministic agent evals in CI",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "hot-and-cold-agent-memory",
+      "file": "src/content/blog/hot-and-cold-agent-memory.mdx",
+      "url": "/blog/hot-and-cold-agent-memory",
+      "md": "/blog/hot-and-cold-agent-memory.md",
+      "title": "Hot and cold agent memory: why 10xGraph puts Redis in front of Postgres",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "introducing-10xgraph",
+      "file": "src/content/blog/introducing-10xgraph.mdx",
+      "url": "/blog/introducing-10xgraph",
+      "md": "/blog/introducing-10xgraph.md",
+      "title": "Agentflow is now 10xGraph, infrastructure for AI applications",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "safe-logs",
+      "file": "src/content/blog/safe-logs.mdx",
+      "url": "/blog/safe-logs",
+      "md": "/blog/safe-logs.md",
+      "title": "Logs that are safe to ship",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "soc-2-and-iso-27001-for-ai-apps",
+      "file": "src/content/blog/soc-2-and-iso-27001-for-ai-apps.mdx",
+      "url": "/blog/soc-2-and-iso-27001-for-ai-apps",
+      "md": "/blog/soc-2-and-iso-27001-for-ai-apps.md",
+      "title": "SOC 2 and ISO 27001 for AI apps: what an auditor asks and what 10xGraph covers",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "ssrf-safe-tools-and-media",
+      "file": "src/content/blog/ssrf-safe-tools-and-media.mdx",
+      "url": "/blog/ssrf-safe-tools-and-media",
+      "md": "/blog/ssrf-safe-tools-and-media.md",
+      "title": "Agents that fetch URLs: SSRF-safe tools and media by default",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "what-production-ready-means-in-10xgraph",
+      "file": "src/content/blog/what-production-ready-means-in-10xgraph.mdx",
+      "url": "/blog/what-production-ready-means-in-10xgraph",
+      "md": "/blog/what-production-ready-means-in-10xgraph.md",
+      "title": "What production-ready means in 10xGraph, and what you still have to do",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "what-runs-around-your-ai-code",
+      "file": "src/content/blog/what-runs-around-your-ai-code.mdx",
+      "url": "/blog/what-runs-around-your-ai-code",
+      "md": "/blog/what-runs-around-your-ai-code.md",
+      "title": "What runs around your AI code: the infrastructure 10xGraph ships",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "why-a-user-cannot-read-another-users-thread",
+      "file": "src/content/blog/why-a-user-cannot-read-another-users-thread.mdx",
+      "url": "/blog/why-a-user-cannot-read-another-users-thread",
+      "md": "/blog/why-a-user-cannot-read-another-users-thread.md",
+      "title": "How 10xGraph keeps your customers' data apart",
+      "section": null,
+      "group": null
+    },
+    {
+      "id": "your-agent-charged-the-card-twice",
+      "file": "src/content/blog/your-agent-charged-the-card-twice.mdx",
+      "url": "/blog/your-agent-charged-the-card-twice",
+      "md": "/blog/your-agent-charged-the-card-twice.md",
+      "title": "Your agent charged the card twice: making tool calls replay-safe",
+      "section": null,
+      "group": null
+    }
+  ],
+  "sectionLandings": [
+    {
+      "section": "Get started",
+      "url": "/docs/get-started"
+    },
+    {
+      "section": "Platform",
+      "url": "/docs/production"
+    },
+    {
+      "section": "Security and access",
+      "url": "/docs/security"
+    },
+    {
+      "section": "Data and state",
+      "url": "/docs/data"
+    },
+    {
+      "section": "Background jobs",
+      "url": "/docs/jobs"
+    },
+    {
+      "section": "Observability",
+      "url": "/docs/observability"
+    },
+    {
+      "section": "Deploy",
+      "url": "/docs/deploy"
+    },
+    {
+      "section": "Concepts",
+      "url": "/docs/concepts"
+    },
+    {
+      "section": "Build agents",
+      "url": "/docs/guides"
+    },
+    {
+      "section": "API server",
+      "url": "/docs/server"
+    },
+    {
+      "section": "TypeScript client",
+      "url": "/docs/client"
+    },
+    {
+      "section": "Testing and evaluation",
+      "url": "/docs/testing"
+    },
+    {
+      "section": "Integrations",
+      "url": "/docs/integrations"
+    },
+    {
+      "section": "Examples",
+      "url": "/docs/examples"
+    },
+    {
+      "section": "Reference",
+      "url": "/docs/reference"
+    },
+    {
+      "section": "Troubleshooting",
+      "url": "/docs/troubleshooting"
+    },
+    {
+      "section": "Glossary",
+      "url": "/docs/glossary"
+    },
+    {
+      "section": "Compare",
+      "url": "/docs/compare"
+    },
+    {
+      "section": "Project",
+      "url": "/docs/project"
+    }
+  ],
+  "staticPages": [
+    "/",
+    "/build",
+    "/blog",
+    "/blog/archive",
+    "/changelog",
+    "/maintainers",
+    "/search",
+    "/docs/map",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/prompt.md",
+    "/skill.md",
+    "/rss.xml",
+    "/changelog.xml",
+    "/robots.txt",
+    "/.well-known/ai-catalog.json",
+    "/.well-known/ard.json"
+  ],
+  "redirectsJson": {
+    "/docs/get-started/security-in-five-minutes": "/docs/get-started/first-agent#what-the-auth-setting-turned-on",
+    "/docs/beginner": "/docs/get-started/tutorial/mental-model",
+    "/docs/beginner/add-a-tool": "/docs/get-started/tutorial/build-a-graph",
+    "/docs/beginner/add-memory": "/docs/get-started/tutorial/threads-and-memory",
+    "/docs/beginner/call-from-typescript": "/docs/get-started/tutorial/call-from-your-app",
+    "/docs/beginner/mental-model": "/docs/get-started/tutorial/mental-model",
+    "/docs/beginner/run-with-api": "/docs/get-started/tutorial/serve-and-inspect",
+    "/docs/beginner/test-with-playground": "/docs/get-started/tutorial/serve-and-inspect",
+    "/docs/beginner/your-first-agent": "/docs/get-started/tutorial/build-a-graph",
+    "/docs/compare/agentflow-vs-autogen": "/docs/compare/10xgraph-vs-autogen",
+    "/docs/compare/agentflow-vs-crewai": "/docs/compare/10xgraph-vs-crewai",
+    "/docs/compare/agentflow-vs-google-adk": "/docs/compare/10xgraph-vs-google-adk",
+    "/docs/compare/agentflow-vs-langgraph": "/docs/compare/10xgraph-vs-langgraph",
+    "/docs/compare/agentflow-vs-llamaindex-agents": "/docs/compare/10xgraph-vs-llamaindex-agents",
+    "/docs/concepts/architecture": "/docs/production/architecture",
+    "/docs/concepts/background-jobs": "/docs/jobs",
+    "/docs/concepts/connecting-clients": "/docs/client",
+    "/docs/concepts/context-id-background": "/docs/concepts/context-management",
+    "/docs/concepts/prebuilt-agents-and-tools": "/docs/concepts/choosing-a-building-block",
+    "/docs/concepts/production-runtime": "/docs/concepts/serving-agents",
+    "/docs/how-to": "/docs/guides",
+    "/docs/how-to/api-cli": "/docs/server/cli",
+    "/docs/how-to/api-cli/add-auth": "/docs/server/auth",
+    "/docs/how-to/api-cli/configure-agentflow-json": "/docs/server/configure",
+    "/docs/how-to/api-cli/configure-rate-limiting": "/docs/server/rate-limiting",
+    "/docs/how-to/api-cli/generate-docker-files": "/docs/server/deploy",
+    "/docs/how-to/api-cli/initialize-project": "/docs/server/project-setup",
+    "/docs/how-to/api-cli/install-skills": "/docs/integrations/coding-assistants",
+    "/docs/how-to/api-cli/open-playground": "/docs/server/playground",
+    "/docs/how-to/api-cli/run-api-server": "/docs/server/run-the-server",
+    "/docs/how-to/api-cli/run-evals": "/docs/testing/run-evals",
+    "/docs/how-to/api-cli/run-tests": "/docs/testing/run-tests",
+    "/docs/how-to/api-cli/serve-over-ag-ui": "/docs/server/ag-ui",
+    "/docs/how-to/client": "/docs/client",
+    "/docs/how-to/client/create-client": "/docs/client/create-client",
+    "/docs/how-to/client/graph-utilities": "/docs/client/graph-utilities",
+    "/docs/how-to/client/invoke-agent": "/docs/client/invoke-agent",
+    "/docs/how-to/client/manage-threads": "/docs/client/manage-threads",
+    "/docs/how-to/client/realtime-audio": "/docs/client/realtime-audio",
+    "/docs/how-to/client/register-remote-tools": "/docs/client/remote-tools",
+    "/docs/how-to/client/send-images-and-documents": "/docs/client/files-and-multimodal",
+    "/docs/how-to/client/stream-responses": "/docs/client/stream-responses",
+    "/docs/how-to/client/upload-files": "/docs/client/files-and-multimodal",
+    "/docs/how-to/client/use-memory-api": "/docs/client/use-memory-api",
+    "/docs/how-to/production": "/docs/server",
+    "/docs/how-to/production/agentflow-json": "/docs/server/configure",
+    "/docs/how-to/production/auth-and-authorization": "/docs/server/auth",
+    "/docs/how-to/production/backup-and-restore": "/docs/server/backup-and-restore",
+    "/docs/how-to/production/checkpointing": "/docs/server/production-checklist",
+    "/docs/how-to/production/deployment": "/docs/server/deploy",
+    "/docs/how-to/production/environment-variables": "/docs/server/production-checklist",
+    "/docs/how-to/production/kubernetes": "/docs/server/kubernetes",
+    "/docs/how-to/production/logging-and-metrics": "/docs/server/observability",
+    "/docs/how-to/production/multimodal-and-vision": "/docs/server/files-and-multimodal",
+    "/docs/how-to/production/troubleshooting": "/docs/troubleshooting/api-server",
+    "/docs/how-to/python": "/docs/guides",
+    "/docs/how-to/python/add-human-approval": "/docs/guides/add-human-approval",
+    "/docs/how-to/python/build-a-graph": "/docs/guides/build-a-graph",
+    "/docs/how-to/python/choose-the-right-abstraction": "/docs/concepts/choosing-a-building-block",
+    "/docs/how-to/python/configure-agent": "/docs/guides/configure-agent",
+    "/docs/how-to/python/configure-id-generator": "/docs/guides/configure-id-generator",
+    "/docs/how-to/python/emit-tool-progress": "/docs/guides/emit-tool-progress",
+    "/docs/how-to/python/handoff-between-agents": "/docs/guides/handoff-between-agents",
+    "/docs/how-to/python/protect-against-prompt-injection": "/docs/guides/protect-against-prompt-injection",
+    "/docs/how-to/python/run-background-tasks": "/docs/guides/run-background-tasks",
+    "/docs/how-to/python/send-traces-to-logfire-langsmith": "/docs/guides/send-traces",
+    "/docs/guides/send-traces-to-logfire-langsmith": "/docs/guides/send-traces#send-to-logfire",
+    "/docs/guides/send-traces-to-otlp": "/docs/guides/send-traces#send-to-an-otlp-endpoint",
+    "/docs/guides/send-traces-to-phoenix": "/docs/guides/send-traces#send-to-arize-phoenix",
+    "/docs/how-to/python/set-up-checkpointing": "/docs/guides/set-up-checkpointing",
+    "/docs/how-to/python/stream-graph": "/docs/guides/stream-graph",
+    "/docs/how-to/python/use-context-manager": "/docs/guides/use-context-manager",
+    "/docs/how-to/python/use-custom-nodes": "/docs/guides/use-custom-nodes",
+    "/docs/how-to/python/use-custom-state": "/docs/guides/use-custom-state",
+    "/docs/how-to/python/use-dependency-injection": "/docs/guides/use-dependency-injection",
+    "/docs/how-to/python/use-mcp": "/docs/guides/use-mcp",
+    "/docs/how-to/python/use-memory-store": "/docs/guides/use-memory-store",
+    "/docs/how-to/python/use-prebuilt-agents": "/docs/guides/prebuilt-agents",
+    "/docs/how-to/python/use-prebuilt-tools": "/docs/guides/prebuilt-tools",
+    "/docs/how-to/python/use-publishers": "/docs/guides/use-publishers",
+    "/docs/how-to/python/use-realtime-audio": "/docs/guides/use-realtime-audio",
+    "/docs/how-to/python/use-skills": "/docs/guides/use-skills",
+    "/docs/how-to/python/use-tool-decorator": "/docs/guides/use-tool-decorator",
+    "/docs/integrations/agentflow-with-copilotkit": "/docs/integrations/copilotkit",
+    "/docs/integrations/agentflow-with-fastapi": "/docs/integrations/fastapi",
+    "/docs/integrations/agentflow-with-nextjs": "/docs/client/nextjs-and-react",
+    "/docs/integrations/agentflow-with-postgres": "/docs/integrations/postgres-and-redis",
+    "/docs/learn-more": "/docs/integrations",
+    "/docs/prebuild": "/docs/guides/prebuilt-agents",
+    "/docs/prebuild/agents": "/docs/guides/prebuilt-agents",
+    "/docs/prebuild/agents/audio-agent": "/docs/guides/use-realtime-audio",
+    "/docs/prebuild/agents/plan-act-reflect-agent": "/docs/guides/prebuilt/plan-act-reflect-agent",
+    "/docs/prebuild/agents/rag-agent": "/docs/guides/prebuilt/rag-agent",
+    "/docs/prebuild/agents/react-agent": "/docs/guides/prebuilt/react-agent",
+    "/docs/prebuild/agents/structured-output-agent": "/docs/guides/structured-output",
+    "/docs/prebuild/agents/supervisor-team-agent": "/docs/guides/prebuilt/supervisor-team-agent",
+    "/docs/prebuild/agents/swarm-agent": "/docs/guides/prebuilt/swarm-agent",
+    "/docs/prebuild/tools": "/docs/guides/prebuilt-tools",
+    "/docs/prebuild/tools/calculator": "/docs/guides/prebuilt-tools",
+    "/docs/prebuild/tools/file-tools": "/docs/guides/prebuilt-tools",
+    "/docs/prebuild/tools/handoff": "/docs/guides/handoff-between-agents",
+    "/docs/prebuild/tools/memory-tools": "/docs/guides/prebuilt/memory-tools",
+    "/docs/prebuild/tools/web-tools": "/docs/guides/prebuilt-tools",
+    "/docs/production/limits": "/docs/production/security-model#what-10xgraph-does-not-protect",
+    "/docs/providers": "/docs/integrations/models",
+    "/docs/providers/anthropic": "/docs/integrations/anthropic",
+    "/docs/providers/google": "/docs/integrations/google",
+    "/docs/providers/openai": "/docs/integrations/openai",
+    "/docs/qa": "/docs/testing",
+    "/docs/qa/evaluation": "/docs/testing/evaluation",
+    "/docs/qa/evaluation/criteria": "/docs/testing/criteria",
+    "/docs/qa/evaluation/eval-set": "/docs/testing/eval-sets",
+    "/docs/qa/evaluation/presets": "/docs/testing/presets",
+    "/docs/qa/evaluation/reports": "/docs/testing/reports",
+    "/docs/qa/evaluation/user-simulation": "/docs/testing/user-simulation",
+    "/docs/qa/unit-test": "/docs/testing/unit-tests",
+    "/docs/reference/api-cli/id-generator": "/docs/reference/python/id-generator",
+    "/docs/reference/api-cli/thread-name-generator": "/docs/server/configure",
+    "/docs/reference/client/agentflow-client": "/docs/reference/client/client",
+    "/docs/reference/python/command-handoff": "/docs/reference/python/control-flow",
+    "/docs/skills": "/docs/integrations/coding-assistants",
+    "/docs/troubleshooting/error-codes": "/docs/reference/error-codes",
+    "/docs/tutorials": "/docs/examples",
+    "/docs/tutorials/from-examples": "/docs/examples",
+    "/docs/tutorials/from-examples/agent-class": "/docs/examples/quickstart",
+    "/docs/tutorials/from-examples/custom-state": "/docs/examples/graph-basics",
+    "/docs/tutorials/from-examples/dependency-injection": "/docs/examples/dependency-injection",
+    "/docs/tutorials/from-examples/evaluation": "/docs/examples/evaluation",
+    "/docs/tutorials/from-examples/github-mcp": "/docs/examples/mcp-github",
+    "/docs/tutorials/from-examples/google-genai": "/docs/examples/providers",
+    "/docs/tutorials/from-examples/graceful-shutdown": "/docs/examples/graceful-shutdown",
+    "/docs/tutorials/from-examples/handoff": "/docs/examples/multi-agent",
+    "/docs/tutorials/from-examples/mcp-client": "/docs/examples/mcp",
+    "/docs/tutorials/from-examples/mcp-react-agent": "/docs/examples/mcp",
+    "/docs/tutorials/from-examples/mcp-server": "/docs/examples/mcp",
+    "/docs/tutorials/from-examples/memory": "/docs/examples/long-term-memory",
+    "/docs/tutorials/from-examples/multiagent": "/docs/examples/multi-agent",
+    "/docs/tutorials/from-examples/multimodal": "/docs/examples/multimodal",
+    "/docs/tutorials/from-examples/react-agent": "/docs/examples/quickstart",
+    "/docs/tutorials/from-examples/react-agent-validation": "/docs/examples/callbacks",
+    "/docs/tutorials/from-examples/react-streaming": "/docs/examples/streaming",
+    "/docs/tutorials/from-examples/skills": "/docs/examples/skills",
+    "/docs/tutorials/from-examples/stop-stream": "/docs/examples/streaming",
+    "/docs/tutorials/from-examples/testing": "/docs/examples/testing",
+    "/docs/tutorials/from-examples/tool-decorator": "/docs/examples/tools",
+    "/docs/use-cases": "/docs/examples",
+    "/docs/use-cases/coding-agent": "/docs/examples/coding-agent",
+    "/docs/use-cases/customer-support-agent": "/docs/examples/customer-support",
+    "/docs/use-cases/data-extraction-agent": "/docs/examples/data-extraction-agent",
+    "/docs/use-cases/rag-agent": "/docs/examples/rag",
+    "/docs/use-cases/research-agent": "/docs/examples/research-assistant",
+    "/docs/examples/agent-class": "/docs/examples/quickstart",
+    "/docs/examples/custom-state": "/docs/examples/graph-basics",
+    "/docs/examples/customer-support-agent": "/docs/examples/customer-support",
+    "/docs/examples/github-mcp": "/docs/examples/mcp-github",
+    "/docs/examples/google-genai": "/docs/examples/providers",
+    "/docs/examples/handoff": "/docs/examples/multi-agent",
+    "/docs/examples/mcp-client": "/docs/examples/mcp",
+    "/docs/examples/mcp-react-agent": "/docs/examples/mcp",
+    "/docs/examples/mcp-server": "/docs/examples/mcp",
+    "/docs/examples/memory": "/docs/examples/long-term-memory",
+    "/docs/examples/multiagent": "/docs/examples/multi-agent",
+    "/docs/examples/rag-agent": "/docs/examples/rag",
+    "/docs/examples/react-agent-validation": "/docs/examples/callbacks",
+    "/docs/examples/react-agent": "/docs/examples/quickstart",
+    "/docs/examples/react-streaming": "/docs/examples/streaming",
+    "/docs/examples/research-agent": "/docs/examples/research-assistant",
+    "/docs/examples/stop-stream": "/docs/examples/streaming",
+    "/docs/examples/tool-decorator": "/docs/examples/tools",
+    "/docs/guides/prebuilt/audio-agent": "/docs/guides/use-realtime-audio",
+    "/docs/guides/prebuilt/file-tools": "/docs/guides/prebuilt-tools",
+    "/docs/guides/prebuilt/structured-output-agent": "/docs/guides/structured-output",
+    "/docs/guides/prebuilt/web-tools": "/docs/guides/prebuilt-tools"
+  },
+  "publicRedirects": [
+    {
+      "from": "/docs/how-to/api-cli",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/docs/how-to/api-cli.html",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/docs/guides/batch-llm-calls",
+      "to": "/docs/troubleshooting/providers#handle-rate-limits-and-transient-errors",
+      "code": 301
+    },
+    {
+      "from": "/docs/guides/batch-llm-calls.html",
+      "to": "/docs/troubleshooting/providers#handle-rate-limits-and-transient-errors",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/Callbacks",
+      "to": "/docs/examples/callbacks",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/Callbacks.html",
+      "to": "/docs/examples/callbacks",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/Command",
+      "to": "/docs/concepts/callbacks-and-command",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/Command.html",
+      "to": "/docs/concepts/callbacks-and-command",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/ERROR_HANDLING_GUIDELINES",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/ERROR_HANDLING_GUIDELINES.html",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/async-patterns",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/async-patterns.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/background-task-manager",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/background-task-manager.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context",
+      "to": "/docs/concepts/context-management",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context.html",
+      "to": "/docs/concepts/context-management",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/basestore",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/basestore.html",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/checkpointer",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/checkpointer.html",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/context-manager",
+      "to": "/docs/guides/use-context-manager",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/context-manager.html",
+      "to": "/docs/guides/use-context-manager",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/embedding",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/embedding.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/message",
+      "to": "/docs/reference/client/message",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/message.html",
+      "to": "/docs/reference/client/message",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/state",
+      "to": "/docs/concepts/state-graph",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/state.html",
+      "to": "/docs/concepts/state-graph",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/store",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/context/store.html",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/dependency-injection",
+      "to": "/docs/examples/dependency-injection",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/dependency-injection.html",
+      "to": "/docs/examples/dependency-injection",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation.html",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/advanced",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/advanced.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/criteria",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/criteria.html",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/data-models",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/data-models.html",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/getting-started",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/getting-started.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/pytest-integration",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/pytest-integration.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/reporters",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/reporters.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/user-simulation",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/evaluation/user-simulation.html",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graceful-shutdown",
+      "to": "/docs/guides/graceful-shutdown",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graceful-shutdown.html",
+      "to": "/docs/guides/graceful-shutdown",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph",
+      "to": "/docs/concepts/state-graph",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph.html",
+      "to": "/docs/concepts/state-graph",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/Config",
+      "to": "/docs/reference/rest-api/config",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/Config.html",
+      "to": "/docs/reference/rest-api/config",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/advanced",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/advanced.html",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/agent-class",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/agent-class.html",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/control_flow",
+      "to": "/docs/reference/python/control-flow",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/control_flow.html",
+      "to": "/docs/reference/python/control-flow",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/execution",
+      "to": "/docs/glossary/what-is-durable-execution",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/execution.html",
+      "to": "/docs/glossary/what-is-durable-execution",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/human-in-the-loop",
+      "to": "/docs/examples/human-in-the-loop",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/human-in-the-loop.html",
+      "to": "/docs/examples/human-in-the-loop",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/nodes",
+      "to": "/docs/guides/use-custom-nodes",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/nodes.html",
+      "to": "/docs/guides/use-custom-nodes",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/tool-decorator-api",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/tool-decorator-api.html",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/tools",
+      "to": "/docs/concepts/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/graph/tools.html",
+      "to": "/docs/concepts/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/handoff",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/handoff.html",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/id_generator",
+      "to": "/docs/reference/python/id-generator",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/id_generator.html",
+      "to": "/docs/reference/python/id-generator",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/publisher",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/publisher.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/response_converter",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Agentflow/response_converter.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/agent-class",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/agent-class.html",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/01-your-first-agent",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/01-your-first-agent.html",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/02-adding-tools",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/02-adding-tools.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/03-chat-with-memory",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/beginner/03-chat-with-memory.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/embedding",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/embedding.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/multi_turn_evaluation",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/multi_turn_evaluation.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/quickeval_patterns",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/quickeval_patterns.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/single_turn_evaluation",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/single_turn_evaluation.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/trajectory_matching",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/trajectory_matching.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/user_simulation",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/evaluation_tutorial/user_simulation.html",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/handoff",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/handoff.html",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/input_validation",
+      "to": "/docs/concepts/security-and-validators",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/input_validation.html",
+      "to": "/docs/concepts/security-and-validators",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/long_term_memory",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/long_term_memory.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/mem0_store",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/mem0_store.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/plan_act_reflect",
+      "to": "/docs/guides/prebuilt/plan-act-reflect-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/plan_act_reflect.html",
+      "to": "/docs/guides/prebuilt/plan-act-reflect-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/qdrant_store",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/qdrant_store.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/rag",
+      "to": "/docs/guides/prebuilt/rag-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/rag.html",
+      "to": "/docs/guides/prebuilt/rag-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/00-agent-class-react",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/00-agent-class-react.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/01-basic-react",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/01-basic-react.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/02-dependency-injection",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/02-dependency-injection.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/03-mcp-integration",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/03-mcp-integration.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/04-streaming",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/04-streaming.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/05-unit-testing",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/react/05-unit-testing.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/tool-decorator",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/Tutorial/tool-decorator.html",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/blog/ai-agent-memory-checkpointing-python",
+      "to": "/docs/concepts/checkpointing-and-threads",
+      "code": 301
+    },
+    {
+      "from": "/blog/ai-agent-memory-checkpointing-python.html",
+      "to": "/docs/concepts/checkpointing-and-threads",
+      "code": 301
+    },
+    {
+      "from": "/blog/ai-agents-vs-workflows",
+      "to": "/docs/glossary/what-is-an-ai-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/ai-agents-vs-workflows.html",
+      "to": "/docs/glossary/what-is-an-ai-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/authors",
+      "to": "/maintainers",
+      "code": 301
+    },
+    {
+      "from": "/blog/authors.html",
+      "to": "/maintainers",
+      "code": 301
+    },
+    {
+      "from": "/blog/deploy-ai-agent-docker-aws",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/blog/deploy-ai-agent-docker-aws.html",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/blog/how-to-build-an-ai-agent-in-python",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/how-to-build-an-ai-agent-in-python.html",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/langgraph-alternatives-5-frameworks",
+      "to": "/docs/compare",
+      "code": 301
+    },
+    {
+      "from": "/blog/langgraph-alternatives-5-frameworks.html",
+      "to": "/docs/compare",
+      "code": 301
+    },
+    {
+      "from": "/blog/langgraph-to-agentflow-migration",
+      "to": "/docs/compare/10xgraph-vs-langgraph",
+      "code": 301
+    },
+    {
+      "from": "/blog/langgraph-to-agentflow-migration.html",
+      "to": "/docs/compare/10xgraph-vs-langgraph",
+      "code": 301
+    },
+    {
+      "from": "/blog/multi-agent-orchestration-python-7-patterns",
+      "to": "/docs/glossary/what-is-multi-agent-orchestration",
+      "code": 301
+    },
+    {
+      "from": "/blog/multi-agent-orchestration-python-7-patterns.html",
+      "to": "/docs/glossary/what-is-multi-agent-orchestration",
+      "code": 301
+    },
+    {
+      "from": "/blog/production-ai-agents-observability-retries",
+      "to": "/docs/observability",
+      "code": 301
+    },
+    {
+      "from": "/blog/production-ai-agents-observability-retries.html",
+      "to": "/docs/observability",
+      "code": 301
+    },
+    {
+      "from": "/blog/react-agent-tools-real-apis",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/react-agent-tools-real-apis.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/streaming-agent-responses-fastapi-sse",
+      "to": "/docs/concepts/streaming",
+      "code": 301
+    },
+    {
+      "from": "/blog/streaming-agent-responses-fastapi-sse.html",
+      "to": "/docs/concepts/streaming",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agent-framework",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agent-framework.html",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agentflow",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agentflow.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agents",
+      "to": "/docs/guides/prebuilt-agents",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/agents.html",
+      "to": "/docs/guides/prebuilt-agents",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ai-agents",
+      "to": "/blog/deterministic-evals-for-ai-agents",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ai-agents.html",
+      "to": "/blog/deterministic-evals-for-ai-agents",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/alternatives",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/alternatives.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/api",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/api.html",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/architecture",
+      "to": "/docs/production/architecture",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/architecture.html",
+      "to": "/docs/production/architecture",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/aws",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/aws.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/checkpointing",
+      "to": "/docs/concepts/checkpointing-and-threads",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/checkpointing.html",
+      "to": "/docs/concepts/checkpointing-and-threads",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/comparison",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/comparison.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/decision-making",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/decision-making.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/deployment",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/deployment.html",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/devops",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/devops.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/docker",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/docker.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ecs",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ecs.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/fastapi",
+      "to": "/docs/integrations/fastapi",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/fastapi.html",
+      "to": "/docs/integrations/fastapi",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/frontend",
+      "to": "/docs/client/secure-your-frontend",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/frontend.html",
+      "to": "/docs/client/secure-your-frontend",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/getting-started",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/getting-started.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/langgraph",
+      "to": "/docs/compare/10xgraph-vs-langgraph",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/langgraph.html",
+      "to": "/docs/compare/10xgraph-vs-langgraph",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/memory",
+      "to": "/docs/concepts/memory",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/memory.html",
+      "to": "/docs/concepts/memory",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/migration",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/migration.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/multi-agent",
+      "to": "/docs/examples/multi-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/multi-agent.html",
+      "to": "/docs/examples/multi-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/observability",
+      "to": "/docs/observability",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/observability.html",
+      "to": "/docs/observability",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ops",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/ops.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/orchestration",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/orchestration.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/patterns",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/patterns.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/persistence",
+      "to": "/docs/examples/persistence",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/persistence.html",
+      "to": "/docs/examples/persistence",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/python",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/python.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/react-agent",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/react-agent.html",
+      "to": "/docs/guides/prebuilt/react-agent",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/retries",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/retries.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/sse",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/sse.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/streaming",
+      "to": "/docs/examples/streaming",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/streaming.html",
+      "to": "/docs/examples/streaming",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/tools",
+      "to": "/docs/examples/tools",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/tools.html",
+      "to": "/docs/examples/tools",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/tutorial",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/tutorial.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/walkthrough",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/walkthrough.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/workflows",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/blog/tags/workflows.html",
+      "to": "/blog",
+      "code": 301
+    },
+    {
+      "from": "/cli",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/cli.html",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/cli/authentication",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/cli/authentication.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/cli/cli",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/cli/cli.html",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/cli/configuration",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/cli/configuration.html",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/cli/deployment",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/cli/deployment.html",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/cli/id-generation",
+      "to": "/docs/guides/configure-id-generator",
+      "code": 301
+    },
+    {
+      "from": "/cli/id-generation.html",
+      "to": "/docs/guides/configure-id-generator",
+      "code": 301
+    },
+    {
+      "from": "/cli/thread-name-generator",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/cli/thread-name-generator.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/client",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/api-reference",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/client/api-reference.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/client/error-handling",
+      "to": "/docs/client/error-handling",
+      "code": 301
+    },
+    {
+      "from": "/client/error-handling.html",
+      "to": "/docs/client/error-handling",
+      "code": 301
+    },
+    {
+      "from": "/client/invoke-usage",
+      "to": "/docs/reference/client/invoke",
+      "code": 301
+    },
+    {
+      "from": "/client/invoke-usage.html",
+      "to": "/docs/reference/client/invoke",
+      "code": 301
+    },
+    {
+      "from": "/client/memory-api",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/client/memory-api.html",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/client/quick_start",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/quick_start.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/react-examples",
+      "to": "/docs/examples",
+      "code": 301
+    },
+    {
+      "from": "/client/react-examples.html",
+      "to": "/docs/examples",
+      "code": 301
+    },
+    {
+      "from": "/client/react-integration",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/react-integration.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/state-schema-guide",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/client/state-schema-guide.html",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/client/stream-quick-ref",
+      "to": "/docs/client/stream-responses",
+      "code": 301
+    },
+    {
+      "from": "/client/stream-quick-ref.html",
+      "to": "/docs/client/stream-responses",
+      "code": 301
+    },
+    {
+      "from": "/client/stream-usage",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/client/stream-usage.html",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/client/thread-api",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/thread-api.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/tools-guide",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/client/tools-guide.html",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/client/troubleshooting",
+      "to": "/docs/troubleshooting",
+      "code": 301
+    },
+    {
+      "from": "/client/troubleshooting.html",
+      "to": "/docs/troubleshooting",
+      "code": 301
+    },
+    {
+      "from": "/client/typescript-types",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/client/typescript-types.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/docs/compare/best-python-agent-framework-2026",
+      "to": "/docs/compare",
+      "code": 301
+    },
+    {
+      "from": "/docs/compare/best-python-agent-framework-2026.html",
+      "to": "/docs/compare",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/providers-and-adapters",
+      "to": "/docs/examples/providers",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/providers-and-adapters.html",
+      "to": "/docs/examples/providers",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/publishers-and-runtime-protocols",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/publishers-and-runtime-protocols.html",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/testing-and-evaluation",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/docs/concepts/testing-and-evaluation.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/COURSE_STYLE_GUIDE",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/COURSE_STYLE_GUIDE.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/architecture-review-exercise",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/architecture-review-exercise.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-1-agentic-product-fit-and-system-bounded-autonomy",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-1-agentic-product-fit-and-system-bounded-autonomy.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-2-single-agent-runtime-and-bounded-autonomy",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-2-single-agent-runtime-and-bounded-autonomy.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-3-context-engineering-long-context-and-caching",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-3-context-engineering-long-context-and-caching.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-4-knowledge-systems-and-advanced-rag",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-4-knowledge-systems-and-advanced-rag.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-5-router-manager-and-specialist-patterns",
+      "to": "/docs/guides/prebuilt-agents",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-5-router-manager-and-specialist-patterns.html",
+      "to": "/docs/guides/prebuilt-agents",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-6-handoffs-human-review-and-control-surfaces",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-6-handoffs-human-review-and-control-surfaces.html",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-7-memory-checkpoints-artifacts-and-durable-execution",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-7-memory-checkpoints-artifacts-and-durable-execution.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-8-observability-testing-security-and-deployment",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-advanced/lesson-8-observability-testing-security-and-deployment.html",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/capstone",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/capstone.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-1-use-cases-models-and-app-lifecycle",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-1-use-cases-models-and-app-lifecycle.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-2-prompting-context-and-structured-outputs",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-2-prompting-context-and-structured-outputs.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-3-tools-files-and-mcp-basics",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-3-tools-files-and-mcp-basics.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-4-retrieval-grounding-and-citations",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-4-retrieval-grounding-and-citations.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-5-state-memory-threads-and-streaming",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-5-state-memory-threads-and-streaming.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-6-multimodal-and-client-server-integration",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-6-multimodal-and-client-server-integration.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-7-evals-safety-cost-and-release",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/genai-beginner/lesson-7-evals-safety-cost-and-release.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/chunking-and-retrieval-primitives",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/chunking-and-retrieval-primitives.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/design-checklists",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/design-checklists.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/embeddings-vectorization-and-similarity",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/embeddings-vectorization-and-similarity.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/evaluation-worksheet",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/evaluation-worksheet.html",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/glossary",
+      "to": "/docs/glossary",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/glossary.html",
+      "to": "/docs/glossary",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/llm-basics-for-engineers",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/llm-basics-for-engineers.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/prompt-and-output-patterns-cheatsheet",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/prompt-and-output-patterns-cheatsheet.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/release-checklist",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/release-checklist.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/tokenization-and-context-windows",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/tokenization-and-context-windows.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/transformer-basics",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/courses/shared/transformer-basics.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/connect-client",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/connect-client.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/expose-with-api",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/expose-with-api.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/first-python-agent",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/first-python-agent.html",
+      "to": "/docs/get-started/first-agent",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/open-playground",
+      "to": "/docs/server/playground",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/open-playground.html",
+      "to": "/docs/server/playground",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/what-is-agentflow",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/get-started/what-is-agentflow.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/providers/vertex-ai",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/docs/providers/vertex-ai.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/docs/reference/client/tools",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/docs/reference/client/tools.html",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/docs/troubleshooting/error-patterns",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/docs/troubleshooting/error-patterns.html",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/mcp-file-download",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/mcp-file-download.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/qdrant-memory",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/qdrant-memory.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/skills-chat",
+      "to": "/docs/examples/skills",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/skills-chat.html",
+      "to": "/docs/examples/skills",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/stream-sync",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/docs/tutorials/from-examples/stream-sync.html",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/faq",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/faq.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/getting-started",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/getting-started.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/core-concepts",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/core-concepts.html",
+      "to": "/docs/concepts",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/hello-world",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/hello-world.html",
+      "to": "/docs/get-started",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/installation",
+      "to": "/docs/get-started/installation",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/installation.html",
+      "to": "/docs/get-started/installation",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/what-is-agentflow",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/getting-started/what-is-agentflow.html",
+      "to": "/docs",
+      "code": 301
+    },
+    {
+      "from": "/how-to",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/how-to.html",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/how-to/agents/create-simple-agent",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/how-to/agents/create-simple-agent.html",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/how-to/tools/create-python-tool",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/how-to/tools/create-python-tool.html",
+      "to": "/docs/guides",
+      "code": 301
+    },
+    {
+      "from": "/index",
+      "to": "/",
+      "code": 301
+    },
+    {
+      "from": "/index.html",
+      "to": "/",
+      "code": 301
+    },
+    {
+      "from": "/llms-txt/index.html",
+      "to": "/llms.txt",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli.html",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/authentication",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/authentication.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/cli",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/cli.html",
+      "to": "/docs/server/cli",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/configuration",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/configuration.html",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/deployment",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/deployment.html",
+      "to": "/docs/deploy",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/id-generation",
+      "to": "/docs/guides/configure-id-generator",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/id-generation.html",
+      "to": "/docs/guides/configure-id-generator",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/thread-name-generator",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/cli/thread-name-generator.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/client",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/api-reference",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/api-reference.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/error-handling",
+      "to": "/docs/client/error-handling",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/error-handling.html",
+      "to": "/docs/client/error-handling",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/invoke-usage",
+      "to": "/docs/reference/client/invoke",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/invoke-usage.html",
+      "to": "/docs/reference/client/invoke",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/memory-api",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/memory-api.html",
+      "to": "/docs/client/use-memory-api",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/quick_start",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/quick_start.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/react-examples",
+      "to": "/docs/examples",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/react-examples.html",
+      "to": "/docs/examples",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/react-integration",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/react-integration.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/state-schema-guide",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/state-schema-guide.html",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/stream-quick-ref",
+      "to": "/docs/client/stream-responses",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/stream-quick-ref.html",
+      "to": "/docs/client/stream-responses",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/stream-usage",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/stream-usage.html",
+      "to": "/docs/reference/client/stream",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/thread-api",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/thread-api.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/tools-guide",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/tools-guide.html",
+      "to": "/docs/client/remote-tools",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/troubleshooting",
+      "to": "/docs/troubleshooting",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/troubleshooting.html",
+      "to": "/docs/troubleshooting",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/typescript-types",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/client/typescript-types.html",
+      "to": "/docs/client",
+      "code": 301
+    },
+    {
+      "from": "/reference/library",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/Callbacks",
+      "to": "/docs/reference/python/lifecycle-callbacks",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/Callbacks.html",
+      "to": "/docs/reference/python/lifecycle-callbacks",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/Command",
+      "to": "/docs/concepts/callbacks-and-command",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/Command.html",
+      "to": "/docs/concepts/callbacks-and-command",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/ERROR_HANDLING_GUIDELINES",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/ERROR_HANDLING_GUIDELINES.html",
+      "to": "/docs/concepts/errors-and-limits",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/async-patterns",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/async-patterns.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/background-task-manager",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/background-task-manager.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context",
+      "to": "/docs/reference/python/context-manager",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context.html",
+      "to": "/docs/reference/python/context-manager",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/basestore",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/basestore.html",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/checkpointer",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/checkpointer.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/context-manager",
+      "to": "/docs/reference/python/context-manager",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/context-manager.html",
+      "to": "/docs/reference/python/context-manager",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/embedding",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/embedding.html",
+      "to": "/docs/guides/use-memory-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/message",
+      "to": "/docs/reference/client/message",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/message.html",
+      "to": "/docs/reference/client/message",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/state",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/state.html",
+      "to": "/docs/reference/python/state",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/store",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/context/store.html",
+      "to": "/docs/concepts/memory-and-store",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/dependency-injection",
+      "to": "/docs/examples/dependency-injection",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/dependency-injection.html",
+      "to": "/docs/examples/dependency-injection",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation.html",
+      "to": "/docs/testing/evaluation",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/advanced",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/advanced.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/criteria",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/criteria.html",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/data-models",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/data-models.html",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting-started",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting-started.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting_started/manual_setup",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting_started/manual_setup.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting_started/quickstart",
+      "to": "/docs/examples/quickstart",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/getting_started/quickstart.html",
+      "to": "/docs/examples/quickstart",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/pytest-integration",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/pytest-integration.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/advanced",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/advanced.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/configuration",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/configuration.html",
+      "to": "/docs/reference/api-cli/configuration",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/criteria",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/criteria.html",
+      "to": "/docs/testing/criteria",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/data_models",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/data_models.html",
+      "to": "/docs/data",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/pytest_integration",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/pytest_integration.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/reporters",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reference/reporters.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reporters",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/reporters.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/user-simulation",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/evaluation/user-simulation.html",
+      "to": "/docs/testing/user-simulation",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graceful-shutdown",
+      "to": "/docs/guides/graceful-shutdown",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graceful-shutdown.html",
+      "to": "/docs/guides/graceful-shutdown",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph",
+      "to": "/docs/reference/python/graph",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph.html",
+      "to": "/docs/reference/python/graph",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/Config",
+      "to": "/docs/reference/rest-api/config",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/Config.html",
+      "to": "/docs/reference/rest-api/config",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/advanced",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/advanced.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/agent-class",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/agent-class.html",
+      "to": "/docs/reference/python/agent",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/control_flow",
+      "to": "/docs/reference/python/control-flow",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/control_flow.html",
+      "to": "/docs/reference/python/control-flow",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/execution",
+      "to": "/docs/glossary/what-is-durable-execution",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/execution.html",
+      "to": "/docs/glossary/what-is-durable-execution",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/human-in-the-loop",
+      "to": "/docs/examples/human-in-the-loop",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/human-in-the-loop.html",
+      "to": "/docs/examples/human-in-the-loop",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/nodes",
+      "to": "/docs/guides/use-custom-nodes",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/nodes.html",
+      "to": "/docs/guides/use-custom-nodes",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/tool-decorator-api",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/tool-decorator-api.html",
+      "to": "/docs/guides/use-tool-decorator",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/tools",
+      "to": "/docs/reference/python/tools",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/graph/tools.html",
+      "to": "/docs/reference/python/tools",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/handoff",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/handoff.html",
+      "to": "/docs/guides/handoff-between-agents",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/id_generator",
+      "to": "/docs/reference/python/id-generator",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/id_generator.html",
+      "to": "/docs/reference/python/id-generator",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/publisher",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/publisher.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/response_converter",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/response_converter.html",
+      "to": "/docs/reference",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/testing",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/testing.html",
+      "to": "/docs/testing",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/testing/quickstart",
+      "to": "/docs/examples/quickstart",
+      "code": 301
+    },
+    {
+      "from": "/reference/library/testing/quickstart.html",
+      "to": "/docs/examples/quickstart",
+      "code": 301
+    }
+  ]
+}

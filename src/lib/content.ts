@@ -4,7 +4,6 @@ import { BLOG_KINDS, DOC_SECTIONS, SECTION_INFO, SITE, type BlogKind } from './s
 export type Doc = CollectionEntry<'docs'>;
 export type Post = CollectionEntry<'blog'>;
 export type Release = CollectionEntry<'releases'>;
-export type Build = CollectionEntry<'build'>;
 
 const sectionRank = (s: Doc['data']['section']) => DOC_SECTIONS.indexOf(s);
 
@@ -21,11 +20,6 @@ export async function getDocs(): Promise<Doc[]> {
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('blog', (e: Post) => !e.data.draft);
   return posts.sort((a: Post, b: Post) => b.data.date.getTime() - a.data.date.getTime());
-}
-
-export async function getBuilds(): Promise<Build[]> {
-  const builds = await getCollection('build', (e: Build) => !e.data.draft);
-  return builds.sort((a: Build, b: Build) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
 }
 
 /** Blog kinds that have posts, in BLOG_KINDS order, with counts. Empty kinds get no page. */
@@ -71,8 +65,6 @@ export const countExamples = (docs: Doc[]) => docs.filter((d) => d.id.startsWith
 export const docMarkdownHref = (id: string) => `/docs/${id}.md`;
 export const postHref = (id: string) => `/blog/${id}`;
 export const postMarkdownHref = (id: string) => `/blog/${id}.md`;
-export const buildHref = (id: string) => `/build/${id}`;
-export const buildMarkdownHref = (id: string) => `/build/${id}.md`;
 export const tagSlug =(tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const tagHref = (tag: string) => `/blog/tags/${tagSlug(tag)}`;
 export const kindHref = (kind: string) => `/blog/kind/${kind}`;
@@ -154,15 +146,32 @@ const faqMarkdown = (faq: { q: string; a: string }[]) =>
  * Plain-markdown version of an entry for AI agents and LLM crawlers: title, summary and
  * canonical URL up front, then the body as plain markdown, then the FAQ.
  */
-export function toMarkdown(entry: Doc | Post | Build, canonicalPath: string): string {
+export function toMarkdown(entry: Doc | Post, canonicalPath: string): string {
   const body = mdxToMarkdown(entry.body ?? '');
   const updated = entry.data.updated ? `\nLast updated: ${entry.data.updated.toISOString().slice(0, 10)}` : '';
   return `# ${entry.data.title}\n\n> ${entry.data.description}\n\nSource: ${absolute(canonicalPath)}${updated}\n\n${body}${faqMarkdown(entry.data.faq)}\n`;
 }
 
+/** Markdown to plain text for JSON-LD: keep link text, drop URLs, backticks, bold and italics. */
+export const plainText = (md: string) =>
+  md
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(?<![\w*])\*([^*\n]+)\*(?!\w)/g, '$1');
+
+/** Organization JSON-LD shared by the home page and docs pages. */
+export const orgJsonLd = (site: { org: { name: string; url: string }; logo: string; sameAs: readonly string[] }) => ({
+  '@type': 'Organization',
+  name: site.org.name,
+  url: site.org.url,
+  logo: site.logo,
+  sameAs: site.sameAs,
+});
+
 /** FAQPage JSON-LD built from the same text the page shows. */
 export const faqJsonLd = (faq: { q: string; a: string }[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plainText(f.a) } })),
 });

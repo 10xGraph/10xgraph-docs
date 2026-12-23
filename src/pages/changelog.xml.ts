@@ -14,7 +14,7 @@ export const GET: APIRoute = async (context) => {
       title: `${PACKAGES[r.data.package].label} v${r.data.version}`,
       description: r.data.summary,
       pubDate: r.data.date,
-      link: `/changelog#${releaseAnchor(r)}`,
+      link: `/changelog/${releaseAnchor(r)}`,
       categories: [PACKAGES[r.data.package].name],
     })),
     trailingSlash: false,

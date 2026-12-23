@@ -7,8 +7,9 @@ corresponding repository.
 ## Make a change
 
 For a small docs correction, use **Edit this page** on the published page. The live docs
-are in `src/content/docs/`, blog posts are in `src/content/blog/`, and build guides are in
-`src/content/build/`. The legacy Docusaurus site is in `docusaurus/`.
+are in `src/content/docs/`, blog posts are in `src/content/blog/`, and release notes are
+in `src/content/releases/`. Example walkthroughs are docs pages under
+`src/content/docs/examples/`. The legacy Docusaurus site is in `docusaurus/`.
 
 Use a neighboring page as a template. The schemas in `src/content.config.ts` define the
 front matter for each collection. Docs pages need `title`, `description`, and `section`.

@@ -2,7 +2,7 @@
 title: Installation
 seoTitle: Install 10xGraph (Python and TypeScript)
 description: Install 10xGraph and the API server with pip on Python 3.12 or newer, add provider extras and a checkpointer, verify the CLI, and install the TypeScript client.
-section: "Get started"
+section: "Start"
 order: 30
 updated: "2026-11-25"
 faq:
@@ -50,7 +50,7 @@ uv pip install 10xgraph 10xgraph-api
 
 `10xgraph` is the core orchestration engine. `10xgraph-api` adds a FastAPI server, a command-line tool, and a development playground.
 
-Coming from `10xscale-agentflow`? Uninstall it first; see [Coming from agentflow](/docs/get-started/coming-from-agentflow).
+Coming from `10xscale-agentflow`? Uninstall it first; see [Coming from agentflow](/docs/get-started/installation).
 
 ## Which provider extra should I install?
 
@@ -97,13 +97,13 @@ Beyond model providers, optional extras unlock advanced features:
 | `phoenix` | opentelemetry-sdk, OTLP HTTP exporter | Send traces to Arize Phoenix |
 | `otlp` | opentelemetry-sdk, OTLP HTTP exporter | Send traces to any OTLP HTTP endpoint (collector, Tempo, Jaeger) |
 
-`pip install "10xgraph[pgvector]"` adds only the Python packages. The pgvector extension itself must exist in your database (`CREATE EXTENSION vector;`, which `PgVectorStore.asetup()` tries for you). A text-only store (`embedding=None`) does not need it. See [How to use PgVectorStore](/docs/guides/use-pgvector-store).
+`pip install "10xgraph[pgvector]"` adds only the Python packages. The pgvector extension itself must exist in your database (`CREATE EXTENSION vector;`, which `PgVectorStore.asetup()` tries for you). A text-only store (`embedding=None`) does not need it. See [How to use PgVectorStore](/docs/build/memory#pgvectorstore).
 
-`10xgraph-api` has its own extras. `pip install '10xgraph-api[metrics]'` adds the OpenTelemetry metrics SDK, the OTLP HTTP and Prometheus exporters and `prometheus-client`, for the `metrics` block. See [Metrics with Prometheus and Grafana](/docs/guides/metrics-prometheus-grafana).
+`10xgraph-api` has its own extras. `pip install '10xgraph-api[metrics]'` adds the OpenTelemetry metrics SDK, the OTLP HTTP and Prometheus exporters and `prometheus-client`, for the `metrics` block. See [Metrics with Prometheus and Grafana](/docs/serve/observability#metrics).
 
 The `all` extra installs every extra.
 
-Keep `10xgraph`, `10xgraph-api` and `10xgraph-client` on the same major.minor. Before upgrading, read the [changelog](/changelog) and the [1.1 upgrade guide](/docs/project/upgrade-to-1.1).
+Keep `10xgraph`, `10xgraph-api` and `10xgraph-client` on the same major.minor. Before upgrading, read the [changelog](/changelog) and the [1.1 upgrade guide](/docs/project/upgrade).
 
 ## How do I verify the installation?
 
@@ -129,7 +129,7 @@ $ python -c "import tenxgraph; print(tenxgraph.__file__)"
 /path/to/.venv/lib/python3.12/site-packages/tenxgraph/__init__.py
 ```
 
-If the `10xgraph` command is not found, make sure your virtual environment is activated. If the import fails, check that you ran `pip install` inside the activated environment. See [installation troubleshooting](/docs/troubleshooting/installation) for help.
+If the `10xgraph` command is not found, make sure your virtual environment is activated. If the import fails, check that you ran `pip install` inside the activated environment. See [installation troubleshooting](/docs/troubleshooting#installation) for help.
 
 ## How do I set LLM provider API keys?
 
@@ -181,7 +181,7 @@ The client talks to a running 10xGraph API server (`10xgraph dev` locally) over 
 
 ## What if something goes wrong?
 
-If something fails, see [installation troubleshooting](/docs/troubleshooting/installation) and [provider troubleshooting](/docs/troubleshooting/providers).
+If something fails, see [installation troubleshooting](/docs/troubleshooting#installation) and [provider troubleshooting](/docs/troubleshooting#providers).
 
 ## Next step
 

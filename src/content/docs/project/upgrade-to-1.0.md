@@ -1,21 +1,22 @@
 ---
 slug: project/upgrade-to-1.0
-title: Upgrade from 0.x to 1.0
+title: "Upgrade from 0.x to 1.0"
 seoTitle: "Upgrade 10xGraph to 1.0: breaking changes"
-description: Migration guide from 10xgraph 0.10, 10xgraph-api 0.9 and 10xgraph-client 0.6 to 1.0, with every breaking change grouped by package and what to do about it.
-section: Project
-order: 20
-label: Upgrade to 1.0
-updated: "2026-11-16"
+description: "Migration guide from 10xgraph 0.10, 10xgraph-api 0.9 and 10xgraph-client 0.6 to 1.0, with every breaking change grouped by package and what to do about it."
+section: "Reference"
+group: "Project"
+order: 912
+label: "0.x to 1.0"
+updated: "2026-12-23"
 ---
 
-1.0 is the release where the public API becomes stable: it does not break before 2.0 (see [Stability](/docs/project/stability)). The core
+1.0 is the release where the public API becomes stable: it does not break before 2.0 (see [Stability](/docs/project#stability-and-deprecation)). The core
 (`10xgraph`) and the API server (`10xgraph-api`) contain breaking changes, most of them
 secure-by-default behaviour that now refuses what used to be allowed. The TypeScript client
 (`10xgraph-client`) has one breaking change (Node.js 20 or later) and a few behaviour changes. Work through the sections for the packages you run before
 upgrading a deployment.
 
-This page covers 0.10.x (core), 0.9.x (API) and 0.6.x (client). If you are on 0.8 or earlier,
+This section covers 0.10.x (core), 0.9.x (API) and 0.6.x (client). If you are on 0.8 or earlier,
 read [Upgrade to 0.9](/docs/project/upgrade-to-0.9) first.
 
 ## Install 1.0
@@ -39,7 +40,7 @@ npm install 10xgraph-client
 
 ## Auth, roles and reach
 
-These changes replace the authorization notes in the sections below. Read them if you set `authorization` in `10xgraph.json`, wrote an `AuthorizationBackend`, or put an `authz` block in `config`. The full guide is [Authentication and authorization](/docs/server/auth).
+These changes replace the authorization notes in the sections below. Read them if you set `authorization` in `10xgraph.json`, wrote an `AuthorizationBackend`, or put an `authz` block in `config`. The full guide is [Authentication and authorization](/docs/serve/security/auth).
 
 - **The top-level `authorization` key is removed,** and so are `AuthorizationBackend`, its built-in backends and the `graph_introspection` setting. A config that still has the `authorization` key refuses to start, with a pointer to `auth.roles`. Roles, claims and tenant settings now live in the `auth` object. `"auth": "jwt"` alone still works: every caller gets the default permission set and reach `own`.
 - **One class.** Subclass `BaseAuth`. `authenticate` returns the claims; the optional `authorize(identity, permission, resource=None)` defaults to the built-in role-based check and takes no request, so background jobs can call it.
@@ -58,7 +59,7 @@ Read them if you use stores, `PgCheckpointer` or `RAGAgent`. The isolation scope
 
 - **`Mem0Store` and the `mem0` extra are removed,** with no stub. Move to `PgVectorStore`
   (`pip install "10xgraph[pgvector]"`) or `QdrantStore`. Memories saved in Mem0 are not
-  migrated; re-store the ones you need. See [How to use PgVectorStore](/docs/guides/use-pgvector-store).
+  migrated; re-store the ones you need. See [How to use PgVectorStore](/docs/build/memory#pgvectorstore).
 - **`BaseStore.asearch` and `search` default `retrieval_strategy` and `distance_metric` to `None`,**
   meaning the store's configured value. A custom store must accept `None` for both.
   `QdrantStore.asearch` raises `ValueError` for a strategy other than `SIMILARITY` and for a
@@ -81,7 +82,7 @@ Read them if you use stores, `PgCheckpointer` or `RAGAgent`. The isolation scope
 - **Setup on live tables:** `PgCheckpointer` and `PgVectorStore` take `ddl_lock_timeout`
   (default 10 seconds). Setup skips DDL already in place, builds indexes on tables in use
   `CONCURRENTLY`, and raises `SetupLockTimeoutError` instead of hanging behind an open
-  transaction. See [Multi-tenant data](/docs/guides/multi-tenant-data#setup-on-a-table-that-is-in-use).
+  transaction. See [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
 - **Row-level security needs a full rollout.** With `row_level_security=True` (FORCE), old pods
   that set no settings see zero rows. Enable it with all pods on the new version, not pod by pod.
 - **Zero vectors with `COSINE`:** a write raises `ValueError`; a zero query vector searches by
@@ -96,7 +97,7 @@ Read them if you use stores, `PgCheckpointer` or `RAGAgent`. The isolation scope
   `<table>_kuq_<hash>` index when you add tenant columns, and a keyed write that hits it raises
   `ValueError`. Both will be removed in 2.0; after that, setup
   replaces the old index directly. Until then, run the rollout in
-  [Multi-tenant data](/docs/guides/multi-tenant-data#add-tenant-columns-to-a-pgvectorstore-table-that-has-data).
+  [Multi-tenant data](/docs/serve/security/tenancy#tenant-data).
 - The `agentflow` import alias, `agentflow` CLI command and `AgentFlow*` client aliases are
   removed in 2.0.
 
@@ -167,7 +168,7 @@ Migration steps:
 2. Replace the top-level `redis` key with `"cache_store": {"type": "redis"}` (add `url` to use a
    different Redis than `REDIS_URL`) if you ran with more than one worker.
 3. Implement `aping()` on any custom checkpointer. Port a custom rate-limit or revocation backend
-   to `BaseCacheStore`; see [Bring your own backend](/docs/server/bring-your-own-backend).
+   to `BaseCacheStore`; see [Bring your own backend](/docs/serve/data/your-database).
 4. Update monitors that read `checks.redis` from `/health/ready` to read `checks.cache`.
 
 ---
@@ -333,14 +334,14 @@ Migration steps:
   `SimulationGoalsCriterion` now report an error with the real exception message when every
   sample fails. Reports that relied on the 0.5 placeholder will show errors until the judge
   model and key are fixed. `aclose()` stats also include `cleanup_tasks`.
-- **Realtime tool calls are deduplicated per thread.** A call replayed after a reconnect, or repeated by a new session on the same thread, returns the recorded result and does not run the tool again. The key is the thread id, a hash of the tool name and arguments, and the provider call id. This needs a checkpointer on the session. `GeminiLiveClient` also takes `connect_timeout` (default 30 s), so a connect that hangs fails after 30 seconds. See [Tool call deduplication](/docs/reference/python/realtime#tool-call-deduplication).
-- **New opt-in LLM limits, all off by default:** `stream_idle_timeout` (per agent, `set_default_stream_idle_timeout()` or `TENXGRAPH_LLM_STREAM_IDLE_TIMEOUT`; a stalled stream raises `LLMStreamIdleTimeoutError`) and the cross-process cap on `RetryConfig` (`distributed_max_concurrent_calls` and related fields; it fails open with a WARNING when Redis is down). See [Errors and limits](/docs/concepts/errors-and-limits).
+- **Realtime tool calls are deduplicated per thread.** A call replayed after a reconnect, or repeated by a new session on the same thread, returns the recorded result and does not run the tool again. The key is the thread id, a hash of the tool name and arguments, and the provider call id. This needs a checkpointer on the session. `GeminiLiveClient` also takes `connect_timeout` (default 30 s), so a connect that hangs fails after 30 seconds. See [Tool call deduplication](/docs/reference/python/media#realtime).
+- **New opt-in LLM limits, all off by default:** `stream_idle_timeout` (per agent, `set_default_stream_idle_timeout()` or `TENXGRAPH_LLM_STREAM_IDLE_TIMEOUT`; a stalled stream raises `LLMStreamIdleTimeoutError`) and the cross-process cap on `RetryConfig` (`distributed_max_concurrent_calls` and related fields; it fails open with a WARNING when Redis is down). See [Errors and limits](/docs/build/errors-and-limits).
 - **`LiveAgent.arun()` raises `RuntimeError` when the same instance already runs a session.** `arealtime()` runs each connection on its own copy (`LiveAgent.new_session()`). If you call `arun()` yourself, give each concurrent session its own `new_session()`.
 - **A stop request is saved as `StopRequestStatus.STOPPED`.** Code that checks `execution_meta.stop_current_execution` for `STOP_REQUESTED` after a stop must also accept `STOPPED`.
 - **A cancelled or crashed run leaves a usable thread.** A new message after a cut-off run starts
   a new turn. `await graph.aclose(grace, stop_timeout, timeout)` ends active runs in phases, and
   new runs raise `GraphClosedError`. Nothing installs signal handlers unless you call
-  `install_shutdown_signals(graph)`. See [Graceful shutdown](/docs/guides/graceful-shutdown).
+  `install_shutdown_signals(graph)`. See [Graceful shutdown](/docs/serve/deploy#graceful-shutdown).
 - **A stream `after_invoke` callback cannot redact output that was already streamed.** What it
   returns is used for the saved result only.
 - **`PromptInjectionValidator` behaves differently.** Non-strict mode scans only the first
@@ -459,10 +460,10 @@ Migration steps:
   the checkpointer's Postgres and Redis, the API's Redis, the rate limiter's own Redis and the
   store, retrying for `STARTUP_CHECK_TIMEOUT_SECONDS` (30), in development and production. A
   wrong connection string now fails the deploy. Set `STARTUP_CHECKS=false` to skip it. See the
-  [production checklist](/docs/server/production-checklist#startup-check).
+  [production checklist](/docs/serve/deploy/production-checklist#startup-check).
 - **A rate limiter outage with `fail_open: false` answers `503` `RATE_LIMIT_UNAVAILABLE`**
   (with `Retry-After: 5`) instead of `429 RATE_LIMIT_EXCEEDED`. Clients that retry on 429 should
-  retry on 503 too. See [Rate limiting](/docs/server/rate-limiting).
+  retry on 503 too. See [Rate limiting](/docs/serve/security/protect-the-server#rate-limiting).
 
 ### Auth and authorization
 
@@ -555,7 +556,7 @@ Do not roll the upgrade pod by pod. The migration runs under a Postgres advisory
 
 If you do not run the API server, call `await checkpointer.asetup()` once instead of step 2.
 
-The migration is not reversible. A rollback to 0.10.x needs a restore of the database from the dump taken before the migration. See [backup and restore](/docs/server/backup-and-restore).
+The migration is not reversible. A rollback to 0.10.x needs a restore of the database from the dump taken before the migration. See [backup and restore](/docs/serve/data/your-database#backup-and-restore).
 
 ### Dependency minimums
 
@@ -585,5 +586,5 @@ After upgrading, before sending production traffic:
 
 - [Changelog](/changelog)
 - [Upgrade to 0.9](/docs/project/upgrade-to-0.9)
-- [Production checklist](/docs/server/production-checklist)
-- [Deployment](/docs/server/deploy)
+- [Production checklist](/docs/serve/deploy/production-checklist)
+- [Deployment](/docs/serve/deploy#docker-and-kubernetes)

@@ -1,25 +1,26 @@
 ---
 slug: project/upgrade-to-0.9
-title: Upgrade to 0.9
+title: "Upgrade to 0.9"
 seoTitle: "Upgrade 10xGraph to 0.9: breaking changes"
 description: "Migrate from 10xGraph 0.8 to 0.9. Covers the four breaking changes, including the anonymous default user_id, and the new defaults that change runtime behavior."
-section: Project
-order: 21
-label: Upgrade to 0.9
-updated: "2026-10-28"
+section: "Reference"
+group: "Project"
+order: 913
+label: "0.8 to 0.9"
+updated: "2026-12-23"
 ---
 
 These changes shipped in 0.9.0 (migration from 0.8 to 0.9). They were prepared as "1.0" in
 July 2026 but published as 0.9.0, so the commands and defaults below describe 0.9. If you are
 on 0.10 or later, use [Upgrade to 1.0](/docs/project/upgrade-to-1.0) instead. 0.9 contains four
 breaking changes and several new defaults that change runtime behaviour without changing any
-API you call. Work through this page before upgrading a running deployment.
+API you call. Work through this section before upgrading a running deployment.
 
 ```bash
 pip install --upgrade "10xscale-agentflow>=0.9,<0.10" "10xscale-agentflow-cli>=0.5,<0.6"
 ```
 
-0.9 shipped under the old package names (import `agentflow`). From 0.10 the packages are `10xgraph` and `10xgraph-api` (import `tenxgraph`); see [Coming from Agentflow](/docs/get-started/coming-from-agentflow).
+0.9 shipped under the old package names (import `agentflow`). From 0.10 the packages are `10xgraph` and `10xgraph-api` (import `tenxgraph`); see [Coming from Agentflow](/docs/get-started/installation).
 
 ---
 
@@ -53,7 +54,7 @@ UPDATE states   SET user_id = 'anonymous' WHERE user_id = 'test-user-id';
 UPDATE messages SET user_id = 'anonymous' WHERE user_id = 'test-user-id';
 ```
 
-Take a backup first. See [backup and restore](/docs/server/backup-and-restore).
+Take a backup first. See [backup and restore](/docs/serve/data/your-database#backup-and-restore).
 
 In production, pass a real `user_id` from your auth layer rather than relying on
 either default.
@@ -183,5 +184,5 @@ After upgrading, before sending production traffic:
 
 ## Related
 
-- [Production checklist](/docs/server/production-checklist)
-- [Deployment](/docs/server/deploy)
+- [Production checklist](/docs/serve/deploy/production-checklist)
+- [Deployment](/docs/serve/deploy#docker-and-kubernetes)

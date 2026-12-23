@@ -61,4 +61,4 @@ from agentflow.core.graph import StateGraph
 from tenxgraph import StateGraph
 ```
 
-See [Coming from Agentflow](/docs/get-started/coming-from-agentflow) for every renamed identifier.
+See [Coming from Agentflow](/docs/get-started/installation) for every renamed identifier.

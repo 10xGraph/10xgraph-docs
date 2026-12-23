@@ -36,7 +36,7 @@ An interactive run (invoke or stream) executes in the API worker that received t
 | Work is heavy enough that it should scale separately from the API | Job |
 | Work you can afford to lose on a restart, such as warming a cache | In-process task with `BackgroundTaskManager` |
 
-The last row matters. 10xGraph has two mechanisms, and they differ in what happens when the process dies. `BackgroundTaskManager` runs fire-and-forget work inside the graph process and loses it on a crash. Jobs go through a broker to a separate worker process and survive a restart. See [Run work in the background](/docs/guides/run-background-tasks) for the in-process one.
+The last row matters. 10xGraph has two mechanisms, and they differ in what happens when the process dies. `BackgroundTaskManager` runs fire-and-forget work inside the graph process and loses it on a crash. Jobs go through a broker to a separate worker process and survive a restart. See [Run work in the background](/docs/serve/jobs#in-process) for the in-process one.
 
 ## Define a task
 
@@ -143,7 +143,7 @@ Scheduled jobs have no caller, so you name an identity for them in `auth.system_
 async def nightly_cleanup(config: dict) -> None: ...
 ```
 
-The run executes as a system identity with the roles and tenant of that entry. It still needs `tasks:trigger` through those roles, and a task started by a user always runs as that user. See [API authentication](/docs/server/auth) for the role setup.
+The run executes as a system identity with the roles and tenant of that entry. It still needs `tasks:trigger` through those roles, and a task started by a user always runs as that user. See [API authentication](/docs/serve/security/auth) for the role setup.
 
 ## At least once, so write tasks to rerun safely
 
@@ -165,9 +165,9 @@ Cancel is also cooperative. `POST /v1/tasks/{id}/cancel` sets a flag. A queued t
 
 ## Scale and observe
 
-Job workers are stateless like the API workers: they load the same graph, checkpointer, store and cache store. Run `10xgraph worker` as its own deployment, and scale it on queue depth and task duration rather than request rate. Size the job tier and the API tier separately. The [scaling page](/docs/production/scaling) has the full picture.
+Job workers are stateless like the API workers: they load the same graph, checkpointer, store and cache store. Run `10xgraph worker` as its own deployment, and scale it on queue depth and task duration rather than request rate. Size the job tier and the API tier separately. The [scaling page](/docs/serve/platform/performance) has the full picture.
 
-For observability, the worker logs every task and each task becomes a span. Two metrics are exported: `tenxgraph.task.runs`, a counter by task and status, and `tenxgraph.task.duration`, a histogram by task. With the `metrics` block in `10xgraph.json` enabled, the worker exports them itself, either by OTLP push or on a Prometheus scrape port (`metrics.prometheus.worker_port`). The setup is in [Metrics with Prometheus and Grafana](/docs/guides/metrics-prometheus-grafana). A failed task sends no event to publishers, so alert on the `failure` status in the counter.
+For observability, the worker logs every task and each task becomes a span. Two metrics are exported: `tenxgraph.task.runs`, a counter by task and status, and `tenxgraph.task.duration`, a histogram by task. With the `metrics` block in `10xgraph.json` enabled, the worker exports them itself, either by OTLP push or on a Prometheus scrape port (`metrics.prometheus.worker_port`). The setup is in [Metrics with Prometheus and Grafana](/docs/serve/observability#metrics). A failed task sends no event to publishers, so alert on the `failure` status in the counter.
 
 ## Limits
 
@@ -181,4 +181,4 @@ These come straight from the docs page, and they are worth reading before you pi
 
 ## Where to go next
 
-[Background jobs](/docs/jobs) is the entry point and links the concept page. [Worker and scheduler](/docs/server/background-tasks) has every config key, the event hooks, and the Kafka details.
+[Background jobs](/docs/serve/jobs) is the entry point and links the concept page. [Worker and scheduler](/docs/serve/jobs#worker) has every config key, the event hooks, and the Kafka details.

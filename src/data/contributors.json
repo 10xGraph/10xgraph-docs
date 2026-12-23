@@ -3,10 +3,11 @@
     "login": "Mothilal-M",
     "avatar": "https://avatars.githubusercontent.com/u/179675504",
     "url": "https://github.com/Mothilal-M",
-    "contributions": 49,
+    "contributions": 77,
     "repos": [
       "10xGraph/10xGraph",
       "10xGraph/10xgraph-api",
+      "10xGraph/10xgraph-client",
       "10xGraph/10xgraph-docs"
     ]
   },
@@ -40,6 +41,15 @@
     ]
   },
   {
+    "login": "SamDevlab",
+    "avatar": "https://avatars.githubusercontent.com/u/186682077",
+    "url": "https://github.com/SamDevlab",
+    "contributions": 11,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
     "login": "a-mutharasu",
     "avatar": "https://avatars.githubusercontent.com/u/143673568",
     "url": "https://github.com/a-mutharasu",
@@ -47,6 +57,15 @@
     "repos": [
       "10xGraph/10xGraph",
       "10xGraph/10xgraph-api"
+    ]
+  },
+  {
+    "login": "RiyanshJaiswal",
+    "avatar": "https://avatars.githubusercontent.com/u/157954803",
+    "url": "https://github.com/RiyanshJaiswal",
+    "contributions": 5,
+    "repos": [
+      "10xGraph/10xGraph"
     ]
   },
   {
@@ -60,10 +79,82 @@
     ]
   },
   {
+    "login": "arunkarthik-error404",
+    "avatar": "https://avatars.githubusercontent.com/u/176109491",
+    "url": "https://github.com/arunkarthik-error404",
+    "contributions": 4,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
     "login": "ydflow",
     "avatar": "https://avatars.githubusercontent.com/u/314143294",
     "url": "https://github.com/ydflow",
     "contributions": 4,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "Yurii201811",
+    "avatar": "https://avatars.githubusercontent.com/u/45154988",
+    "url": "https://github.com/Yurii201811",
+    "contributions": 2,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "Alberto7131",
+    "avatar": "https://avatars.githubusercontent.com/u/175469031",
+    "url": "https://github.com/Alberto7131",
+    "contributions": 1,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "anhnt256",
+    "avatar": "https://avatars.githubusercontent.com/u/19179293",
+    "url": "https://github.com/anhnt256",
+    "contributions": 1,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "DX39062",
+    "avatar": "https://avatars.githubusercontent.com/u/87467200",
+    "url": "https://github.com/DX39062",
+    "contributions": 1,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "HighonWheat",
+    "avatar": "https://avatars.githubusercontent.com/u/102644458",
+    "url": "https://github.com/HighonWheat",
+    "contributions": 1,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "i-luv-pho",
+    "avatar": "https://avatars.githubusercontent.com/u/254359365",
+    "url": "https://github.com/i-luv-pho",
+    "contributions": 1,
+    "repos": [
+      "10xGraph/10xGraph"
+    ]
+  },
+  {
+    "login": "IzonIcy",
+    "avatar": "https://avatars.githubusercontent.com/u/182447816",
+    "url": "https://github.com/IzonIcy",
+    "contributions": 1,
     "repos": [
       "10xGraph/10xGraph"
     ]
