@@ -107,7 +107,7 @@ const tools: Tool[] = [
   {
     name: 'list_sections',
     description:
-      'List the 7 sections of the 10xGraph docs (Start, Build, Serve & operate, Client, Test & evaluate, Examples, ' +
+      'List the 7 sections of the 10xGraph docs (Start, Build, Test & evaluate, Serve & operate, Client, Examples, ' +
       'Reference), each with a one-line summary, its URL and markdown URL. Start here to see what the docs cover.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },

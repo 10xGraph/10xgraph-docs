@@ -21,7 +21,6 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { label: 'Examples', href: '/docs/examples' },
   { label: 'Docs', href: '/docs' },
   { label: 'Docs map', href: '/docs/map', wideOnly: true },
   { label: 'Blog', href: '/blog' },
@@ -44,9 +43,9 @@ export type BlogKind = keyof typeof BLOG_KINDS;
 export const DOC_SECTIONS = [
   'Start',
   'Build',
+  'Test & evaluate',
   'Serve & operate',
   'Client',
-  'Test & evaluate',
   'Examples',
   'Reference',
 ] as const;
@@ -57,9 +56,9 @@ export const MAP_HIDDEN: readonly DocSection[] = [];
 // The parts of the docs map.
 export const DOC_PARTS: readonly { label: string; sections: readonly DocSection[] }[] = [
   { label: 'Learn', sections: ['Start'] },
-  { label: 'Build', sections: ['Build', 'Client', 'Test & evaluate', 'Examples'] },
-  { label: 'Run in production', sections: ['Serve & operate'] },
-  { label: 'Look up', sections: ['Reference'] },
+  { label: 'Build', sections: ['Build', 'Test & evaluate'] },
+  { label: 'Run in production', sections: ['Serve & operate', 'Client'] },
+  { label: 'Look up', sections: ['Examples', 'Reference'] },
 ];
 
 // Section landing pages (/docs/<slug>). When a doc with id `<slug>` (stored as <slug>/index) exists,
