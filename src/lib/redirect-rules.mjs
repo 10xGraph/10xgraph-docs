@@ -56,7 +56,9 @@ export function buildRedirects(existingRaw, redirects, out) {
     return { source, target, code };
   };
   const all = [...lines, ...generated].map((line) => ({ line, rule: parse(line) }));
-  const rules = all.filter((x) => x.rule && !x.rule.source.includes('.md'));
+  const rules = all.filter(
+    ({ rule }) => rule?.code === '301' && !rule.source.includes('.md') && !/[*:]/.test(rule.source),
+  );
 
   // Candidate prefixes, deepest first: the first matching dynamic rule wins, so specific splats
   // must come before the broader ones that follow them.
