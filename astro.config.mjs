@@ -38,10 +38,10 @@ function contentLastmod() {
   const map = new Map();
   for (const [dir, prefix] of [['src/content/docs', '/docs'], ['src/content/blog', '/blog']]) {
     for (const file of walk(dir).filter((f) => /\.mdx?$/.test(f))) {
-      const fm = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/);
+      const fm = readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
       const date = fm && (fm[1].match(/^updated:\s*['"]?([0-9-]{10})/m) || fm[1].match(/^date:\s*['"]?([0-9-]{10})/m));
       if (!date) continue;
-      const slug = relative(dir, file).replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
+      const slug = relative(dir, file).replaceAll('\\', '/').replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
       map.set(`${SITE_URL}${prefix}${slug ? `/${slug}` : ''}`, new Date(date[1]).toISOString());
     }
   }
